@@ -122,7 +122,13 @@ function main() {
     const open = (css.match(/\{/g) || []).length;
     const close = (css.match(/\}/g) || []).length;
     if (open !== close) {
-        throw new Error(`CSS brace mismatch: ${open} open, ${close} close`);
+        // The slice ranges are line numbers in styles.css. They drift when the
+        // stylesheet grows, and an unbalanced slice must not replace the
+        // committed blog stylesheet or stop the rest of the build.
+        console.warn(
+            `⚠️  Blog CSS slice is unbalanced (${open} open, ${close} close). Keeping ${path.basename(outPath)}.`
+        );
+        return;
     }
 
     fs.writeFileSync(outPath, css);

@@ -32,6 +32,7 @@ This note records what the site was doing before the changes in this branch, and
 - Like totals follow `user_post_likes`. Clients lose permission to write the counter directly.
 - `profiles` select is limited to your own row or an admin.
 - `robots.txt` and `sitemap.xml`.
+- The production build keeps the committed essays when the Supabase export returns a non-JSON page, and CI runs on Node 20 because the admin export uses Next.js 16.
 
 ## Still true after this branch
 
@@ -39,4 +40,4 @@ This note records what the site was doing before the changes in this branch, and
 - Charla appointments stay switched off and redirect home.
 - The migration is not applied by this repository’s deploy. Forms show the database error until `supabase/migrations/202612010001_community_intake_and_rls.sql` has been run.
 - Programme registration records interest. It does not create a class or a payment.
-- This pass did not rewrite the inlined blog stylesheet, so essay pages keep their existing look. Navigation labels on those pages are updated.
+- Essay pages keep their existing inlined stylesheet. The blog generator only adds the signed-in navigation chip styles, plus the updated navigation labels.

@@ -59,16 +59,27 @@ async function fetchPublishedPosts(url, key) {
         headers: {
             apikey: key,
             Authorization: `Bearer ${key}`,
+            Accept: 'application/json',
         },
     });
 
-    if (!response.ok) {
-        const text = await response.text();
-        throw new Error(`Supabase export failed (${response.status}): ${text.slice(0, 240)}`);
+    const text = await response.text();
+    let rows;
+    try {
+        rows = JSON.parse(text);
+    } catch {
+        const preview = text.replace(/\s+/g, ' ').slice(0, 180);
+        throw new Error(
+            `Supabase export returned ${response.status} ${response.headers.get('content-type') || 'unknown'} instead of JSON. ${preview}`
+        );
     }
 
-    const rows = await response.json();
-    return Array.isArray(rows) ? rows.filter(isPublished) : [];
+    if (!response.ok || !Array.isArray(rows)) {
+        const preview = typeof rows === 'string' ? rows : JSON.stringify(rows);
+        throw new Error(`Supabase export failed (${response.status}): ${String(preview).slice(0, 240)}`);
+    }
+
+    return rows.filter(isPublished);
 }
 
 function mapBlogPost(row) {
@@ -156,7 +167,14 @@ async function main() {
         return;
     }
 
-    const rows = await fetchPublishedPosts(url, key);
+    let rows;
+    try {
+        rows = await fetchPublishedPosts(url, key);
+    } catch (error) {
+        console.warn(`⚠️  ${error.message || error}`);
+        console.warn('⚠️  Keeping the committed blog and resource files.');
+        return;
+    }
     const blogPosts = rows
         .filter((row) => row.content_type !== 'resource_guide')
         .map(mapBlogPost)
