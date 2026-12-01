@@ -7,7 +7,9 @@ import type { BlogComment } from "@/lib/types";
 import { formatDateTime } from "@/lib/utils";
 
 function commentStatus(c: BlogComment) {
-  return (c.status || "visible") === "hidden" ? "hidden" : "visible";
+  const status = c.status || "visible";
+  if (status === "hidden" || status === "pending") return status;
+  return "visible";
 }
 
 export function CommentsTable({
@@ -80,6 +82,7 @@ export function CommentsTable({
         />
         <select className="admin-input" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="all">All statuses</option>
+          <option value="pending">Pending review</option>
           <option value="visible">Visible</option>
           <option value="hidden">Hidden</option>
         </select>
@@ -136,19 +139,26 @@ export function CommentsTable({
                         >
                           Open
                         </Link>
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() =>
-                            void setCommentStatus(
-                              comment.id,
-                              st === "hidden" ? "visible" : "hidden"
-                            )
-                          }
-                          className="admin-btn admin-btn-secondary !px-2 !py-1 text-xs"
-                        >
-                          {st === "hidden" ? "Show" : "Hide"}
-                        </button>
+                        {st !== "visible" ? (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void setCommentStatus(comment.id, "visible")}
+                            className="admin-btn admin-btn-secondary !px-2 !py-1 text-xs"
+                          >
+                            {st === "pending" ? "Approve" : "Show"}
+                          </button>
+                        ) : null}
+                        {st !== "hidden" ? (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void setCommentStatus(comment.id, "hidden")}
+                            className="admin-btn admin-btn-secondary !px-2 !py-1 text-xs"
+                          >
+                            Hide
+                          </button>
+                        ) : null}
                         <button
                           type="button"
                           disabled={busy}

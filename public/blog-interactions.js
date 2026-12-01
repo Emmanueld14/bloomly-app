@@ -176,6 +176,7 @@
       const avatarUrl = profile?.avatar_url || null;
       const initial = h ? h.initials(author) : author.charAt(0).toUpperCase();
 
+      const pending = (comment.status || "visible") === "pending";
       const item = document.createElement("div");
       item.className = "comment-item";
       item.innerHTML = `
@@ -190,6 +191,7 @@
           <div class="comment-meta">
             <strong class="comment-author">${escapeHtml(author)}</strong>
             <span class="comment-time">${formatTimestamp(comment.timestamp || comment.created_at)}</span>
+            ${pending ? '<span class="comment-time">Awaiting review</span>' : ""}
           </div>
           <p class="comment-text"></p>
         </div>
@@ -294,54 +296,82 @@
     };
     updateLikeUI(false);
 
+    async function readLikeCount() {
+      const { count, error } = await client
+        .from("user_post_likes")
+        .select("post_id", { count: "exact", head: true })
+        .eq("post_id", postId);
+      if (!error && typeof count === "number") return count;
+      const { data } = await client.from("likes").select("count").eq("post_id", postId).maybeSingle();
+      return typeof data?.count === "number" ? data.count : likeCount;
+    }
+
+    async function publishLikeCount(nextCount) {
+      const { error } = await client.from("likes").upsert(
+        { post_id: postId, count: nextCount },
+        { onConflict: "post_id" }
+      );
+      if (!error) return nextCount;
+      const { data } = await client.from("likes").select("count").eq("post_id", postId).maybeSingle();
+      return typeof data?.count === "number" ? data.count : nextCount;
+    }
+
     likeButton.addEventListener("click", async () => {
       const authed = await auth.requireUser({
         message: "Log in to like this post.",
       });
       if (!authed?.user) return;
+      if (likeButton.disabled) return;
 
       likeButton.disabled = true;
       try {
         if (liked) {
-          await client
+          const { error } = await client
             .from("user_post_likes")
             .delete()
             .eq("post_id", postId)
             .eq("user_id", authed.user.id);
+          if (error) throw error;
           liked = false;
-          likeCount = Math.max(0, likeCount - 1);
         } else {
-          await client.from("user_post_likes").insert({
+          const { error } = await client.from("user_post_likes").insert({
             post_id: postId,
             user_id: authed.user.id,
           });
+          if (error && error.code !== "23505") throw error;
           liked = true;
-          likeCount += 1;
         }
-        await client.from("likes").upsert(
-          { post_id: postId, count: likeCount },
-          { onConflict: "post_id" }
-        );
+        likeCount = await publishLikeCount(await readLikeCount());
         updateLikeUI(true);
       } catch (err) {
         console.warn("Like failed", err);
-        alert("Could not update like. Please try again.");
+        const detail = err && err.message ? " " + err.message : "";
+        alert("Could not update like. Please try again." + detail);
       } finally {
         likeButton.disabled = false;
       }
     });
 
-    const { data: comments } = await client
+    const { data: comments, error: commentsError } = await client
       .from("comments")
       .select("*")
       .eq("post_id", postId)
       .order("timestamp", { ascending: false });
-    let commentRows = comments || [];
+    let commentRows = (comments || []).filter((comment) => {
+      const status = comment.status || "visible";
+      if (status === "hidden") return false;
+      if (status === "pending") return state.user && comment.user_id === state.user.id;
+      return true;
+    });
     const profileMap = await loadProfilesByIds(
       client,
       commentRows.map((c) => c.user_id)
     );
-    renderComments(list, commentRows, profileMap, countBadge);
+    if (commentsError) {
+      list.innerHTML = `<p class="comment-message is-error">Comments could not be loaded. ${escapeHtml(commentsError.message)}</p>`;
+    } else {
+      renderComments(list, commentRows, profileMap, countBadge);
+    }
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -398,7 +428,10 @@
       };
       renderComments(list, commentRows, profileMap, countBadge);
       form.querySelector('textarea[name="comment"]').value = "";
-      messageEl.textContent = "Thanks! Your comment is now public.";
+      messageEl.textContent =
+        (saved.status || "visible") === "pending"
+          ? "Thanks. Your comment is saved and will appear after a quick review."
+          : "Thanks. Your comment is now visible.";
       messageEl.className = "comment-message is-success";
       submitBtn.classList.add("is-success");
       if (submitLabel) submitLabel.textContent = "Posted";

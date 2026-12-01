@@ -52,6 +52,8 @@ function copyDir(src, dest) {
   }
 }
 
+// The marketing homepage is the hand-written /index.html.
+// Do not copy web/out/index.html over it.
 // Replace legacy admin + publish auth routes used by the new CMS
 const publishMap = [
   ["admin", "admin"],

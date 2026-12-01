@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get involved | Bloomly</title>
+    <meta name="description" content="Send Bloomly feedback, join the writer waitlist, volunteer, or register interest in a student programme.">
+    <link rel="canonical" href="https://bloomly.co.ke/get-involved/">
+    <meta property="og:title" content="Get involved | Bloomly">
+    <meta property="og:description" content="Feedback, writing, volunteering, and programme interest — read by the Bloomly team, not posted publicly.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bloomly.co.ke/get-involved/">
+    <meta property="og:image" content="https://bloomly.co.ke/og-image.png">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css?v=20261201home">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo-container">
+                <img src="/images/bloomly-wordmark-v2.svg" alt="Bloomly logo" class="logo-image" decoding="async">
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/">Home</a></li>
+                <li><a href="/blog/">Explore</a></li>
+                <li><a href="/programs/">Programs</a></li>
+                <li><a href="/about/">About</a></li>
+                <li><a href="/get-involved/" class="active">Get involved</a></li>
+                <li><a href="/share/" title="Share a story">Share</a></li>
+            </ul>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12h18M3 6h18M3 18h18"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <main class="intake-page">
+        <section class="section" aria-labelledby="involved-title">
+            <div class="container">
+                <p class="section-kicker">Get involved</p>
+                <h1 id="involved-title">Tell the team what you need, or how you can help.</h1>
+                <p class="intake-intro">These notes are visible to Bloomly admins only. They are not comments and they do not appear on the site. For calm email updates, use <a href="/subscribe/">Subscribe</a>.</p>
+
+                <div class="intake-grid">
+                    <article class="home-panel" id="feedback">
+                        <h2>Feedback</h2>
+                        <p>Something confusing, missing, or useful? Say it plainly.</p>
+                        <form class="intake-form" data-community-form data-message-kind="feedback" data-success="Thank you. Your feedback is with the team." novalidate>
+                            <label>Name <span class="intake-optional">optional</span><input type="text" name="name" maxlength="80" autocomplete="name"></label>
+                            <label>Email<input type="email" name="email" required maxlength="160" autocomplete="email" inputmode="email"></label>
+                            <label>Message<textarea name="message" required minlength="10" maxlength="4000" rows="5"></textarea></label>
+                            <button type="submit" class="btn btn-primary">Send feedback</button>
+                            <p class="form-message" data-form-message role="status" aria-live="polite"></p>
+                        </form>
+                    </article>
+
+                    <article class="home-panel" id="writers">
+                        <h2>Write with Bloomly</h2>
+                        <p>There is no open publishing button. This is a waitlist: tell us what you want to write and we will reply if there is room.</p>
+                        <form class="intake-form" data-community-form data-message-kind="writer" data-success="You are on the writer list. We will write back if we can offer a piece." novalidate>
+                            <label>Name<input type="text" name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
+                            <label>Email<input type="email" name="email" required maxlength="160" autocomplete="email" inputmode="email"></label>
+                            <label>What you would like to write<textarea name="message" required minlength="10" maxlength="4000" rows="5" placeholder="A subject, and whether you want your name on it."></textarea></label>
+                            <button type="submit" class="btn btn-primary">Join the writer list</button>
+                            <p class="form-message" data-form-message role="status" aria-live="polite"></p>
+                        </form>
+                    </article>
+
+                    <article class="home-panel" id="volunteer">
+                        <h2>Volunteer</h2>
+                        <p>Schools, mentors, and students can offer time. Bloomly does not list open roles here — describe what you can actually do.</p>
+                        <form class="intake-form" data-community-form data-message-kind="volunteer" data-success="Thank you. We have your offer and will be in touch if it fits." novalidate>
+                            <label>Name<input type="text" name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
+                            <label>Email<input type="email" name="email" required maxlength="160" autocomplete="email" inputmode="email"></label>
+                            <label>How you can help<textarea name="message" required minlength="10" maxlength="4000" rows="5"></textarea></label>
+                            <button type="submit" class="btn btn-primary">Offer to help</button>
+                            <p class="form-message" data-form-message role="status" aria-live="polite"></p>
+                        </form>
+                    </article>
+
+                    <article class="home-panel" id="programmes">
+                        <h2>Programme interest</h2>
+                        <p>This registers interest. It does not reserve a seat or start a cohort.</p>
+                        <form class="intake-form" data-community-form data-message-kind="programme" data-success="Interest saved. The team will use this when a cohort is being planned." novalidate>
+                            <label>Name<input type="text" name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
+                            <label>Email<input type="email" name="email" required maxlength="160" autocomplete="email" inputmode="email"></label>
+                            <label>Programme
+                                <select name="subject" required>
+                                    <option value="">Choose one</option>
+                                    <option>Peer support</option>
+                                    <option>Academic growth</option>
+                                    <option>Leadership development</option>
+                                    <option>Mental wellness circle</option>
+                                    <option>University prep</option>
+                                </select>
+                            </label>
+                            <label>Anything we should know<textarea name="message" required minlength="10" maxlength="4000" rows="4" placeholder="Your school stage, and what you hope to get from the programme."></textarea></label>
+                            <button type="submit" class="btn btn-primary">Register interest</button>
+                            <p class="form-message" data-form-message role="status" aria-live="polite"></p>
+                        </form>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Bloomly</h4>
+                    <p>A safe space for teens to find support, healing, and hope. You matter, and your mental health matters.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <a href="/">Home</a>
+                    <a href="/blog/">Explore</a>
+                    <a href="/programs/">Programs</a>
+                    <a href="/about/">About</a>
+                    <a href="/share/">Share a story</a>
+                    <a href="/get-involved/">Get involved</a>
+                    <a href="/resources/">Resources</a>
+                    <a href="/subscribe/">Subscribe</a></div>
+                <div class="footer-section">
+                    <h4>Get Support</h4>
+                    <p class="footer-support-note">Bloomly is not an emergency service. For urgent crisis or suicide support in Kenya, call <strong>1190</strong> or visit:</p>
+                    <a href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">Kenya National Crisis Support (1190)</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Bloomly. All rights reserved. Your privacy and safety are our top priorities.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/public/page-shell.js?v=20261201" defer></script>
+    <script src="/public/community-forms.js?v=20261201" defer></script>
+</body>
+</html>

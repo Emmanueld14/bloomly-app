@@ -13,11 +13,13 @@ export function DashboardClient() {
   useEffect(() => {
     async function load() {
       const supabase = createClient();
-      const [postsRes, likesRes, commentsRes, emailRes] = await Promise.all([
+      const [postsRes, likesRes, commentsRes, emailRes, storiesRes, messagesRes] = await Promise.all([
         supabase.from("posts").select("status"),
         supabase.from("likes").select("count"),
         supabase.from("comments").select("status"),
         supabase.from("email_logs").select("status").limit(1000),
+        supabase.from("story_submissions").select("status"),
+        supabase.from("community_messages").select("status"),
       ]);
 
       if (postsRes.error) {
@@ -43,6 +45,15 @@ export function DashboardClient() {
         commentsHidden: commentsRes.error
           ? 0
           : comments.filter((c) => (c.status || "visible") === "hidden").length,
+        commentsPending: commentsRes.error
+          ? 0
+          : comments.filter((c) => c.status === "pending").length,
+        storiesPending: storiesRes.error
+          ? null
+          : (storiesRes.data || []).filter((row) => row.status === "pending").length,
+        messagesNew: messagesRes.error
+          ? null
+          : (messagesRes.data || []).filter((row) => (row.status || "new") === "new").length,
         emailSent: emailRes.error
           ? 0
           : emails.filter((e) => /sent|success|delivered/i.test(e.status || "")).length,
@@ -95,6 +106,21 @@ export function DashboardClient() {
             href: "/admin/comments/",
           },
           {
+            label: "Comments to review",
+            value: stats.commentsPending ?? 0,
+            href: "/admin/comments/",
+          },
+          {
+            label: "Stories waiting",
+            value: stats.storiesPending ?? "—",
+            href: "/admin/stories/",
+          },
+          {
+            label: "New messages",
+            value: stats.messagesNew ?? "—",
+            href: "/admin/messages/",
+          },
+          {
             label: "Hidden comments",
             value: stats.commentsHidden ?? 0,
             href: "/admin/comments/",
@@ -138,6 +164,12 @@ export function DashboardClient() {
           </Link>
           <Link href="/admin/comments/" className="admin-btn admin-btn-secondary">
             Moderate comments
+          </Link>
+          <Link href="/admin/stories/" className="admin-btn admin-btn-secondary">
+            Story submissions
+          </Link>
+          <Link href="/admin/messages/" className="admin-btn admin-btn-secondary">
+            Messages
           </Link>
           <Link href="/admin/media/" className="admin-btn admin-btn-secondary">
             Media library

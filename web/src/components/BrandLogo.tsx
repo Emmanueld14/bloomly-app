@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 type BrandLogoProps = {
   href?: string;
   className?: string;
@@ -12,7 +10,7 @@ export function BrandLogo({
   imgClassName,
 }: BrandLogoProps) {
   return (
-    <Link href={href} className={className ?? "inline-flex items-center"}>
+    <a href={href} className={className ?? "inline-flex items-center"}>
       {/* Static brand mark served from site root */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -21,6 +19,6 @@ export function BrandLogo({
         className={imgClassName ?? "h-9 w-auto max-w-[180px] object-contain md:h-10"}
         decoding="async"
       />
-    </Link>
+    </a>
   );
 }

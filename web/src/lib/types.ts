@@ -52,9 +52,34 @@ export type BlogStats = {
   commentsHidden?: number;
   emailSent?: number;
   emailFailed?: number;
+  commentsPending?: number;
+  storiesPending?: number | null;
+  messagesNew?: number | null;
 };
 
-export type CommentStatus = "visible" | "hidden";
+export type CommentStatus = "visible" | "hidden" | "pending";
+
+export type StorySubmission = {
+  id: string;
+  title: string;
+  body: string;
+  is_anonymous: boolean;
+  author_name: string | null;
+  email: string | null;
+  status: "pending" | "approved" | "declined" | string;
+  created_at: string;
+};
+
+export type CommunityMessage = {
+  id: string;
+  kind: "feedback" | "writer" | "volunteer" | "programme" | string;
+  name: string | null;
+  email: string;
+  subject: string | null;
+  message: string;
+  status: "new" | "reviewed" | "closed" | string;
+  created_at: string;
+};
 
 export type BlogComment = {
   id: number;

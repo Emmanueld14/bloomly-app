@@ -49,6 +49,10 @@
                 isActive = true;
             } else if (linkRoute === '/about' && isTeam) {
                 isActive = true;
+            } else if (linkRoute === '/share' && currentRoute.startsWith('/share')) {
+                isActive = true;
+            } else if (linkRoute === '/get-involved' && currentRoute.startsWith('/get-involved')) {
+                isActive = true;
             }
 
             link.classList.toggle('active', isActive);
@@ -98,7 +102,17 @@
         handleNavbarScroll();
         ensureAuthNav();
 
+        if (navLinks && !navLinks.getAttribute('aria-label')) {
+            navLinks.setAttribute('aria-label', 'Primary');
+        }
+
         if (mobileMenuToggle) {
+            if (!mobileMenuToggle.hasAttribute('aria-expanded')) {
+                mobileMenuToggle.setAttribute('aria-expanded', 'false');
+            }
+            if (!mobileMenuToggle.hasAttribute('aria-controls')) {
+                mobileMenuToggle.setAttribute('aria-controls', 'navLinks');
+            }
             mobileMenuToggle.addEventListener('click', toggleMobileMenu);
         }
 

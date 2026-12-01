@@ -10,6 +10,8 @@ const links = [
   { href: "/admin/", label: "Dashboard" },
   { href: "/admin/posts/", label: "Posts" },
   { href: "/admin/comments/", label: "Comments" },
+  { href: "/admin/stories/", label: "Stories" },
+  { href: "/admin/messages/", label: "Messages" },
   { href: "/admin/media/", label: "Media" },
   { href: "/admin/categories/", label: "Categories & Tags" },
   { href: "/admin/email-logs/", label: "Email logs" },
@@ -57,9 +59,11 @@ export function AdminNav() {
         })}
       </nav>
       <div className="mt-auto space-y-2 border-t border-[var(--admin-border)] p-3">
-        <Link href="/" className="block text-xs text-gray-500 hover:text-gray-800">
+        {/* Full navigation: the public homepage is the static site, not this app's client route. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/" className="block text-xs text-gray-500 hover:text-gray-800">
           View public site →
-        </Link>
+        </a>
         <button
           type="button"
           onClick={signOut}

@@ -287,7 +287,7 @@ a:hover {
 .nav-links {
     display: flex;
     align-items: center;
-    gap: var(--space-xl);
+    gap: 1.15rem;
     list-style: none;
 }
 
@@ -9629,5 +9629,262 @@ body {
 
     .profile-setup-actions .btn {
         width: 100%;
+    }
+}
+
+/* Homepage and intake pages — calm surfaces, brand blue / teal / pink */
+.home-hero {
+    padding: 6.5rem 0 2rem;
+}
+
+.intake-page {
+    padding-top: 5.5rem;
+}
+
+.home-hero-grid,
+.home-community-grid,
+.intake-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.8fr);
+    gap: 2.5rem;
+    align-items: start;
+}
+
+.home-kicker,
+.section-kicker {
+    color: #4f7df3;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+}
+
+.home-page h1,
+.intake-page h1 {
+    font-family: Nunito, Poppins, sans-serif;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: #1f2937;
+    margin: 0.6rem 0 1rem;
+}
+
+.home-lead,
+.intake-intro {
+    font-size: 1.125rem;
+    line-height: 1.7;
+    max-width: 40rem;
+    color: #5f6c7b;
+}
+
+.home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.5rem 0 1rem;
+}
+
+.home-note {
+    font-size: 0.92rem;
+    color: #64748b;
+    max-width: 36rem;
+}
+
+.home-intro,
+.home-panel,
+.intake-form {
+    background: #fff;
+    border: 1px solid #e7edf5;
+    border-radius: 1rem;
+    padding: 1.25rem 1.35rem;
+}
+
+.home-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    border-top: 3px solid #ff78b9;
+}
+
+.home-intro a,
+.home-story h3 a,
+.home-panel h3 a {
+    color: #1f2937;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.home-intro a:hover,
+.home-story h3 a:hover,
+.home-panel h3 a:hover {
+    color: #3b6de5;
+}
+
+.home-intro-label {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5bc0be;
+}
+
+.home-split,
+.home-story-list,
+.intake-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.intake-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 2rem;
+}
+
+.home-panel h3,
+.home-story h3,
+.intake-page h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.2rem;
+    color: #1f2937;
+}
+
+.home-panel p,
+.home-story p,
+.intake-page p {
+    color: #5f6c7b;
+    line-height: 1.6;
+}
+
+.home-stories {
+    background: #f8fafc;
+}
+
+.home-story-meta {
+    margin: 0 0 0.35rem;
+    color: #ff78b9;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.home-more {
+    margin-top: 1.25rem;
+}
+
+.home-more a {
+    font-weight: 650;
+    color: #3b6de5;
+}
+
+.home-list {
+    margin: 0;
+    padding: 1.25rem 1.25rem 1.25rem 2rem;
+    background: #fff;
+    border: 1px solid #e7edf5;
+    border-radius: 1rem;
+    color: #1f2937;
+    line-height: 1.6;
+}
+
+.home-list li + li {
+    margin-top: 0.65rem;
+}
+
+.intake-steps {
+    padding-left: 1.2rem;
+    color: #1f2937;
+    line-height: 1.6;
+}
+
+.intake-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.intake-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.intake-form input,
+.intake-form textarea,
+.intake-form select {
+    width: 100%;
+    border: 1px solid #d5deea;
+    border-radius: 0.7rem;
+    padding: 0.7rem 0.8rem;
+    font: inherit;
+    font-weight: 400;
+    color: #1f2937;
+    background: #fff;
+}
+
+.intake-form input:focus-visible,
+.intake-form textarea:focus-visible,
+.intake-form select:focus-visible,
+.btn:focus-visible,
+.nav-links a:focus-visible,
+.mobile-menu-toggle:focus-visible {
+    outline: 2px solid #4f7df3;
+    outline-offset: 2px;
+}
+
+.intake-check {
+    flex-direction: row !important;
+    align-items: flex-start;
+    gap: 0.6rem !important;
+    font-weight: 500 !important;
+}
+
+.intake-check input {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin-top: 0.2rem;
+}
+
+.intake-optional {
+    font-weight: 500;
+    color: #64748b;
+}
+
+.form-message {
+    min-height: 1.25rem;
+    margin: 0;
+    font-size: 0.92rem;
+}
+
+.form-message.is-error {
+    color: #b91c1c;
+}
+
+.form-message.is-success {
+    color: #15803d;
+}
+
+.intake-form button[disabled] {
+    opacity: 0.7;
+    cursor: progress;
+}
+
+@media (max-width: 900px) {
+    .home-hero-grid,
+    .home-community-grid,
+    .intake-layout,
+    .home-split,
+    .home-story-list,
+    .intake-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-hero {
+        padding-top: 2.5rem;
     }
 }

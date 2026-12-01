@@ -1,107 +1,57 @@
-"use client";
+import type { Metadata } from "next";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { PostCard } from "@/components/public/PostCard";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
-import { createClient } from "@/lib/supabase/client";
-import type { PostWithRelations } from "@/lib/types";
+export const metadata: Metadata = {
+  title: "Bloomly | Bloom beyond limits",
+  description:
+    "Bloomly is a calm space for Kenyan teens and youth to read honest stories, join programmes, and feel less alone.",
+  alternates: { canonical: "https://bloomly.co.ke/" },
+};
 
-const POST_SELECT = `
-  id, title, slug, excerpt, content, featured_image_url, cover_image_url, status, published,
-  category_id, author_id, created_at, updated_at, published_at, scheduled_at, summary, url,
-  categories ( id, name, slug ),
-  post_tags ( tag_id, tags ( id, name, slug ) )
-`;
+const links = [
+  { href: "/blog/", title: "Explore stories", text: "Honest essays on pressure, friendship, and starting again." },
+  { href: "/programs/", title: "Programmes", text: "Peer support, study rhythm, leadership, wellness, and university prep." },
+  { href: "/share/", title: "Share a story", text: "Send a named or anonymous story. It stays private until it is reviewed." },
+  { href: "/get-involved/", title: "Get involved", text: "Feedback, the writer list, volunteering, and programme interest." },
+  { href: "/about/", title: "About", text: "Why Bloomly exists, and the people building it." },
+  { href: "/resources/", title: "Resources", text: "Short guides for weeks that feel too loud." },
+];
 
 export default function HomePage() {
-  const [posts, setPosts] = useState<PostWithRelations[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function load(retryCount = 0) {
-      try {
-        const supabase = createClient();
-        const { data, error: fetchError } = await supabase
-          .from("posts")
-          .select(POST_SELECT)
-          .eq("status", "published")
-          .eq("published", true)
-          .order("published_at", { ascending: false, nullsFirst: false })
-          .limit(9);
-        if (fetchError) {
-          const isConnectionError = 
-            fetchError.message.toLowerCase().includes("failed to fetch") ||
-            fetchError.message.toLowerCase().includes("network");
-          
-          if (isConnectionError && retryCount < 2) {
-            await new Promise((r) => setTimeout(r, 1500 * (retryCount + 1)));
-            return load(retryCount + 1);
-          }
-          setError(isConnectionError ? "Connection issue — please refresh the page." : fetchError.message);
-          setPosts([]);
-          return;
-        }
-        setPosts((data || []) as unknown as PostWithRelations[]);
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to load posts";
-        const isConnectionError = msg.toLowerCase().includes("failed to fetch") || msg.toLowerCase().includes("network");
-        
-        if (isConnectionError && retryCount < 2) {
-          await new Promise((r) => setTimeout(r, 1500 * (retryCount + 1)));
-          return load(retryCount + 1);
-        }
-        setError(isConnectionError ? "Connection issue — please refresh the page." : msg);
-        setPosts([]);
-      }
-    }
-    void load();
-  }, []);
-
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-20 pt-10 md:px-8 md:pt-16">
-      <section className="mb-16 max-w-3xl">
-        <p className="fade-up text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent-3)]">
-          Bloomly essays
-        </p>
-        <h1 className="fade-up-delay mt-4 font-[family-name:var(--font-manrope)] text-5xl font-extrabold leading-[0.95] tracking-tight text-[var(--fg)] md:text-7xl">
-          Stories that help you feel less alone
+    <div className="mx-auto max-w-6xl px-5 pb-20 pt-12 md:px-8 md:pt-16">
+      <section className="max-w-3xl">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent-2)]">Bloomly · Kenya</p>
+        <h1 className="mt-4 font-[family-name:var(--font-manrope)] text-5xl font-extrabold leading-[0.95] tracking-tight text-[var(--fg)] md:text-7xl">
+          Bloom beyond limits.
         </h1>
-        <p className="fade-up-delay-2 mt-6 max-w-xl text-lg leading-relaxed text-[var(--fg-muted)]">
-          Honest reflections for teens — calm support, one gentle page at a time.
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--fg-muted)]">
+          A calm place for teens and youth to read honest reflections, find a programme that fits, and feel a little less alone.
         </p>
-      </section>
-
-      {posts === null ? (
-        <LoadingState label="Loading essays…" />
-      ) : error ? (
-        <ErrorState message={`Unable to load posts. ${error}`} />
-      ) : posts.length === 0 ? (
-        <EmptyState
-          title="No published essays yet"
-          description="When the first piece goes live, it will appear here."
-        />
-      ) : (
-        <div className="space-y-12">
-          {posts.map((post, index) => (
-            <PostCard key={post.id} post={post} index={index} />
-          ))}
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a
+            href="/blog/"
+            className="rounded-full bg-[#4F7DF3] px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            Read stories
+          </a>
+          <a
+            href="/share/"
+            className="rounded-full border border-[var(--border)] px-5 py-2.5 text-sm font-semibold text-[var(--fg)]"
+          >
+            Share a story
+          </a>
         </div>
-      )}
-
-      <div className="mt-16 flex flex-wrap gap-4 text-sm text-[var(--fg-muted)]">
-        <Link href="/blog/" className="font-semibold text-[var(--accent-2)] hover:underline">
-          Open the Bloomly blog
-        </Link>
-        <span aria-hidden>·</span>
-        <Link href="/category/" className="hover:text-[var(--accent-2)]">
-          Categories
-        </Link>
-        <span aria-hidden>·</span>
-        <Link href="/tag/" className="hover:text-[var(--accent-2)]">
-          Tags
-        </Link>
-      </div>
+      </section>
+      <ul className="mt-14 grid gap-4 md:grid-cols-2">
+        {links.map((item) => (
+          <li key={item.href}>
+            <a href={item.href} className="block rounded-2xl border border-[var(--border)] bg-white p-5 hover:border-[#4F7DF3]">
+              <span className="font-[family-name:var(--font-manrope)] text-lg font-bold text-[var(--fg)]">{item.title}</span>
+              <span className="mt-2 block text-sm leading-relaxed text-[var(--fg-muted)]">{item.text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

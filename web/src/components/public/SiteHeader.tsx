@@ -62,18 +62,17 @@ export function SiteHeader() {
   const name = displayName(profile, email);
   const incomplete = needsProfileSetup(profile);
 
-  return (
-    <header className="relative z-20 border-b border-[var(--border-subtle)] bg-white/70 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 md:px-8 md:py-4">
-        <BrandLogo imgClassName="h-9 w-auto max-w-[150px] object-contain md:h-10" />
-        <nav className="flex items-center gap-3 text-sm text-[var(--fg-muted)] md:gap-5">
-          <Link
-            href="/blog/"
-            className="rounded-md px-2 py-1.5 transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent-2)]"
-          >
-            Blog
-          </Link>
-          {profile ? (
+  const siteLinks = (
+    <>
+      <a className="rounded-md px-2 py-1.5 hover:bg-[var(--accent-soft)] hover:text-[var(--accent-2)]" href="/blog/">Explore</a>
+      <a className="rounded-md px-2 py-1.5 hover:bg-[var(--accent-soft)] hover:text-[var(--accent-2)]" href="/programs/">Programs</a>
+      <a className="rounded-md px-2 py-1.5 hover:bg-[var(--accent-soft)] hover:text-[var(--accent-2)]" href="/about/">About</a>
+      <a className="rounded-md px-2 py-1.5 hover:bg-[var(--accent-soft)] hover:text-[var(--accent-2)]" href="/get-involved/">Get involved</a>
+      <a className="rounded-md px-2 py-1.5 hover:bg-[var(--accent-soft)] hover:text-[var(--accent-2)]" href="/share/">Share</a>
+    </>
+  );
+
+  const accountLinks = profile ? (
             <>
               {profile.role === "admin" ? (
                 <Link
@@ -125,8 +124,25 @@ export function SiteHeader() {
                 Sign up
               </Link>
             </>
-          )}
+  );
+
+  return (
+    <header className="relative z-20 border-b border-[var(--border-subtle)] bg-white/80">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 md:px-8 md:py-4">
+        <BrandLogo imgClassName="h-9 w-auto max-w-[150px] object-contain md:h-10" />
+        <nav className="hidden items-center gap-1 text-sm text-[var(--fg-muted)] lg:flex" aria-label="Primary">
+          {siteLinks}
+          {isLoading ? null : accountLinks}
         </nav>
+        <details className="relative lg:hidden">
+          <summary className="cursor-pointer list-none rounded-md px-3 py-1.5 text-sm font-medium text-[var(--fg)]">
+            Menu
+          </summary>
+          <nav className="absolute right-0 z-30 mt-2 flex w-56 flex-col gap-1 rounded-xl border border-[var(--border)] bg-white p-3 text-sm shadow-sm" aria-label="Mobile">
+            {siteLinks}
+            {isLoading ? null : accountLinks}
+          </nav>
+        </details>
       </div>
     </header>
   );
