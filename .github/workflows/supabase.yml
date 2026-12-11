@@ -86,6 +86,15 @@ jobs:
             20260408143447 \
             20260804042902 || true
 
+      - name: Record migrations already present in production
+        if: env.SUPABASE_ACCESS_TOKEN != ''
+        run: |
+          # These local versions are not in remote history, but their objects are already in production.
+          # Mark them applied so `db push` does not re-run them.
+          supabase migration repair --status applied \
+            20260804030000 \
+            20260805070000 || true
+
       - name: Push database migrations
         if: env.SUPABASE_ACCESS_TOKEN != ''
         run: supabase db push --include-all

@@ -182,35 +182,65 @@ drop policy if exists posts_admin_insert on public.posts;
 drop policy if exists posts_admin_update on public.posts;
 drop policy if exists posts_admin_delete on public.posts;
 
-create policy posts_public_read_published
-on public.posts for select
-to anon
-using (
-  coalesce(published, false) = true
-  and coalesce(status, 'draft') = 'published'
-  and (published_at is null or published_at <= now())
-);
+-- These policies may already exist in production. Create only when missing.
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'posts' and policyname = 'posts_public_read_published'
+  ) then
+    create policy posts_public_read_published
+    on public.posts for select
+    to anon
+    using (
+      coalesce(published, false) = true
+      and coalesce(status, 'draft') = 'published'
+      and (published_at is null or published_at <= now())
+    );
+  end if;
 
-create policy posts_authenticated_select
-on public.posts for select
-to authenticated
-using (true);
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'posts' and policyname = 'posts_authenticated_select'
+  ) then
+    create policy posts_authenticated_select
+    on public.posts for select
+    to authenticated
+    using (true);
+  end if;
 
-create policy posts_authenticated_insert
-on public.posts for insert
-to authenticated
-with check (true);
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'posts' and policyname = 'posts_authenticated_insert'
+  ) then
+    create policy posts_authenticated_insert
+    on public.posts for insert
+    to authenticated
+    with check (true);
+  end if;
 
-create policy posts_authenticated_update
-on public.posts for update
-to authenticated
-using (true)
-with check (true);
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'posts' and policyname = 'posts_authenticated_update'
+  ) then
+    create policy posts_authenticated_update
+    on public.posts for update
+    to authenticated
+    using (true)
+    with check (true);
+  end if;
 
-create policy posts_authenticated_delete
-on public.posts for delete
-to authenticated
-using (true);
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'posts' and policyname = 'posts_authenticated_delete'
+  ) then
+    create policy posts_authenticated_delete
+    on public.posts for delete
+    to authenticated
+    using (true);
+  end if;
+end
+$$;
 
 -- =========================
 -- Storage bucket for media
