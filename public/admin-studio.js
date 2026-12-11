@@ -15,6 +15,7 @@
   var state = {
     preview: false,
     columns: false,
+    captionColumn: false,
     client: null,
     profileName: "",
     posts: [],
@@ -28,6 +29,7 @@
   };
 
   var story = blankStory();
+  var insertAt = { start: 0, end: 0 };
 
   function blankStory() {
     return {
@@ -42,6 +44,8 @@
       author: "",
       anonymous: false,
       cover: "clay",
+      coverUrl: "",
+      caption: "",
       tags: [],
       url: "",
       slug: "",
@@ -227,17 +231,28 @@
   }
 
   function postSelect() {
-    var base = "id, title, slug, excerpt, summary, content, status, published, category, category_slug, author, tags, read_time_minutes, url, created_at, updated_at, published_at";
+    var base = "id, title, slug, excerpt, summary, content, status, published, category, category_slug, author, tags, read_time_minutes, url, created_at, updated_at, published_at, cover_image_url";
+    if (state.captionColumn) base += ", cover_image_caption";
     return state.columns ? base + ", featured, cover_theme, author_anonymous" : base;
   }
 
   function loadDesk() {
     return state.client
       .from("posts")
-      .select("featured, cover_theme, author_anonymous")
+      .select("featured, cover_theme, author_anonymous, cover_image_caption")
       .limit(1)
       .then(function (probe) {
-        state.columns = !probe.error;
+        var message = (probe.error && probe.error.message) || "";
+        state.columns = !probe.error || /cover_image_caption/.test(message);
+        state.captionColumn = !/cover_image_caption/.test(message);
+        if (probe.error && /cover_image_caption/.test(message)) {
+          return state.client.from("posts").select("featured, cover_theme, author_anonymous").limit(1);
+        }
+        return probe;
+      })
+      .then(function (probe) {
+        if (probe && probe.error && /featured|cover_theme|author_anonymous/.test(probe.error.message || "")) state.columns = false;
+        else if (probe && !probe.error) state.columns = true;
         return Promise.all([
           state.client.from("posts").select(postSelect()).order("updated_at", { ascending: false }).limit(200),
           state.client.from("story_submissions").select("id, title, body, is_anonymous, author_name, email, status, created_at").eq("status", "pending").order("created_at", { ascending: false }).limit(100),
@@ -262,10 +277,19 @@
     var submissionId = params.get("submission");
     return state.client
       .from("posts")
-      .select("featured, cover_theme, author_anonymous")
+      .select("featured, cover_theme, author_anonymous, cover_image_caption")
       .limit(1)
       .then(function (probe) {
-        state.columns = !probe.error;
+        var message = (probe.error && probe.error.message) || "";
+        state.captionColumn = !/cover_image_caption/.test(message);
+        state.columns = !probe.error || /cover_image_caption/.test(message);
+        if (probe.error && /cover_image_caption/.test(message)) {
+          return state.client.from("posts").select("featured, cover_theme, author_anonymous").limit(1);
+        }
+        return probe;
+      })
+      .then(function (probe) {
+        if (probe && probe.error) state.columns = false;
         var jobs = [];
         jobs.push(id
           ? state.client.from("posts").select(postSelect()).eq("id", id).maybeSingle()
@@ -341,6 +365,8 @@
     story.author = fmt.isAnonymous(post) ? "Anonymous" : (post.author || "");
     story.anonymous = fmt.isAnonymous(post);
     story.cover = fmt.coverId(post);
+    story.coverUrl = post.cover_image_url || "";
+    story.caption = post.cover_image_caption || "";
     story.tags = fmt.tagsOf(post);
     story.url = post.url || "";
     story.slug = post.slug || "";
@@ -548,7 +574,7 @@
 
   function readCanvas() {
     if (mode !== "editor") return;
-    ["title", "excerpt", "content", "author"].forEach(function (field) {
+    ["title", "excerpt", "content", "author", "caption"].forEach(function (field) {
       var el = root.querySelector('[data-field="' + field + '"]');
       if (!el || el.disabled && field === "author") return;
       story[field] = el.value;
@@ -563,8 +589,11 @@
     var categories = fmt.CATEGORIES.map(function (category) {
       return '<option value="' + category.slug + '"' + (story.category === category.slug ? " selected" : "") + ">" + category.label + "</option>";
     }).join("");
-    var covers = fmt.COVERS.map(function (cover) {
-      return '<button type="button" class="studio-cover" data-action="cover" data-cover="' + cover.id + '" aria-pressed="' + (story.cover === cover.id ? "true" : "false") + '" aria-label="' + cover.label + '" style="background:' + cover.css + '"></button>';
+    var shown = story.coverUrl || fmt.coverChoice({ slug: fmt.slugify(story.title) || "story", category_slug: story.category }, 960).url;
+    var covers = fmt.PHOTOS.map(function (photo) {
+      var url = fmt.photoSrc(photo.unsplash, 960);
+      var pressed = story.coverUrl && story.coverUrl.indexOf(photo.unsplash) !== -1;
+      return '<button type="button" class="studio-cover" data-action="preset" data-photo="' + photo.id + '" aria-pressed="' + (pressed ? "true" : "false") + '" aria-label="' + fmt.escapeHtml(photo.label) + '"><img src="' + fmt.photoSrc(photo.unsplash, 240) + '" alt=""></button>';
     }).join("");
     var publishLabel = story.submissionId ? "Approve &amp; Publish" : "Publish Story";
     var reject = story.submissionId
@@ -586,7 +615,9 @@
               '<button type="button" class="studio-tool" data-action="format" data-format="subheading">Subheading</button>' +
               '<button type="button" class="studio-tool" data-action="format" data-format="quote">Pull quote</button>' +
               '<button type="button" class="studio-tool" data-action="format" data-format="list">Bullet list</button>' +
+              '<button type="button" class="studio-tool" data-action="insert-photo">Insert photo</button>' +
             "</div>" +
+            '<input class="studio-sr" data-field="inline-file" type="file" accept="image/jpeg,image/png,image/webp">' +
             '<label class="studio-sr" for="story-body">Story</label>' +
             '<textarea id="story-body" class="studio-body" data-field="content" placeholder="Write the story…"></textarea>' +
             '<p class="studio-count" aria-live="polite"><span data-words>' + words + "</span> words · <span data-minutes>" + minutes + "</span> min read</p>" +
@@ -600,7 +631,15 @@
             '<label class="studio-field"><span>Category</span><select class="studio-select" data-field="category">' + categories + "</select></label>" +
             '<label class="studio-field"><span>Author display</span><input class="studio-input" data-field="author" ' + (story.anonymous ? "disabled" : "") + "></label>" +
             '<button type="button" class="studio-check" data-action="anonymous" aria-pressed="' + (story.anonymous ? "true" : "false") + '"><span>Publish as Anonymous</span><i></i></button>' +
-            '<div class="studio-field"><span>Cover theme</span><div class="studio-covers">' + covers + "</div></div>" +
+            '<div class="studio-field"><span>Cover photo</span>' +
+              '<button type="button" class="studio-upload" data-action="pick-cover">' +
+                '<img class="studio-cover-preview" alt="" src="' + fmt.escapeHtml(shown) + '">' +
+                '<span class="studio-upload-label">Upload cover photo</span>' +
+              "</button>" +
+              '<input class="studio-sr" data-field="cover-file" type="file" accept="image/jpeg,image/png,image/webp">' +
+            "</div>" +
+            '<div class="studio-field"><span>Choose from calm presets</span><div class="studio-covers">' + covers + "</div></div>" +
+            '<label class="studio-field"><span>Photo credit / caption</span><input class="studio-input" data-field="caption" placeholder="Optional"></label>' +
             (story.email ? '<p class="studio-email">Submitted from ' + fmt.escapeHtml(story.email) + "</p>" : "") +
             '<div class="studio-actions">' +
               '<button type="button" class="studio-btn studio-btn-stone" data-action="save" data-intent="draft">Save Draft</button>' +
@@ -616,6 +655,8 @@
     root.querySelector('[data-field="content"]').value = story.content;
     var author = root.querySelector('[data-field="author"]');
     author.value = story.anonymous ? "Anonymous" : story.author;
+    var caption = root.querySelector('[data-field="caption"]');
+    if (caption) caption.value = story.caption || "";
   }
 
   function updateCount() {
@@ -677,7 +718,6 @@
     var minutes = fmt.readingMinutes(story.content + " " + excerpt);
     var tags = fmt.withTags(story.tags, {
       featured: story.featured,
-      cover: story.cover,
       anonymous: anonymous,
       submissionId: story.submissionId,
     });
@@ -696,8 +736,9 @@
       read_time_minutes: minutes,
       content_type: "blog",
       featured: !!story.featured,
-      cover_theme: story.cover,
       author_anonymous: anonymous,
+      cover_image_url: story.coverUrl || null,
+      cover_image_caption: (story.caption || "").trim() || null,
       published_at: status === "published" ? (story.published_at || new Date().toISOString()) : story.published_at,
       updated_at: new Date().toISOString(),
     };
@@ -966,11 +1007,29 @@
       paint();
       return;
     }
-    if (action === "cover") {
-      story.cover = el.getAttribute("data-cover");
-      root.querySelectorAll("[data-action=cover]").forEach(function (button) {
-        button.setAttribute("aria-pressed", button === el ? "true" : "false");
-      });
+    if (action === "preset") {
+      readCanvas();
+      var photo = F().photoById(el.getAttribute("data-photo"));
+      if (!photo) return;
+      story.coverUrl = F().photoSrc(photo.unsplash, 1600);
+      if (!story.caption) story.caption = photo.credit;
+      var captionInput = root.querySelector('[data-field="caption"]');
+      if (captionInput) captionInput.value = story.caption;
+      paint();
+      return;
+    }
+    if (action === "pick-cover") {
+      var coverInput = root.querySelector('[data-field="cover-file"]');
+      if (coverInput && event.target !== coverInput) coverInput.click();
+      return;
+    }
+    if (action === "insert-photo") {
+      readCanvas();
+      var area = root.querySelector('[data-field="content"]');
+      insertAt.start = area ? area.selectionStart : story.content.length;
+      insertAt.end = area ? area.selectionEnd : insertAt.start;
+      var inlineInput = root.querySelector('[data-field="inline-file"]');
+      if (inlineInput) inlineInput.click();
       return;
     }
     if (action === "save") {
@@ -1047,13 +1106,90 @@
   function onInput(event) {
     var field = event.target.getAttribute && event.target.getAttribute("data-field");
     if (!field) return;
+    if (field === "cover-file" || field === "inline-file") {
+      var file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      if (field === "cover-file") uploadCover(file);
+      else uploadInline(file);
+      return;
+    }
     story[field] = event.target.value;
     if (field === "content" || field === "excerpt") updateCount();
   }
 
+  function uploadCover(file) {
+    readCanvas();
+    uploadImage(file, "covers").then(function (url) {
+      story.coverUrl = url;
+      state.notice = "Cover photo ready.";
+      state.errors.posts = "";
+      paint();
+    }).catch(function (err) {
+      state.errors.posts = err.message || "Could not upload that photo.";
+      paint();
+    });
+  }
+
+  function uploadInline(file) {
+    var start = insertAt.start;
+    var end = insertAt.end;
+    uploadImage(file, "inline").then(function (url) {
+      var markdown = '![](' + url + ')';
+      var value = story.content;
+      var lead = start > 0 && value.charAt(start - 1) !== "\n" ? "\n\n" : "";
+      story.content = value.slice(0, start) + lead + markdown + "\n\n" + value.slice(end);
+      state.notice = "Photo inserted.";
+      state.errors.posts = "";
+      paint();
+    }).catch(function (err) {
+      state.errors.posts = err.message || "Could not upload that photo.";
+      paint();
+    });
+  }
+
+  function uploadImage(file, folder) {
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) {
+      return Promise.reject(new Error("Use a JPG, PNG, or WebP image."));
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      return Promise.reject(new Error("Choose a photo under 8 MB."));
+    }
+    if (state.preview || !state.client) {
+      return Promise.resolve(URL.createObjectURL(file));
+    }
+    var ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    var path = folder + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+    return state.client.storage.from("blog-images").upload(path, file, {
+      cacheControl: "31536000",
+      contentType: file.type,
+      upsert: false,
+    }).then(function (result) {
+      if (result.error) throw result.error;
+      return state.client.storage.from("blog-images").getPublicUrl(path).data.publicUrl;
+    });
+  }
+
   if (root) {
+    root.addEventListener("dragover", function (event) {
+      if (!event.target.closest(".studio-upload")) return;
+      event.preventDefault();
+      event.target.closest(".studio-upload").classList.add("is-drag");
+    });
+    root.addEventListener("dragleave", function (event) {
+      var zone = event.target.closest && event.target.closest(".studio-upload");
+      if (zone) zone.classList.remove("is-drag");
+    });
+    root.addEventListener("drop", function (event) {
+      var zone = event.target.closest && event.target.closest(".studio-upload");
+      if (!zone) return;
+      event.preventDefault();
+      zone.classList.remove("is-drag");
+      var file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) uploadCover(file);
+    });
     root.addEventListener("mousedown", function (event) {
-      if (event.target.closest("[data-action=format]")) event.preventDefault();
+      if (event.target.closest("[data-action=format], [data-action=insert-photo]")) event.preventDefault();
     });
     root.addEventListener("click", onClick);
     root.addEventListener("input", onInput);

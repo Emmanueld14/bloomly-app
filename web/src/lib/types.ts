@@ -22,6 +22,7 @@ export type Post = {
   content: string | null;
   featured_image_url: string | null;
   cover_image_url?: string | null;
+  cover_image_caption?: string | null;
   status: PostStatus | string | null;
   published: boolean | null;
   category_id: string | null;

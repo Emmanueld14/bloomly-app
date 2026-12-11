@@ -366,12 +366,80 @@ a:hover {
 .story-cover,
 .blog-card .story-cover {
     display: block;
-    min-height: 148px;
     position: relative;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+    background: #F3F1EC;
+}
+
+.story-cover img,
+.blog-card .story-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1);
+    transition: transform 500ms ease;
+}
+
+.story-card:hover .story-cover img,
+.blog-card:hover .story-cover img {
+    transform: scale(1.03);
 }
 
 .story-card--lead .story-cover {
-    min-height: 280px;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+}
+
+.story-hero-photo {
+    margin: 0 0 1.75rem;
+}
+
+.story-hero-photo img,
+.story-reader-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 1rem;
+    display: block;
+    background: #F3F1EC;
+}
+
+.story-hero-photo figcaption,
+.story-reader .story-photo-caption,
+.article-content .article-body .story-inline-photo figcaption,
+.story-reader .article-body .story-inline-photo figcaption {
+    margin-top: 0.5rem;
+    color: #78716C;
+    font-size: 0.85rem;
+    font-style: italic;
+    text-align: center;
+}
+
+.article-content .article-body .story-inline-photo,
+.story-reader .article-body .story-inline-photo {
+    margin: 2rem auto;
+    max-width: 100%;
+}
+
+.article-content #articleBody img,
+.article-content .article-body img,
+.story-reader .article-body img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    margin: 2rem auto;
+}
+
+.article-content .article-body .story-inline-photo img,
+.story-reader .article-body .story-inline-photo img {
+    margin: 0 auto;
 }
 
 .story-card-body,

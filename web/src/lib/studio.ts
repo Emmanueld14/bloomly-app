@@ -16,10 +16,39 @@ export const STUDIO_CATEGORIES = [
 export type StudioCoverId = (typeof STUDIO_COVERS)[number]["id"];
 export type StudioCategorySlug = (typeof STUDIO_CATEGORIES)[number]["slug"];
 
+export const STUDIO_PHOTOS = [
+  { id: "window", category: "reflections", label: "Morning window", unsplash: "photo-1505691938895-1758d7feb511", credit: "Quiet morning light" },
+  { id: "journal", category: "reflections", label: "Sunlit journal", unsplash: "photo-1455390582262-044cdead277a", credit: "A journal in warm daylight" },
+  { id: "desk", category: "school-study", label: "Study desk", unsplash: "photo-1434030216411-0b793f4b4173", credit: "A calm desk" },
+  { id: "notes", category: "school-study", label: "Open notes", unsplash: "photo-1488190211105-8b0e65b80b4e", credit: "Notes in the morning" },
+  { id: "path", category: "poetry", label: "Quiet path", unsplash: "photo-1441974231531-c6227db76b6e", credit: "A path through the trees" },
+  { id: "tea", category: "guides", label: "Warm tea", unsplash: "photo-1544787219-7f47ccb76574", credit: "Tea and a slow hour" },
+] as const;
+
 export const POST_COLUMNS =
-  "id, title, slug, excerpt, summary, content, status, published, category, category_slug, author, tags, read_time_minutes, url, created_at, updated_at, published_at";
+  "id, title, slug, excerpt, summary, content, status, published, category, category_slug, author, tags, read_time_minutes, url, created_at, updated_at, published_at, cover_image_url";
 
 export const POST_COLUMNS_STUDIO = `${POST_COLUMNS}, featured, cover_theme, author_anonymous`;
+
+export function studioPhotoSrc(unsplashId: string, width: number) {
+  return `https://images.unsplash.com/${unsplashId}?auto=format&fit=crop&w=${width}&q=70`;
+}
+
+export function studioFallbackSrc(slug: string, category: string, width = 960) {
+  let total = 0;
+  const text = slug || "story";
+  for (let i = 0; i < text.length; i += 1) total = (total + text.charCodeAt(i) * (i + 1)) % 997;
+  const pool = STUDIO_PHOTOS.filter((photo) => photo.category === category);
+  const list = pool.length ? pool : STUDIO_PHOTOS;
+  return studioPhotoSrc(list[total % list.length].unsplash, width);
+}
+
+export function studioPostSelect(flags: { columns: boolean; caption: boolean }) {
+  let list = POST_COLUMNS;
+  if (flags.caption) list += ", cover_image_caption";
+  if (flags.columns) list += ", featured, cover_theme, author_anonymous";
+  return list;
+}
 
 export function studioWordCount(text: string | null | undefined) {
   const match = (text || "").trim().match(/\S+/g);
@@ -146,6 +175,31 @@ function inlineMarkdown(escaped: string) {
     .replace(/(^|[\s(])\*([^*]+)\*(?=$|[\s).,;:!?])/g, "$1<em>$2</em>");
 }
 
+function safeImageUrl(url: string) {
+  const value = url.trim();
+  if (/^https:\/\//i.test(value)) return value;
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
+  return "";
+}
+
+function imageHtml(raw: string) {
+  const match = raw.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
+  if (!match) return "";
+  const url = safeImageUrl(match[2]);
+  if (!url) return "";
+  const caption = match[3] || match[1] || "";
+  let figure = `<figure class="story-inline-photo"><img src="${escapeHtml(url)}" alt="${escapeHtml(match[1] || "")}" loading="lazy" decoding="async">`;
+  if (caption) figure += `<figcaption>${escapeHtml(caption)}</figcaption>`;
+  return `${figure}</figure>`;
+}
+
+function renderRich(raw: string) {
+  return raw
+    .split(/(!\[[^\]]*\]\([^)]+\))/g)
+    .map((part) => (part.startsWith("![") ? imageHtml(part) || inlineMarkdown(escapeHtml(part)) : inlineMarkdown(escapeHtml(part))))
+    .join("");
+}
+
 export function studioRenderMarkdown(src: string | null | undefined) {
   return (src || "")
     .replace(/\r\n/g, "\n")
@@ -156,6 +210,9 @@ export function studioRenderMarkdown(src: string | null | undefined) {
         .map((line) => line.trim())
         .filter(Boolean);
       if (!lines.length) return "";
+      if (lines.length === 1 && lines[0].startsWith("![")) {
+        return imageHtml(lines[0]) || `<p>${renderRich(lines[0])}</p>`;
+      }
       if (lines.every((line) => line.startsWith("### "))) {
         return lines.map((line) => `<h3>${inlineMarkdown(escapeHtml(line.slice(4)))}</h3>`).join("");
       }
@@ -167,9 +224,9 @@ export function studioRenderMarkdown(src: string | null | undefined) {
         return `<blockquote><p>${quote}</p></blockquote>`;
       }
       if (lines.every((line) => line.startsWith("- "))) {
-        return `<ul>${lines.map((line) => `<li>${inlineMarkdown(escapeHtml(line.slice(2)))}</li>`).join("")}</ul>`;
+        return `<ul>${lines.map((line) => `<li>${renderRich(line.slice(2))}</li>`).join("")}</ul>`;
       }
-      return `<p>${lines.map((line) => inlineMarkdown(escapeHtml(line))).join("<br>")}</p>`;
+      return `<p>${lines.map((line) => renderRich(line)).join("<br>")}</p>`;
     })
     .join("");
 }

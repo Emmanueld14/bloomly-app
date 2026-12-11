@@ -20,6 +20,15 @@
     { slug: "guides", label: "Guides" },
   ];
 
+  var PHOTOS = [
+    { id: "window", category: "reflections", label: "Morning window", unsplash: "photo-1505691938895-1758d7feb511", credit: "Quiet morning light" },
+    { id: "journal", category: "reflections", label: "Sunlit journal", unsplash: "photo-1455390582262-044cdead277a", credit: "A journal in warm daylight" },
+    { id: "desk", category: "school-study", label: "Study desk", unsplash: "photo-1434030216411-0b793f4b4173", credit: "A calm desk" },
+    { id: "notes", category: "school-study", label: "Open notes", unsplash: "photo-1488190211105-8b0e65b80b4e", credit: "Notes in the morning" },
+    { id: "path", category: "poetry", label: "Quiet path", unsplash: "photo-1441974231531-c6227db76b6e", credit: "A path through the trees" },
+    { id: "tea", category: "guides", label: "Warm tea", unsplash: "photo-1544787219-7f47ccb76574", credit: "Tea and a slow hour" },
+  ];
+
   function escapeHtml(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
@@ -84,6 +93,81 @@
   function coverCss(post) {
     var found = coverById(coverId(post));
     return found ? found.css : COVERS[0].css;
+  }
+
+  function photoSrc(unsplashId, width) {
+    return "https://images.unsplash.com/" + unsplashId + "?auto=format&fit=crop&w=" + width + "&q=70";
+  }
+
+  function hashSlug(slug) {
+    var total = 0;
+    var text = String(slug || "story");
+    for (var i = 0; i < text.length; i += 1) {
+      total = (total + text.charCodeAt(i) * (i + 1)) % 997;
+    }
+    return total;
+  }
+
+  function fallbackPhoto(post) {
+    var category = categoryFor(post).slug;
+    var pool = PHOTOS.filter(function (photo) { return photo.category === category; });
+    if (!pool.length) pool = PHOTOS;
+    return pool[hashSlug(post && post.slug) % pool.length];
+  }
+
+  function photoById(id) {
+    for (var i = 0; i < PHOTOS.length; i += 1) {
+      if (PHOTOS[i].id === id) return PHOTOS[i];
+    }
+    return null;
+  }
+
+  function unsplashSrcset(unsplashId) {
+    return [640, 960, 1400].map(function (width) {
+      return photoSrc(unsplashId, width) + " " + width + "w";
+    }).join(", ");
+  }
+
+  function sizedUrl(url, width) {
+    if (url.indexOf("images.unsplash.com/") === -1) return url;
+    if (/[?&]w=\d+/.test(url)) return url.replace(/([?&]w=)\d+/, "$1" + width);
+    return url + (url.indexOf("?") === -1 ? "?" : "&") + "auto=format&fit=crop&w=" + width + "&q=70";
+  }
+
+  function srcsetFor(url) {
+    if (url.indexOf("images.unsplash.com/") === -1) return "";
+    var match = url.match(/images\.unsplash\.com\/(photo-[^?]+)/);
+    return match ? unsplashSrcset(match[1]) : "";
+  }
+
+  function coverChoice(post, width) {
+    var custom = String((post && post.cover_image_url) || "").trim();
+    var caption = String((post && post.cover_image_caption) || "").trim();
+    if (custom) {
+      return {
+        url: sizedUrl(custom, width || 960),
+        srcset: srcsetFor(custom),
+        caption: caption,
+        custom: true,
+      };
+    }
+    var photo = fallbackPhoto(post || {});
+    return {
+      url: photoSrc(photo.unsplash, width || 960),
+      srcset: unsplashSrcset(photo.unsplash),
+      caption: caption,
+      custom: false,
+      label: photo.label,
+    };
+  }
+
+  function coverImgHtml(post, options) {
+    var opts = options || {};
+    var choice = coverChoice(post, opts.width || 960);
+    var sizes = opts.sizes || "(max-width: 800px) 100vw, 33vw";
+    var loading = opts.eager ? "eager" : "lazy";
+    var srcset = choice.srcset ? ' srcset="' + escapeHtml(choice.srcset) + '" sizes="' + sizes + '"' : "";
+    return '<img src="' + escapeHtml(choice.url) + '"' + srcset + ' alt="" loading="' + loading + '" decoding="async" width="' + (opts.w || 1600) + '" height="' + (opts.h || 1000) + '">';
   }
 
   function categoryFor(post) {
@@ -158,6 +242,34 @@
       .replace(/(^|[\s(])\*([^*]+)\*(?=$|[\s).,;:!?])/g, "$1<em>$2</em>");
   }
 
+  function safeImageUrl(url) {
+    var value = String(url || "").trim();
+    if (/^https:\/\//i.test(value)) return value;
+    if (value.indexOf("/") === 0 && value.indexOf("//") !== 0) return value;
+    return "";
+  }
+
+  function imageHtml(raw) {
+    var match = String(raw || "").match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
+    if (!match) return "";
+    var url = safeImageUrl(match[2]);
+    if (!url) return "";
+    var caption = match[3] || match[1] || "";
+    var figure = '<figure class="story-inline-photo"><img src="' + escapeHtml(url) + '" alt="' + escapeHtml(match[1] || "") + '" loading="lazy" decoding="async">';
+    if (caption) figure += "<figcaption>" + escapeHtml(caption) + "</figcaption>";
+    return figure + "</figure>";
+  }
+
+  function renderRich(raw) {
+    var parts = String(raw || "").split(/(!\[[^\]]*\]\([^)]+\))/g);
+    return parts.map(function (part) {
+      if (part.charAt(0) === "!" && part.charAt(1) === "[") {
+        return imageHtml(part) || inlineMarkdown(escapeHtml(part));
+      }
+      return inlineMarkdown(escapeHtml(part));
+    }).join("");
+  }
+
   function renderMarkdown(src) {
     var blocks = String(src || "").replace(/\r\n/g, "\n").split(/\n{2,}/);
     return blocks
@@ -165,6 +277,9 @@
         var lines = block.split("\n");
         var trimmed = lines.map(function (line) { return line.trim(); }).filter(function (line) { return line.length; });
         if (!trimmed.length) return "";
+        if (trimmed.length === 1 && trimmed[0].charAt(0) === "!" && trimmed[0].charAt(1) === "[") {
+          return imageHtml(trimmed[0]) || "<p>" + renderRich(trimmed[0]) + "</p>";
+        }
         if (trimmed.every(function (line) { return line.indexOf("### ") === 0; })) {
           return trimmed.map(function (line) { return "<h3>" + inlineMarkdown(escapeHtml(line.slice(4))) + "</h3>"; }).join("");
         }
@@ -176,9 +291,9 @@
           return "<blockquote><p>" + quote + "</p></blockquote>";
         }
         if (trimmed.every(function (line) { return line.indexOf("- ") === 0; })) {
-          return "<ul>" + trimmed.map(function (line) { return "<li>" + inlineMarkdown(escapeHtml(line.slice(2))) + "</li>"; }).join("") + "</ul>";
+          return "<ul>" + trimmed.map(function (line) { return "<li>" + renderRich(line.slice(2)) + "</li>"; }).join("") + "</ul>";
         }
-        return "<p>" + trimmed.map(function (line) { return inlineMarkdown(escapeHtml(line)); }).join("<br>") + "</p>";
+        return "<p>" + trimmed.map(function (line) { return renderRich(line); }).join("<br>") + "</p>";
       })
       .join("");
   }
@@ -190,7 +305,7 @@
     var slug = escapeHtml(post.slug || "");
     return (
       '<article class="blog-card" data-post-id="' + slug + '" data-category="' + escapeHtml(category.slug) + '">' +
-        '<a class="story-cover" href="' + escapeHtml(href) + '" style="background: ' + coverCss(post) + ';" aria-hidden="true" tabindex="-1"></a>' +
+        '<a class="story-cover" href="' + escapeHtml(href) + '" tabindex="-1">' + coverImgHtml(post, { width: 960, sizes: "(max-width: 800px) 100vw, 33vw" }) + "</a>" +
         '<div class="blog-card-content">' +
           '<div class="story-card-top">' +
             '<span class="tag-clay">' + escapeHtml(category.label) + "</span>" +
@@ -219,6 +334,12 @@
     isAnonymous: isAnonymous,
     coverId: coverId,
     coverCss: coverCss,
+    PHOTOS: PHOTOS,
+    photoSrc: photoSrc,
+    fallbackPhoto: fallbackPhoto,
+    photoById: photoById,
+    coverChoice: coverChoice,
+    coverImgHtml: coverImgHtml,
     categoryFor: categoryFor,
     authorFor: authorFor,
     storyHref: storyHref,

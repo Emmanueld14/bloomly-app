@@ -2,21 +2,22 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { BlogComment, StorySubmission } from "@/lib/types";
 import {
-  POST_COLUMNS,
-  POST_COLUMNS_STUDIO,
   STUDIO_CATEGORIES,
-  STUDIO_COVERS,
+  STUDIO_PHOTOS,
   studioAuthor,
   studioCategory,
   studioCoverId,
   studioHref,
   studioIsAnonymous,
   studioIsFeatured,
+  studioFallbackSrc,
+  studioPhotoSrc,
   studioPlainExcerpt,
+  studioPostSelect,
   studioReadingMinutes,
   studioRenderMarkdown,
   studioSlugify,
@@ -49,6 +50,8 @@ type StudioPost = {
   featured?: boolean | null;
   cover_theme?: string | null;
   author_anonymous?: boolean | null;
+  cover_image_url?: string | null;
+  cover_image_caption?: string | null;
 };
 
 type Tab = "submissions" | "stories" | "comments";
@@ -65,6 +68,8 @@ type StoryForm = {
   author: string;
   anonymous: boolean;
   cover: StudioCoverId;
+  coverUrl: string;
+  caption: string;
   tags: string[];
   url: string;
   slug: string;
@@ -85,6 +90,8 @@ function blankForm(author = ""): StoryForm {
     author,
     anonymous: false,
     cover: "clay",
+    coverUrl: "",
+    caption: "",
     tags: [],
     url: "",
     slug: "",
@@ -106,6 +113,8 @@ function fromPost(post: StudioPost, submissionId?: string | null): StoryForm {
     author: studioIsAnonymous(post) ? "Anonymous" : post.author || "",
     anonymous: studioIsAnonymous(post),
     cover: studioCoverId(post),
+    coverUrl: post.cover_image_url || "",
+    caption: post.cover_image_caption || "",
     tags: studioTags(post.tags),
     url: post.url || "",
     slug: post.slug || "",
@@ -159,10 +168,58 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
   const [columns, setColumns] = useState(false);
+  const [captionColumn, setCaptionColumn] = useState(false);
+  const [coverDrag, setCoverDrag] = useState(false);
+  const insertAt = useRef({ start: 0, end: 0 });
+  const coverFileRef = useRef<HTMLInputElement>(null);
+  const inlineFileRef = useRef<HTMLInputElement>(null);
   const [profileName, setProfileName] = useState("Bloomly");
   const [form, setForm] = useState<StoryForm>(blankForm());
   const [dialog, setDialog] = useState<{ kind: "delete" | "reject"; id: number | string; title: string; staticPage?: boolean } | null>(null);
   const [ready, setReady] = useState(false);
+  const coverPreview = form.coverUrl || studioFallbackSrc(studioSlugify(form.title) || "story", form.category, 960);
+
+  async function uploadImage(file: File, folder: string) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Use a JPG, PNG, or WebP image.");
+    if (file.size > 8 * 1024 * 1024) throw new Error("Choose a photo under 8 MB.");
+    const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await supabase.storage.from("blog-images").upload(path, file, {
+      cacheControl: "31536000",
+      contentType: file.type,
+      upsert: false,
+    });
+    if (error) throw error;
+    return supabase.storage.from("blog-images").getPublicUrl(path).data.publicUrl;
+  }
+
+  async function uploadCover(file: File) {
+    try {
+      const url = await uploadImage(file, "covers");
+      setForm((prev) => ({ ...prev, coverUrl: url }));
+      setNotice("Cover photo ready.");
+      setErrors({});
+    } catch (err) {
+      setErrors({ posts: err instanceof Error ? err.message : "Could not upload that photo." });
+    }
+  }
+
+  async function uploadInline(file: File) {
+    try {
+      const url = await uploadImage(file, "inline");
+      const start = insertAt.current.start;
+      const end = insertAt.current.end;
+      setForm((prev) => {
+        const value = prev.content;
+        const lead = start > 0 && value.charAt(start - 1) !== "\n" ? "\n\n" : "";
+        return { ...prev, content: `${value.slice(0, start)}${lead}![](${url})\n\n${value.slice(end)}` };
+      });
+      setNotice("Photo inserted.");
+      setErrors({});
+    } catch (err) {
+      setErrors({ posts: err instanceof Error ? err.message : "Could not upload that photo." });
+    }
+  }
 
   useEffect(() => {
     const hash = window.location.hash.replace("#", "");
@@ -171,10 +228,13 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
 
   const loadDesk = useCallback(async () => {
     const probe = await supabase.from("posts").select("featured, cover_theme, author_anonymous").limit(1);
+    const captionProbe = await supabase.from("posts").select("cover_image_caption").limit(1);
     const hasColumns = !probe.error;
+    const hasCaption = !captionProbe.error;
     setColumns(hasColumns);
+    setCaptionColumn(hasCaption);
     const [postRes, submissionRes, commentRes] = await Promise.all([
-      supabase.from("posts").select(hasColumns ? POST_COLUMNS_STUDIO : POST_COLUMNS).order("updated_at", { ascending: false }).limit(200),
+      supabase.from("posts").select(studioPostSelect({ columns: hasColumns, caption: hasCaption })).order("updated_at", { ascending: false }).limit(200),
       supabase.from("story_submissions").select("id, title, body, is_anonymous, author_name, email, status, created_at").eq("status", "pending").order("created_at", { ascending: false }).limit(100),
       supabase.from("comments").select("id, post_id, nick, text, timestamp, user_id, status").in("status", ["pending", "hidden"]).order("timestamp", { ascending: false }).limit(200),
     ]);
@@ -200,11 +260,16 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
         return;
       }
       const probe = await supabase.from("posts").select("featured, cover_theme, author_anonymous").limit(1);
+      const captionProbe = await supabase.from("posts").select("cover_image_caption").limit(1);
       const hasColumns = !probe.error;
-      if (!cancelled) setColumns(hasColumns);
+      const hasCaption = !captionProbe.error;
+      if (!cancelled) {
+        setColumns(hasColumns);
+        setCaptionColumn(hasCaption);
+      }
       const id = params.get("id");
       const submissionId = params.get("submission");
-      const columnList = hasColumns ? POST_COLUMNS_STUDIO : POST_COLUMNS;
+      const columnList = studioPostSelect({ columns: hasColumns, caption: hasCaption });
       const postQuery = id
         ? supabase.from("posts").select(columnList).eq("id", id).maybeSingle()
         : Promise.resolve({ data: null, error: null });
@@ -297,20 +362,22 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
       author,
       tags: studioWithTags(form.tags, {
         featured: form.featured,
-        cover: form.cover,
         anonymous: form.anonymous,
         submissionId: form.submissionId,
       }),
       read_time_minutes: studioReadingMinutes(`${form.content} ${excerpt}`),
       content_type: "blog",
       featured: form.featured,
-      cover_theme: form.cover,
       author_anonymous: form.anonymous,
+      cover_image_url: form.coverUrl || null,
+      cover_image_caption: form.caption.trim() || null,
       published_at: status === "published" ? form.publishedAt || new Date().toISOString() : form.publishedAt,
       url: form.url.startsWith("/blog/") ? form.url : `/story/?slug=${encodeURIComponent(slug)}`,
       updated_at: new Date().toISOString(),
     };
-    const saved = await writePost(supabase, payload, form.id, columns);
+    const body = { ...payload };
+    if (!captionColumn) delete body.cover_image_caption;
+    const saved = await writePost(supabase, body, form.id, columns);
     if (form.submissionId && intent === "publish") {
       const { error } = await supabase
         .from("story_submissions")
@@ -662,6 +729,32 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
                     {kind === "bold" ? <strong>{label}</strong> : kind === "italic" ? <em>{label}</em> : label}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  className="studio-tool"
+                  onMouseDown={(event) => {
+                    event.preventDefault();
+                    const area = document.getElementById("story-body") as HTMLTextAreaElement | null;
+                    insertAt.current = {
+                      start: area ? area.selectionStart : form.content.length,
+                      end: area ? area.selectionEnd : form.content.length,
+                    };
+                  }}
+                  onClick={() => inlineFileRef.current?.click()}
+                >
+                  Insert photo
+                </button>
+                <input
+                  ref={inlineFileRef}
+                  className="studio-sr"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) void uploadInline(file);
+                  }}
+                />
               </div>
               <label className="studio-sr" htmlFor="story-body">
                 Story
@@ -737,21 +830,70 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
                 <i />
               </button>
               <div className="studio-field">
-                <span>Cover theme</span>
+                <span>Cover photo</span>
+                <button
+                  type="button"
+                  className={coverDrag ? "studio-upload is-drag" : "studio-upload"}
+                  onClick={() => coverFileRef.current?.click()}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    setCoverDrag(true);
+                  }}
+                  onDragLeave={() => setCoverDrag(false)}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    setCoverDrag(false);
+                    const file = event.dataTransfer.files?.[0];
+                    if (file) void uploadCover(file);
+                  }}
+                >
+                  <img className="studio-cover-preview" alt="" src={coverPreview} />
+                  <span className="studio-upload-label">Upload cover photo</span>
+                </button>
+                <input
+                  ref={coverFileRef}
+                  className="studio-sr"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) void uploadCover(file);
+                  }}
+                />
+              </div>
+              <div className="studio-field">
+                <span>Choose from calm presets</span>
                 <div className="studio-covers">
-                  {STUDIO_COVERS.map((cover) => (
+                  {STUDIO_PHOTOS.map((photo) => (
                     <button
-                      key={cover.id}
+                      key={photo.id}
                       type="button"
                       className="studio-cover"
-                      aria-label={cover.label}
-                      aria-pressed={form.cover === cover.id}
-                      style={{ background: cover.css }}
-                      onClick={() => setForm((prev) => ({ ...prev, cover: cover.id }))}
-                    />
+                      aria-label={photo.label}
+                      aria-pressed={form.coverUrl.includes(photo.unsplash)}
+                      onClick={() =>
+                        setForm((prev) => ({
+                          ...prev,
+                          coverUrl: studioPhotoSrc(photo.unsplash, 1600),
+                          caption: prev.caption || photo.credit,
+                        }))
+                      }
+                    >
+                      <img src={studioPhotoSrc(photo.unsplash, 240)} alt="" />
+                    </button>
                   ))}
                 </div>
               </div>
+              <label className="studio-field">
+                <span>Photo credit / caption</span>
+                <input
+                  className="studio-input"
+                  placeholder="Optional"
+                  value={form.caption}
+                  onChange={(event) => setForm((prev) => ({ ...prev, caption: event.target.value }))}
+                />
+              </label>
               {form.email ? <p className="studio-email">Submitted from {form.email}</p> : null}
               <div className="studio-actions">
                 <button type="button" className="studio-btn studio-btn-stone" onClick={() => void save("draft").catch((err: Error) => setErrors({ posts: err.message }))}>

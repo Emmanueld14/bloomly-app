@@ -26,17 +26,25 @@
     });
   }
 
-  function selectPosts(client) {
-    return "title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, url, status, published";
+  function selectPosts(withCaption) {
+    var columns = "title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, url, status, published, cover_image_url";
+    return withCaption ? columns + ", cover_image_caption" : columns;
+  }
+
+  function queryPosts(client, build) {
+    function run(withCaption) {
+      return build(client.from("posts").select(selectPosts(withCaption))).then(function (result) {
+        if (withCaption && result.error && /cover_image_caption/.test(result.error.message || "")) return run(false);
+        return result;
+      });
+    }
+    return run(true);
   }
 
   function fillHero(client, lead) {
-    client
-      .from("posts")
-      .select(selectPosts())
-      .eq("status", "published")
-      .contains("tags", ["featured"])
-      .limit(1)
+    queryPosts(client, function (query) {
+      return query.eq("status", "published").contains("tags", ["featured"]).limit(1);
+    })
       .then(function (result) {
         var post = result.data && result.data[0];
         if (!post) return;
@@ -45,7 +53,15 @@
         var cover = lead.querySelector(".story-cover");
         if (cover) {
           cover.setAttribute("href", href);
-          cover.style.background = fmt.coverCss(post);
+          cover.style.background = "";
+          var image = cover.querySelector("img");
+          if (!image) {
+            cover.innerHTML = fmt.coverImgHtml(post, { width: 1400, w: 1600, h: 1000, sizes: "(max-width: 800px) 100vw, 60vw" });
+          } else {
+            var choice = fmt.coverChoice(post, 1400);
+            image.src = choice.url;
+            if (choice.srcset) image.srcset = choice.srcset;
+          }
         }
         var tag = lead.querySelector(".tag-clay");
         if (tag) tag.textContent = fmt.categoryFor(post).label;
@@ -75,12 +91,9 @@
   }
 
   function fillGrid(client, grid) {
-    client
-      .from("posts")
-      .select(selectPosts())
-      .eq("status", "published")
-      .order("published_at", { ascending: false })
-      .limit(24)
+    queryPosts(client, function (query) {
+      return query.eq("status", "published").order("published_at", { ascending: false }).limit(24);
+    })
       .then(function (result) {
         var posts = result.data || [];
         if (!posts.length) return;

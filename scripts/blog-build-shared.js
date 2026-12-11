@@ -239,11 +239,14 @@ function buildBlogCardHtml(post) {
     const summary = escapeHtml(post.metadata.summary || '');
     const minutes = readingMinutes(post);
     const author = escapeHtml(authorLabel(post.metadata));
-    const cover = coverForSlug(slug);
+    const photo = require('../public/studio-format').coverImgHtml(
+        { slug, category_slug: group, category: label },
+        { width: 960, sizes: '(max-width: 800px) 100vw, 33vw' }
+    );
 
     return `
                     <article class="blog-card" data-post-id="${slug}" data-category="${group}">
-                        <a class="story-cover" href="/blog/${slug}/" style="background: ${cover};" aria-hidden="true" tabindex="-1"></a>
+                        <a class="story-cover" href="/blog/${slug}/" tabindex="-1">${photo}</a>
                         <div class="blog-card-content">
                             <div class="story-card-top">
                                 <span class="tag-clay">${escapeHtml(label)}</span>
