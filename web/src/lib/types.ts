@@ -22,6 +22,7 @@ export type Post = {
   content: string | null;
   featured_image_url: string | null;
   cover_image_url?: string | null;
+  cover_image_caption?: string | null;
   status: PostStatus | string | null;
   published: boolean | null;
   category_id: string | null;
@@ -33,6 +34,12 @@ export type Post = {
   summary?: string | null;
   url?: string | null;
   category?: string | null;
+  tags?: string[] | null;
+  featured?: boolean | null;
+  cover_theme?: string | null;
+  author_anonymous?: boolean | null;
+  author?: string | null;
+  read_time_minutes?: number | null;
   categories?: Category | null;
   post_tags?: { tag_id: string; tags: Tag | null }[] | null;
 };

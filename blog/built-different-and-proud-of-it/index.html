@@ -1542,23 +1542,32 @@ body {
     animation: none;
 }
 </style>
+    <link rel="stylesheet" href="/public/editorial.css?v=20261211photos4">
 </head>
 <body>
     <!-- Navigation -->
                 <nav class="navbar" id="navbar">
         <div class="navbar-content">
-            <a href="/" class="logo-container">
-                <img src="/images/bloomly-wordmark-v2.svg" alt="Bloomly logo" class="logo-image" decoding="async">
+            <a href="/" class="logo-container" aria-label="Bloomly home">
+                <svg class="logo-leaf" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M5 19c7.2-.8 13-6.6 14-14C12.2 5.2 6.4 10.6 5 19z"/>
+                    <path d="M9 16.2c2-2.2 4.2-4 7.2-5.4" fill="none" stroke="#FAF9F6" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                <span class="logo-text">Bloomly</span>
             </a>
-            <ul class="nav-links" id="navLinks">
-                <li><a href="/">Home</a></li>
-                <li><a href="/blog/" class="active">Explore</a></li>
-                <li><a href="/programs/">Programs</a></li>
-                <li><a href="/about/">About</a></li>
-                <li><a href="/get-involved/">Get involved</a></li>
-                <li><a href="/share/" title="Share a story">Share</a></li>
-            </ul>
-            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+            <div class="nav-menu" id="navMenu">
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/blog/">Stories</a></li>
+                    <li><a href="/programs/">Programmes</a></li>
+                    <li><a href="/about/">About</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <div class="nav-auth" id="navAuth"></div>
+                    <a class="btn nav-share" href="/share/">Share a story</a>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navMenu">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M3 12h18M3 6h18M3 18h18"/>
                 </svg>
@@ -1628,6 +1637,7 @@ body {
             <!-- Article Content -->
             <article class="article-content">
                 <div class="container">
+                    <figure class="story-hero-photo"><img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&amp;fit=crop&amp;w=1600&amp;q=70" srcset="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&amp;fit=crop&amp;w=640&amp;q=70 640w, https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&amp;fit=crop&amp;w=960&amp;q=70 960w, https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&amp;fit=crop&amp;w=1400&amp;q=70 1400w" sizes="(max-width: 800px) 100vw, 44rem" alt="" loading="eager" decoding="async" width="1600" height="900"></figure>
                     <div id="articleBody" class="article-body" data-static-content="true"><p>Honestly, it’s never easy at the start… but somehow, in the end, it’s always worth trying. Going against the current. Choosing the harder, lonelier road when everyone else runs toward the easy way out. Being honest when lying feels safer. Being kind in a world where cruelty is louder than compassion. None of that is simple, and none of that comes without pain.</p><p>It is challenging, yes—but what’s the point of giving up? What’s the point of shrinking yourself just to fit into a crowd that was never meant to define you? Believe me, there is a quiet, unstoppable power in being different. There is a rare strength in standing alone. People I’ve never even spoken to come up to me and say, “You’re really outstanding—out of everyone here.” And the truth is, I don’t even try to be. I’m just being me.</p><p>There’s a light that begins to burn inside you when you choose honesty over popularity, and authenticity over approval. But like I’ve said before, it’s never easy. I’ve been called “Christ’s child” by my classmates because of how innocent I am. I don’t understand dirty-minded jokes. I stay confused when others seem so certain about doing wrong. And cheating in exams? I can’t do it. My hands literally freeze, even if my mind tells me to try.</p><p>Those same people hated me during my first high school years because of my openness, because I never rolled with their flow, because I lived on a different frequency. I wanted to leave school. I truly did. The hatred grew so heavy that even walking past them made my chest tighten. I would start shaking just from seeing them. Late nights in the dorms, waking up only to hear my name being whispered, my life being discussed like gossip. My name degraded. My presence rejected. Plans being made about how I shouldn’t be included in anything they were doing.</p><p>It broke me. And yet… I survived it. I learned to sit with the pain instead of running from it. I learned to accept myself instead of apologizing for who I was. Over time, I embraced the core values within me. Yes, they may hate me—but I never came here to force anyone to love me, and I never came here to impress anyone either.</p><p>Over my three years in high school, I’ve stayed true to being me—the kind of person who can tell a teacher something, and they won’t need any further convincing, because of the name and integrity I slowly built. A name that stands for honesty. A name that stands for trust. A name that stands for doing the right thing even when no one is watching.</p><p>So please, don’t be like the rest—be you. Don’t let their voices drown out your own. Protect that small, burning candle inside your chest and let it grow into a fire. Don’t submit to their low expectations or their narrow thinking. You can see further than they can, dream bigger than they dare, and become more than they imagine. So don’t waste your life trying to fit into their useless criteria.</p><p>Make me proud. Make yourself proud. And show the world who you really are, guided by the core principles of honesty, hard work, trustworthiness, and love.</p><p>Have a beautiful week ahead. Keep on blooming ❤️</p></div>
                 </div>
             </article>
@@ -1649,33 +1659,52 @@ body {
                         <h2>More like this</h2>
                     </div>
                     <div class="blog-grid" data-related-posts>
-                    <article class="blog-card" data-post-id="not-lonely-just-learning" data-category="mental-health">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🪴</div>
+                    <article class="blog-card" data-post-id="not-lonely-just-learning" data-category="reflections">
+                        <a class="story-cover" href="/blog/not-lonely-just-learning/" aria-hidden="true" tabindex="-1"><img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=960&amp;q=70" srcset="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=640&amp;q=70 640w, https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=960&amp;q=70 960w, https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=1400&amp;q=70 1400w" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="lazy" decoding="async" width="1600" height="1000"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">April 8, 2026 • Mental Health</div>
-                            <h3>Not Lonely, Just Learning</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/not-lonely-just-learning/">Not Lonely, Just Learning</a></h3>
                             <p class="excerpt blog-card-excerpt">What if being alone isn’t loneliness—but the beginning of discovering who you really are?</p>
-                            <a href="/blog/not-lonely-just-learning/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="not-lonely-just-learning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="when-effort-turned-into-exhaustion" data-category="mental-health">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">👓</div>
+                    <article class="blog-card" data-post-id="when-effort-turned-into-exhaustion" data-category="school-study">
+                        <a class="story-cover" href="/blog/when-effort-turned-into-exhaustion/" aria-hidden="true" tabindex="-1"><img src="https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&amp;fit=crop&amp;w=960&amp;q=70" srcset="https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&amp;fit=crop&amp;w=640&amp;q=70 640w, https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&amp;fit=crop&amp;w=960&amp;q=70 960w, https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&amp;fit=crop&amp;w=1400&amp;q=70 1400w" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="lazy" decoding="async" width="1600" height="1000"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">January 10, 2026 • Mental Health</div>
-                            <h3>When Effort Turned Into Exhaustion</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">School &amp; Study</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/when-effort-turned-into-exhaustion/">When Effort Turned Into Exhaustion</a></h3>
                             <p class="excerpt blog-card-excerpt">This piece explores the quiet fear of feeling like you’ve lost your intelligence and the frustration that follows when effort doesn’t bring results. </p>
-                            <a href="/blog/when-effort-turned-into-exhaustion/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="when-effort-turned-into-exhaustion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="do-you-still-feel-too-attached" data-category="mental-health">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🪴</div>
+                    <article class="blog-card" data-post-id="do-you-still-feel-too-attached" data-category="reflections">
+                        <a class="story-cover" href="/blog/do-you-still-feel-too-attached/" aria-hidden="true" tabindex="-1"><img src="https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&amp;fit=crop&amp;w=960&amp;q=70" srcset="https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&amp;fit=crop&amp;w=640&amp;q=70 640w, https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&amp;fit=crop&amp;w=960&amp;q=70 960w, https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&amp;fit=crop&amp;w=1400&amp;q=70 1400w" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="lazy" decoding="async" width="1600" height="1000"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">January 2, 2026 • Mental Health</div>
-                            <h3>Do You Still Feel Too Attached?</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">3 min read</span>
+                            </div>
+                            <h3><a href="/blog/do-you-still-feel-too-attached/">Do You Still Feel Too Attached?</a></h3>
                             <p class="excerpt blog-card-excerpt">Have you ever felt attached to someone so bad, and it seems you cant leave, let&#39;s talk more on that, shall we? ☺️</p>
-                            <a href="/blog/do-you-still-feel-too-attached/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="do-you-still-feel-too-attached"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
-                    </article></div>
+                    </article>
+                </div>
                 </div>
             </section>
 
@@ -1699,28 +1728,31 @@ body {
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
-                <div class="footer-section">
+                <div class="footer-section footer-brand">
                     <h4>Bloomly</h4>
-                    <p>A safe space for teens to find support, healing, and hope. You matter, and your mental health matters.</p>
+                    <p>A calm editorial home for Kenyan teens and youth — honest stories, careful programmes, and a community that reads before it publishes.</p>
                 </div>
                 <div class="footer-section">
-                    <h4>Quick Links</h4>
+                    <h4>Explore</h4>
                     <a href="/">Home</a>
-                    <a href="/blog/">Explore</a>
-                    <a href="/programs/">Programs</a>
+                    <a href="/blog/">Stories</a>
+                    <a href="/programs/">Programmes</a>
                     <a href="/about/">About</a>
-                    <a href="/share/">Share a story</a>
-                    <a href="/get-involved/">Get involved</a>
                     <a href="/resources/">Resources</a>
-                    <a href="/subscribe/">Subscribe</a></div>
+                    <a href="/get-involved/">Get involved</a>
+                    <a href="/subscribe/">Subscribe</a>
+                </div>
                 <div class="footer-section">
-                    <h4>Get Support</h4>
-                    <p class="footer-support-note">Bloomly is not an emergency service. For urgent crisis or suicide support in Kenya, call <strong>1190</strong> or visit:</p>
-                    <a href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">Kenya National Crisis Support (1190)</a>
+                    <div class="footer-support-card">
+                        <h4>Get Support in Kenya</h4>
+                        <p>Bloomly is not an emergency service. If you need urgent help, call toll-free</p>
+                        <a class="footer-helpline" href="tel:1190">1190</a>
+                        <a class="footer-support-link" href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">One2One Kenya</a>
+                    </div>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 Bloomly. All rights reserved. Your privacy and safety are our top priorities.</p>
+                <p>&copy; 2026 Bloomly. Your privacy and safety come first.</p>
             </div>
         </div>
     </footer>

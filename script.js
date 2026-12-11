@@ -34,6 +34,7 @@
     const navbar = document.getElementById('navbar');
     const mobileMenuToggle = document.getElementById('mobileMenuToggle');
     const navLinks = document.getElementById('navLinks');
+    const navMenu = document.getElementById('navMenu') || navLinks;
     const currentPath = window.location.pathname.split('/').pop() || 'index.html';
     let activeOverlayLocks = 0;
 
@@ -76,6 +77,7 @@
         const isTeam = currentRoute === '/about' || /\/(team|profile|people|members)(\/|$)/.test(path);
 
         navLinks.querySelectorAll('a').forEach((link) => {
+            if (link.classList.contains('nav-share')) return;
             const linkRoute = normalizeRoute(link.getAttribute('href') || '/');
             let isActive = false;
 
@@ -107,89 +109,30 @@
     }
 
     // Mobile menu toggle with smooth animations
+    function setMenuOpen(shouldOpen) {
+        if (!navMenu || !mobileMenuToggle) return;
+        navMenu.classList.toggle('active', shouldOpen);
+        if (navLinks && navLinks !== navMenu) navLinks.classList.toggle('active', shouldOpen);
+        mobileMenuToggle.setAttribute('aria-expanded', String(shouldOpen));
+        document.body.classList.toggle('menu-open', shouldOpen);
+    }
+
     function toggleMobileMenu() {
-        if (!navLinks || !mobileMenuToggle) return;
-        const isCurrentlyOpen = navLinks.classList.contains('active');
-        
-        if (isCurrentlyOpen) {
-            // Closing menu - reverse animation
-            const menuItems = navLinks.querySelectorAll('li');
-            menuItems.forEach((item, index) => {
-                setTimeout(() => {
-                    item.style.opacity = '0';
-                    item.style.transform = 'translateX(-20px)';
-                }, index * 50);
-            });
-            
-            setTimeout(() => {
-                navLinks.classList.remove('active');
-                mobileMenuToggle.setAttribute('aria-expanded', 'false');
-                document.body.classList.remove('menu-open');
-            }, 300);
-        } else {
-            // Opening menu
-            document.body.classList.add('menu-open');
-            navLinks.classList.add('active');
-            mobileMenuToggle.setAttribute('aria-expanded', 'true');
-            
-            // Staggered animation for menu items
-            const menuItems = navLinks.querySelectorAll('li');
-            menuItems.forEach((item, index) => {
-                item.style.opacity = '0';
-                item.style.transform = 'translateX(-20px)';
-                setTimeout(() => {
-                    item.style.opacity = '1';
-                    item.style.transform = 'translateX(0)';
-                }, 100 + (index * 80));
-            });
-        }
+        if (!navMenu || !mobileMenuToggle) return;
+        setMenuOpen(!navMenu.classList.contains('active'));
     }
 
-    // Close mobile menu when clicking outside or on backdrop
     function closeMobileMenuOnClickOutside(event) {
-        if (navLinks && navLinks.classList.contains('active')) {
-            // Check if click is outside menu and toggle button
-            const isClickOutside = !navLinks.contains(event.target) && 
-                                  !mobileMenuToggle.contains(event.target);
-            
-            if (isClickOutside) {
-                const menuItems = navLinks.querySelectorAll('li');
-                menuItems.forEach((item, index) => {
-                    setTimeout(() => {
-                        item.style.opacity = '0';
-                        item.style.transform = 'translateX(-20px)';
-                    }, index * 50);
-                });
-                
-                setTimeout(() => {
-                    navLinks.classList.remove('active');
-                    mobileMenuToggle.setAttribute('aria-expanded', 'false');
-                    document.body.classList.remove('menu-open');
-                }, 300);
-            }
+        if (!navMenu || !mobileMenuToggle || !navMenu.classList.contains('active')) return;
+        if (!navMenu.contains(event.target) && !mobileMenuToggle.contains(event.target)) {
+            setMenuOpen(false);
         }
     }
 
-    // Close mobile menu when clicking a link
     function closeMobileMenuOnLinkClick() {
-        if (!navLinks) return;
-        const links = navLinks.querySelectorAll('a');
-        links.forEach(link => {
-            link.addEventListener('click', () => {
-                const menuItems = navLinks.querySelectorAll('li');
-                menuItems.forEach((item, index) => {
-                    setTimeout(() => {
-                        item.style.opacity = '0';
-                        item.style.transform = 'translateX(-20px)';
-                    }, index * 50);
-                });
-                
-                setTimeout(() => {
-                    navLinks.classList.remove('active');
-                    mobileMenuToggle.setAttribute('aria-expanded', 'false');
-                    document.body.classList.remove('menu-open');
-                }, 200);
-            });
+        if (!navMenu) return;
+        navMenu.addEventListener('click', (event) => {
+            if (event.target.closest('a')) setMenuOpen(false);
         });
     }
 
@@ -2708,12 +2651,12 @@ But I can start by being honest about my own story.`,
         setActiveNavLink();
         handleNavbarScroll();
         
-        if (mobileMenuToggle) {
+        if (mobileMenuToggle && mobileMenuToggle.dataset.bloomlyMenuBound !== 'true') {
+            mobileMenuToggle.dataset.bloomlyMenuBound = 'true';
             mobileMenuToggle.addEventListener('click', toggleMobileMenu);
+            closeMobileMenuOnLinkClick();
+            document.addEventListener('click', closeMobileMenuOnClickOutside);
         }
-        
-        closeMobileMenuOnLinkClick();
-        document.addEventListener('click', closeMobileMenuOnClickOutside);
         
         // Scroll effects
         window.addEventListener('scroll', handleNavbarScroll);

@@ -42,7 +42,7 @@
     if (document.querySelector('link[data-bloomly-interactions-ui]')) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = "/public/interactions-ui.css?v=20260805a";
+    link.href = "/public/interactions-ui.css?v=20261211editorial";
     link.setAttribute("data-bloomly-interactions-ui", "true");
     document.head.appendChild(link);
   }
@@ -219,6 +219,8 @@
   async function initPost(postEl, auth) {
     const postId = (postEl.getAttribute("data-post-id") || "").trim();
     if (!postId) return;
+    if (postEl.dataset.interactionsBound === postId) return;
+    postEl.dataset.interactionsBound = postId;
 
     const panel = ensurePanel(postEl, postId);
     const client = await auth.getClient();
@@ -461,6 +463,10 @@
       await initPost(postEl, auth);
     }
   }
+
+  document.addEventListener("bloomly:story-ready", () => {
+    void init();
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

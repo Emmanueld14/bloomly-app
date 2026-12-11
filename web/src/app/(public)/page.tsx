@@ -30,7 +30,7 @@ export default function HomePage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <a
             href="/blog/"
-            className="rounded-full bg-[#4F7DF3] px-5 py-2.5 text-sm font-semibold text-white"
+            className="rounded-full bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white"
           >
             Read stories
           </a>

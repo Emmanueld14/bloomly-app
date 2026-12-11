@@ -3,25 +3,25 @@
 
 :root {
   /* Bloomly public / auth surfaces (light calm theme) */
-  --bg: #fafbfc;
-  --bg-elevated: #ffffff;
-  --fg: #1f2937;
-  --fg-muted: #64748b;
-  --accent: #5bc0be;
-  --accent-2: #4f7df3;
-  --accent-3: #3da8a6;
-  --accent-soft: #e8f5f5;
-  --border: #e2e8f0;
-  --border-subtle: #f1f5f9;
-  --glow: rgba(91, 192, 190, 0.32);
-  --glow-strong: rgba(91, 192, 190, 0.45);
+  --bg: #faf9f6;
+  --bg-elevated: #f3f1ec;
+  --fg: #1c1917;
+  --fg-muted: #57534e;
+  --accent: #0f766e;
+  --accent-2: #115e59;
+  --accent-3: #b45309;
+  --accent-soft: #fef3c7;
+  --border: #e6e2d8;
+  --border-subtle: #e6e2d8;
+  --glow: rgba(15, 118, 110, 0.18);
+  --glow-strong: rgba(15, 118, 110, 0.28);
 
-  --admin-bg: #f4f7fb;
+  --admin-bg: #faf9f6;
   --admin-surface: #ffffff;
-  --admin-fg: #111827;
-  --admin-muted: #6b7280;
-  --admin-border: #e5e7eb;
-  --admin-accent: #0d9488;
+  --admin-fg: #1c1917;
+  --admin-muted: #57534e;
+  --admin-border: #e6e2d8;
+  --admin-accent: #0f766e;
 }
 
 @theme inline {
@@ -57,12 +57,7 @@ body {
 }
 
 .site-gradient {
-  background:
-    radial-gradient(ellipse 80% 50% at 10% -5%, rgba(168, 216, 248, 0.6), transparent 50%),
-    radial-gradient(ellipse 60% 45% at 95% 5%, rgba(91, 192, 190, 0.35), transparent 45%),
-    radial-gradient(ellipse 50% 35% at 50% 100%, rgba(79, 125, 243, 0.1), transparent 50%),
-    radial-gradient(ellipse 40% 30% at 75% 60%, rgba(91, 192, 190, 0.08), transparent 50%),
-    linear-gradient(180deg, #fafbfc 0%, #f8fafc 35%, #f1f5f9 60%, #fafbfc 100%);
+  background: #faf9f6;
 }
 
 .noise {

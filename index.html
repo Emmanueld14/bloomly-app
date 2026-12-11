@@ -17,24 +17,33 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles.css?v=20261201home">
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css?v=20261211photos4">
+    <link rel="stylesheet" href="/public/editorial.css?v=20261211photos4">
 </head>
 <body class="home-page">
     <nav class="navbar" id="navbar">
         <div class="navbar-content">
-            <a href="/" class="logo-container">
-                <img src="/images/bloomly-wordmark-v2.svg" alt="Bloomly logo" class="logo-image" decoding="async">
+            <a href="/" class="logo-container" aria-label="Bloomly home">
+                <svg class="logo-leaf" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M5 19c7.2-.8 13-6.6 14-14C12.2 5.2 6.4 10.6 5 19z"/>
+                    <path d="M9 16.2c2-2.2 4.2-4 7.2-5.4" fill="none" stroke="#FAF9F6" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                <span class="logo-text">Bloomly</span>
             </a>
-            <ul class="nav-links" id="navLinks">
-                <li><a href="/" class="active">Home</a></li>
-                <li><a href="/blog/">Explore</a></li>
-                <li><a href="/programs/">Programs</a></li>
-                <li><a href="/about/">About</a></li>
-                <li><a href="/get-involved/">Get involved</a></li>
-                <li><a href="/share/" title="Share a story">Share</a></li>
-            </ul>
-            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+            <div class="nav-menu" id="navMenu">
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/blog/">Stories</a></li>
+                    <li><a href="/programs/">Programmes</a></li>
+                    <li><a href="/about/">About</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <div class="nav-auth" id="navAuth"></div>
+                    <a class="btn nav-share" href="/share/">Share a story</a>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navMenu">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M3 12h18M3 6h18M3 18h18"/>
                 </svg>
@@ -45,73 +54,100 @@
     <main>
         <section class="home-hero" aria-labelledby="home-title">
             <div class="container home-hero-grid">
-                <div>
-                    <p class="home-kicker">Bloomly · Kenya</p>
-                    <h1 id="home-title">Bloom beyond limits.</h1>
-                    <p class="home-lead">Bloomly is a calm place for teens and youth to read honest reflections, find a programme that fits, and feel a little less alone. You do not have to have the right words ready.</p>
-                    <div class="home-actions">
-                        <a class="btn btn-primary" href="/blog/">Read stories</a>
-                        <a class="btn btn-outline" href="/share/">Share a story</a>
-                    </div>
-                    <p class="home-note">Bloomly is not an emergency service. If you are in crisis in Kenya, call <strong>1190</strong> or visit <a href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">One2One Kenya</a>.</p>
+                <p class="home-kicker">Bloomly · Kenya</p>
+                <h1 id="home-title">Bloom beyond limits.</h1>
+                <p class="home-lead">Bloomly is a calm place for teens and youth to read honest reflections, find a programme that fits, and feel a little less alone. You do not have to have the right words ready.</p>
+                <div class="home-actions">
+                    <a class="btn btn-primary" href="/blog/">Read stories</a>
+                    <a class="btn btn-outline" href="/share/">Share a story</a>
                 </div>
-                <aside class="home-intro" aria-label="What you can do here">
-                    <p class="home-intro-label">Start with one of these</p>
-                    <a href="/blog/">Explore essays on stress, friendship, and starting again.</a>
-                    <a href="/programs/">See the five student programmes.</a>
-                    <a href="/resources/">Use a short guide when you need a next step.</a>
-                </aside>
+                <p class="home-note">Bloomly is not an emergency service. If you are in crisis in Kenya, call <strong>1190</strong> or visit <a href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">One2One Kenya</a>.</p>
             </div>
         </section>
 
-        <section class="section" aria-labelledby="home-about-title">
+        <section class="section home-featured" aria-labelledby="home-stories-title">
+            <div class="container">
+                <div class="section-header">
+                    <p class="section-kicker">Featured stories</p>
+                    <h2 id="home-stories-title">Three places to begin.</h2>
+                    <p>Published Bloomly essays. The rest of the library lives in Stories.</p>
+                </div>
+                <div class="home-feature-grid">
+                    <article class="story-card story-card--lead">
+                        <a class="story-cover" href="/blog/feel-like-giving-up-you-arent-alone/" aria-hidden="true"><img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&amp;fit=crop&amp;w=960&amp;q=70" srcset="https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&amp;fit=crop&amp;w=640&amp;q=70 640w, https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&amp;fit=crop&amp;w=960&amp;q=70 960w, https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&amp;fit=crop&amp;w=1400&amp;q=70 1400w" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="lazy" decoding="async" width="1600" height="1000"></a>
+                        <div class="story-card-body">
+                            <div class="story-card-top">
+                                <span class="tag-clay">Guides</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/feel-like-giving-up-you-arent-alone/">Feel Like Giving Up? You Aren’t Alone</a></h3>
+                            <p class="excerpt">For the days when the burden feels too heavy, and quitting looks easier than changing one small thing.</p>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="feel-like-giving-up-you-arent-alone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
+                        </div>
+                    </article>
+                    <div class="home-feature-side">
+                        <article class="story-card">
+                            <a class="story-cover" href="/blog/its-okay-to-reflect/" aria-hidden="true"><img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=960&amp;q=70" srcset="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=640&amp;q=70 640w, https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=960&amp;q=70 960w, https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=1400&amp;q=70 1400w" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="lazy" decoding="async" width="1600" height="1000"></a>
+                            <div class="story-card-body">
+                                <div class="story-card-top">
+                                    <span class="tag-clay">Reflections</span>
+                                    <span class="story-time">3 min read</span>
+                                </div>
+                                <h3><a href="/blog/its-okay-to-reflect/">It’s Okay to Reflect</a></h3>
+                                <p class="excerpt">On stepping back from the noise, noticing who actually shows up, and choosing a quieter year.</p>
+                                <div class="story-card-foot">
+                                    <span class="story-author">Manuel Muhunami</span>
+                                    <span class="story-heart" data-heart-for="its-okay-to-reflect"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                                </div>
+                            </div>
+                        </article>
+                        <article class="story-card">
+                            <a class="story-cover" href="/blog/not-lonely-just-learning/" aria-hidden="true"><img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=960&amp;q=70" srcset="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=640&amp;q=70 640w, https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=960&amp;q=70 960w, https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=1400&amp;q=70 1400w" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="lazy" decoding="async" width="1600" height="1000"></a>
+                            <div class="story-card-body">
+                                <div class="story-card-top">
+                                    <span class="tag-clay">Reflections</span>
+                                    <span class="story-time">1 min read</span>
+                                </div>
+                                <h3><a href="/blog/not-lonely-just-learning/">Not Lonely, Just Learning</a></h3>
+                                <p class="excerpt">What if time alone is not a failure, but the start of knowing who you are without an audience?</p>
+                                <div class="story-card-foot">
+                                    <span class="story-author">Manuel Muhunami</span>
+                                    <span class="story-heart" data-heart-for="not-lonely-just-learning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+                <p class="home-more"><a href="/blog/">Browse all stories</a></p>
+            </div>
+        </section>
+
+        <section class="section home-what" aria-labelledby="home-about-title">
             <div class="container">
                 <div class="section-header">
                     <p class="section-kicker">What Bloomly is</p>
                     <h2 id="home-about-title">A quieter place to feel understood.</h2>
                 </div>
-                <div class="home-split">
-                    <article class="home-panel">
+                <div class="home-what-strip">
+                    <article>
+                        <span class="home-what-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v16H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 5.5V21"/></svg></span>
                         <h3>Read</h3>
                         <p>Essays written in a plain voice about school pressure, loneliness, phones, and the days that feel heavier than they should.</p>
                     </article>
-                    <article class="home-panel">
+                    <article>
+                        <span class="home-what-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c2 3.5 2 6 0 9 3.2-.4 6 .6 8 3-2 3.2-5.2 5-8 5s-6-1.8-8-5c2-2.4 4.8-3.4 8-3-2-3-2-5.5 0-9z"/></svg></span>
                         <h3>Practise</h3>
                         <p>Programmes for peer support, study rhythm, leadership, wellness circles, and university preparation.</p>
                     </article>
-                    <article class="home-panel">
+                    <article>
+                        <span class="home-what-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3z"/><path d="M3.5 19a4.5 4.5 0 0 1 9 0M12 19a4.5 4.5 0 0 1 8.5 0"/></svg></span>
                         <h3>Take part</h3>
                         <p>Share a story for review, leave a kind comment, or tell the team how you want to help. Nothing you send is published on its own.</p>
                     </article>
                 </div>
-            </div>
-        </section>
-
-        <section class="section home-stories" aria-labelledby="home-stories-title">
-            <div class="container">
-                <div class="section-header">
-                    <p class="section-kicker">Featured stories</p>
-                    <h2 id="home-stories-title">Three places to begin.</h2>
-                    <p>These are published Bloomly essays. The full library lives on Explore.</p>
-                </div>
-                <div class="home-story-list">
-                    <article class="home-story">
-                        <p class="home-story-meta">Tips</p>
-                        <h3><a href="/blog/feel-like-giving-up-you-arent-alone/">Feel Like Giving Up? You Aren’t Alone</a></h3>
-                        <p>For the days when the burden feels too heavy, and quitting looks easier than changing one small thing.</p>
-                    </article>
-                    <article class="home-story">
-                        <p class="home-story-meta">Mental health</p>
-                        <h3><a href="/blog/its-okay-to-reflect/">It’s Okay to Reflect</a></h3>
-                        <p>On stepping back from the noise, noticing who actually shows up, and choosing a quieter year.</p>
-                    </article>
-                    <article class="home-story">
-                        <p class="home-story-meta">Mental health</p>
-                        <h3><a href="/blog/not-lonely-just-learning/">Not Lonely, Just Learning</a></h3>
-                        <p>What if time alone is not a failure, but the start of knowing who you are without an audience?</p>
-                    </article>
-                </div>
-                <p class="home-more"><a href="/blog/">Browse all stories</a></p>
             </div>
         </section>
 
@@ -122,40 +158,48 @@
                     <h2 id="home-programs-title">Guided spaces, not a feed.</h2>
                     <p>Each programme has its own page with who it is for and how a session is shaped. Joining means adding your name to an interest list — it is not an instant enrolment.</p>
                 </div>
-                <div class="home-split">
-                    <article class="home-panel">
+                <div class="home-program-grid">
+                    <article class="home-program-card">
+                        <span class="tag-clay">Peer support</span>
                         <h3><a href="/programs/peer-support/">Peer support</a></h3>
                         <p>Students listening to students, with clear boundaries and a path to adult help when a conversation needs it.</p>
+                        <a class="text-link" href="/get-involved/#programmes">Join the interest list</a>
                     </article>
-                    <article class="home-panel">
+                    <article class="home-program-card">
+                        <span class="tag-clay">Wellness</span>
                         <h3><a href="/programs/mental-wellness-circle/">Mental wellness circle</a></h3>
                         <p>A small group for stress, resilience, and everyday coping — not a clinic and not a crisis line.</p>
+                        <a class="text-link" href="/get-involved/#programmes">Join the interest list</a>
                     </article>
-                    <article class="home-panel">
+                    <article class="home-program-card">
+                        <span class="tag-clay">Study</span>
                         <h3><a href="/programs/academic-growth/">Academic growth</a></h3>
                         <p>Study planning that protects rest, so effort does not turn into exhaustion.</p>
+                        <a class="text-link" href="/get-involved/#programmes">Join the interest list</a>
                     </article>
                 </div>
                 <p class="home-more"><a href="/programs/">See all programmes</a></p>
             </div>
         </section>
 
-        <section class="section home-community" aria-labelledby="home-community-title">
-            <div class="container home-community-grid">
-                <div>
-                    <p class="section-kicker">Community</p>
-                    <h2 id="home-community-title">Kind words, after a real person reads them.</h2>
-                    <p>Likes and comments live on each story. You need an account to take part, so a like cannot be sent twice from the same person. New comments stay hidden until an admin approves them.</p>
-                    <div class="home-actions">
-                        <a class="btn btn-primary" href="/share/">Share a story</a>
-                        <a class="btn btn-outline" href="/get-involved/">Get involved</a>
+        <section class="section home-safety" aria-labelledby="home-community-title">
+            <div class="container">
+                <div class="home-safety-panel">
+                    <div>
+                        <p class="section-kicker">Community</p>
+                        <h2 id="home-community-title">Kind words, after a real person reads them.</h2>
+                        <p>Likes and comments live on each story. You need an account to take part, so a like cannot be sent twice from the same person. New comments stay hidden until an admin approves them.</p>
+                        <div class="home-actions">
+                            <a class="btn btn-primary" href="/share/">Share a story</a>
+                            <a class="btn btn-outline" href="/get-involved/">Get involved</a>
+                        </div>
                     </div>
+                    <ul class="home-trust">
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12.5 9.2 17 19 7"/></svg><span>Stories you submit are private until they are approved.</span></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12.5 9.2 17 19 7"/></svg><span>You can send a story with your name or without it.</span></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12.5 9.2 17 19 7"/></svg><span>Writers, volunteers, and programme interest go to the team, not onto the public site.</span></li>
+                    </ul>
                 </div>
-                <ul class="home-list">
-                    <li>Stories you submit are private until they are approved.</li>
-                    <li>You can send a story with your name or without it.</li>
-                    <li>Writers, volunteers, and programme interest go to the team, not onto the public site.</li>
-                </ul>
             </div>
         </section>
     </main>
@@ -163,32 +207,37 @@
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
-                <div class="footer-section">
+                <div class="footer-section footer-brand">
                     <h4>Bloomly</h4>
-                    <p>A safe space for teens to find support, healing, and hope. You matter, and your mental health matters.</p>
+                    <p>A calm editorial home for Kenyan teens and youth — honest stories, careful programmes, and a community that reads before it publishes.</p>
                 </div>
                 <div class="footer-section">
-                    <h4>Quick Links</h4>
+                    <h4>Explore</h4>
                     <a href="/">Home</a>
-                    <a href="/blog/">Explore</a>
-                    <a href="/programs/">Programs</a>
+                    <a href="/blog/">Stories</a>
+                    <a href="/programs/">Programmes</a>
                     <a href="/about/">About</a>
-                    <a href="/share/">Share a story</a>
-                    <a href="/get-involved/">Get involved</a>
                     <a href="/resources/">Resources</a>
-                    <a href="/subscribe/">Subscribe</a></div>
+                    <a href="/get-involved/">Get involved</a>
+                    <a href="/subscribe/">Subscribe</a>
+                </div>
                 <div class="footer-section">
-                    <h4>Get Support</h4>
-                    <p class="footer-support-note">Bloomly is not an emergency service. For urgent crisis or suicide support in Kenya, call <strong>1190</strong> or visit:</p>
-                    <a href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">Kenya National Crisis Support (1190)</a>
+                    <div class="footer-support-card">
+                        <h4>Get Support in Kenya</h4>
+                        <p>Bloomly is not an emergency service. If you need urgent help, call toll-free</p>
+                        <a class="footer-helpline" href="tel:1190">1190</a>
+                        <a class="footer-support-link" href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">One2One Kenya</a>
+                    </div>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 Bloomly. All rights reserved. Your privacy and safety are our top priorities.</p>
+                <p>&copy; 2026 Bloomly. Your privacy and safety come first.</p>
             </div>
         </div>
     </footer>
 
-    <script src="/public/page-shell.js?v=20261201" defer></script>
+    <script src="/public/page-shell.js?v=20261211photos4" defer></script>
+    <script src="/public/studio-format.js?v=20261211photos4" defer></script>
+    <script src="/public/studio-live.js?v=20261211photos4" defer></script>
 </body>
 </html>

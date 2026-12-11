@@ -172,46 +172,98 @@ function loadPublishedPosts() {
     return posts;
 }
 
+const EDITORIAL_GROUPS = [
+    { slug: 'all', label: 'All Stories' },
+    { slug: 'reflections', label: 'Reflections' },
+    { slug: 'school-study', label: 'School & Study' },
+    { slug: 'poetry', label: 'Poetry' },
+    { slug: 'guides', label: 'Guides' },
+];
+
+const EDITORIAL_BY_SLUG = {
+    'built-different-and-proud-of-it': 'school-study',
+    'when-effort-turned-into-exhaustion': 'school-study',
+    'i-dont-know-anymore': 'poetry',
+    'feel-like-giving-up-you-arent-alone': 'guides',
+};
+
+const STORY_COVERS = [
+    'linear-gradient(145deg, #F6E4DC 0%, #E7F3F1 100%)',
+    'linear-gradient(145deg, #E7F3F1 0%, #F6EFE6 100%)',
+    'linear-gradient(160deg, #EFE7D6 0%, #DCEAE6 100%)',
+    'linear-gradient(145deg, #F8EDE3 0%, #E4EFEA 100%)',
+    'linear-gradient(145deg, #E8F0E6 0%, #F7E6C8 100%)',
+    'linear-gradient(145deg, #F3E8FF 0%, #FDE7D6 55%, #E7F3F1 100%)',
+];
+
+function editorialCategory(post) {
+    if (EDITORIAL_BY_SLUG[post.slug]) return EDITORIAL_BY_SLUG[post.slug];
+    const slug = normalizeCategory(post.metadata.category);
+    if (slug === 'poetry') return 'poetry';
+    if (slug === 'tips' || slug === 'guides') return 'guides';
+    const blob = `${post.metadata.title || ''} ${post.metadata.summary || ''}`.toLowerCase();
+    if (/\b(school|study|exam|homework|classroom)\b/.test(blob)) return 'school-study';
+    return 'reflections';
+}
+
+function editorialLabel(slug) {
+    const match = EDITORIAL_GROUPS.find((group) => group.slug === slug);
+    return match ? match.label : 'Reflections';
+}
+
+function coverForSlug(slug) {
+    let index = 0;
+    String(slug || '').split('').forEach((char, position) => {
+        index = (index + char.charCodeAt(0) * (position + 3)) % STORY_COVERS.length;
+    });
+    return STORY_COVERS[index];
+}
+
+function readingMinutes(post) {
+    const text = `${post.body || ''} ${post.metadata.summary || ''}`;
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(1, Math.round(words / 220));
+}
+
+function authorLabel(metadata) {
+    const raw = String(metadata.author || '').trim();
+    if (/^anonymous$/i.test(raw)) return 'Anonymous';
+    return normalizeAuthorName(raw);
+}
+
 function buildBlogCardHtml(post) {
-    const emoji = post.metadata.emoji || '💜';
-    const date = formatDate(post.metadata.date);
-    const category = post.metadata.category || 'Mental Health';
-    const categorySlug = normalizeCategory(category);
+    const group = editorialCategory(post);
+    const label = editorialLabel(group);
     const slug = post.slug;
     const title = escapeHtml(post.metadata.title || 'Untitled Post');
     const summary = escapeHtml(post.metadata.summary || '');
+    const minutes = readingMinutes(post);
+    const author = escapeHtml(authorLabel(post.metadata));
+    const photo = require('../public/studio-format').coverImgHtml(
+        { slug, category_slug: group, category: label },
+        { width: 960, sizes: '(max-width: 800px) 100vw, 33vw' }
+    );
 
     return `
-                    <article class="blog-card" data-post-id="${slug}" data-category="${categorySlug}">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">${emoji}</div>
+                    <article class="blog-card" data-post-id="${slug}" data-category="${group}">
+                        <a class="story-cover" href="/blog/${slug}/" tabindex="-1">${photo}</a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">${date} • ${escapeHtml(category)}</div>
-                            <h3>${title}</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">${escapeHtml(label)}</span>
+                                <span class="story-time">${minutes} min read</span>
+                            </div>
+                            <h3><a href="/blog/${slug}/">${title}</a></h3>
                             <p class="excerpt blog-card-excerpt">${summary}</p>
-                            <a href="/blog/${slug}/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">${author}</span>
+                                <span class="story-heart" data-heart-for="${slug}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>`;
 }
 
-function buildCategoryNavHtml(posts) {
-    const seen = new Set(['all']);
-    const categories = [{ label: 'All', slug: 'all' }];
-
-    posts.forEach((post) => {
-        const label = post.metadata.category || 'Uncategorized';
-        const slug = normalizeCategory(label);
-        if (!slug || seen.has(slug)) return;
-        seen.add(slug);
-        categories.push({ label, slug });
-    });
-
-    categories.sort((a, b) => {
-        if (a.slug === 'all') return -1;
-        if (b.slug === 'all') return 1;
-        return a.label.localeCompare(b.label);
-    });
-
-    return categories.map((category) => {
+function buildCategoryNavHtml() {
+    return EDITORIAL_GROUPS.map((category) => {
         const href = category.slug === 'all'
             ? '/blog/'
             : `/blog/?category=${encodeURIComponent(category.slug)}`;

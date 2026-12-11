@@ -8,6 +8,7 @@
     const navbar = document.getElementById('navbar');
     const mobileMenuToggle = document.getElementById('mobileMenuToggle');
     const navLinks = document.getElementById('navLinks');
+    const navMenu = document.getElementById('navMenu') || navLinks;
 
     function normalizeRoute(pathname) {
         const withoutQuery = (pathname || '/').split('?')[0].split('#')[0];
@@ -27,6 +28,7 @@
         const isTeam = currentRoute === '/about' || /\/(team|profile|people|members)(\/|$)/.test(path);
 
         navLinks.querySelectorAll('a').forEach((link) => {
+            if (link.classList.contains('nav-share')) return;
             const linkRoute = normalizeRoute(link.getAttribute('href') || '/');
             let isActive = false;
             if (linkRoute === '/' && currentRoute === '/') isActive = true;
@@ -43,28 +45,31 @@
         }
 
         function closeMobileMenu() {
-            if (!navLinks || !mobileMenuToggle) return;
-            navLinks.classList.remove('active');
+            if (!navMenu || !mobileMenuToggle) return;
+            navMenu.classList.remove('active');
+            if (navLinks && navLinks !== navMenu) navLinks.classList.remove('active');
             mobileMenuToggle.setAttribute('aria-expanded', 'false');
             document.body.classList.remove('menu-open');
         }
 
-        if (mobileMenuToggle) {
+        if (mobileMenuToggle && mobileMenuToggle.dataset.bloomlyMenuBound !== 'true') {
+            mobileMenuToggle.dataset.bloomlyMenuBound = 'true';
             mobileMenuToggle.addEventListener('click', () => {
-                const shouldOpen = !navLinks.classList.contains('active');
-                navLinks.classList.toggle('active', shouldOpen);
+                const shouldOpen = !navMenu.classList.contains('active');
+                navMenu.classList.toggle('active', shouldOpen);
+                if (navLinks && navLinks !== navMenu) navLinks.classList.toggle('active', shouldOpen);
                 mobileMenuToggle.setAttribute('aria-expanded', String(shouldOpen));
                 document.body.classList.toggle('menu-open', shouldOpen);
             });
         }
 
-        navLinks.addEventListener('click', (event) => {
+        navMenu.addEventListener('click', (event) => {
             if (event.target.closest('a')) closeMobileMenu();
         });
 
         document.addEventListener('click', (event) => {
-            if (!navLinks || !mobileMenuToggle || !navLinks.classList.contains('active')) return;
-            if (!navLinks.contains(event.target) && !mobileMenuToggle.contains(event.target)) closeMobileMenu();
+            if (!navMenu || !mobileMenuToggle || !navMenu.classList.contains('active')) return;
+            if (!navMenu.contains(event.target) && !mobileMenuToggle.contains(event.target)) closeMobileMenu();
         });
 
         handleNavbarScroll();
@@ -75,12 +80,32 @@
         const grid = document.getElementById('blogGrid');
         if (!grid || grid.dataset.staticBlogGrid !== 'true') return;
 
-        const cards = Array.from(grid.querySelectorAll('.blog-card'));
+        function allCards() {
+            return Array.from(grid.querySelectorAll('.blog-card'));
+        }
         const nav = document.querySelector('[data-blog-category-panel]');
         const searchInput = document.querySelector('[data-blog-search]');
         const loadMoreWrap = document.querySelector('[data-blog-load-more-wrap]');
         const loadMoreButton = document.querySelector('[data-blog-load-more]');
-        const perPage = 6;
+        const perPage = 12;
+
+        const legacyCategories = {
+            awareness: 'reflections',
+            'mental-health': 'reflections',
+            'mental-health-and-awareness': 'reflections',
+            'self-awareness': 'reflections',
+            'self-care': 'reflections',
+            'new-year-resolutions': 'reflections',
+            tips: 'guides',
+            poetry: 'poetry',
+        };
+
+        function canonicalCategory(slug) {
+            if (!slug || slug === 'all') return 'all';
+            const key = slug.toLowerCase();
+            if (legacyCategories[key]) return legacyCategories[key];
+            return key;
+        }
 
         let activeCategory = 'all';
         let searchQuery = '';
@@ -88,7 +113,7 @@
 
         function readCategoryFromUrl() {
             const slug = new URLSearchParams(window.location.search).get('category');
-            return slug && slug !== 'all' ? slug.toLowerCase() : 'all';
+            return canonicalCategory(slug);
         }
 
         function readSearchFromUrl() {
@@ -110,7 +135,7 @@
         }
 
         function filteredCards() {
-            return cards.filter(cardMatches);
+            return allCards().filter(cardMatches);
         }
 
         function setActiveNav() {
@@ -123,7 +148,7 @@
 
         function render() {
             const matched = filteredCards();
-            cards.forEach((card) => { card.style.display = 'none'; });
+            allCards().forEach((card) => { card.style.display = 'none'; });
             matched.slice(0, visibleCount).forEach((card) => { card.style.display = ''; });
 
             let emptyState = grid.querySelector('[data-blog-empty-state]');
@@ -156,7 +181,7 @@
                 const link = event.target.closest('[data-category-slug]');
                 if (!link) return;
                 event.preventDefault();
-                activeCategory = (link.getAttribute('data-category-slug') || 'all').toLowerCase();
+                activeCategory = canonicalCategory(link.getAttribute('data-category-slug') || 'all');
                 resetAndRender();
             });
         }
@@ -188,6 +213,10 @@
         activeCategory = readCategoryFromUrl();
         searchQuery = readSearchFromUrl();
         if (searchInput && searchQuery) searchInput.value = searchQuery;
+
+        document.addEventListener('bloomly:stories-updated', () => {
+            render();
+        });
 
         const needsFilter = activeCategory !== 'all' || searchQuery;
         if (needsFilter) {
@@ -233,14 +262,14 @@
     function ensureAuthNav() {
         if (!document.querySelector('script[data-bloomly-profile-helpers]')) {
             const helpers = document.createElement('script');
-            helpers.src = '/public/profile-helpers.js?v=20260804c';
+            helpers.src = '/public/profile-helpers.js?v=20261211editorial';
             helpers.defer = true;
             helpers.setAttribute('data-bloomly-profile-helpers', 'true');
             document.head.appendChild(helpers);
         }
         if (document.querySelector('script[data-bloomly-auth-nav]')) return;
         const script = document.createElement('script');
-        script.src = '/public/auth-nav.js?v=20260804c';
+        script.src = '/public/auth-nav.js?v=20261211editorial';
         script.defer = true;
         script.setAttribute('data-bloomly-auth-nav', 'true');
         document.head.appendChild(script);
@@ -250,7 +279,7 @@
         if (!document.querySelector('.post[data-post-id]')) return;
         if (document.querySelector('script[data-bloomly-interactions]')) return;
         const script = document.createElement('script');
-        script.src = '/public/blog-interactions.js?v=20260805a';
+        script.src = '/public/blog-interactions.js?v=20261211editorial';
         script.defer = true;
         script.setAttribute('data-bloomly-interactions', 'true');
         document.body.appendChild(script);
@@ -262,6 +291,34 @@
         initBlogFilter();
         initPostExtras();
         ensureInteractions();
+        fillHeartCounts();
+    }
+
+    function fillHeartCounts() {
+        const nodes = document.querySelectorAll('[data-heart-for]');
+        if (!nodes.length) return;
+        const run = () => {
+            const auth = window.BloomlyAuth;
+            if (!auth || typeof auth.getClient !== 'function') return;
+            auth.getClient().then((client) => {
+                const ids = Array.from(nodes).map((node) => node.getAttribute('data-heart-for')).filter(Boolean);
+                return client.from('likes').select('post_id, count').in('post_id', ids);
+            }).then((result) => {
+                if (!result || result.error || !result.data) return;
+                const counts = {};
+                result.data.forEach((row) => {
+                    counts[row.post_id] = typeof row.count === 'number' ? row.count : 0;
+                });
+                nodes.forEach((node) => {
+                    const count = counts[node.getAttribute('data-heart-for')] || 0;
+                    const label = node.querySelector('[data-heart-count]');
+                    if (label) label.textContent = String(count);
+                    node.setAttribute('aria-label', count + (count === 1 ? ' like' : ' likes'));
+                });
+            }).catch(() => {});
+        };
+        if (window.BloomlyAuth && window.BloomlyAuth.getState && window.BloomlyAuth.getState().ready) run();
+        else document.addEventListener('bloomly:auth', run, { once: true });
     }
 
     if (document.readyState === 'loading') {

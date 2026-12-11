@@ -145,9 +145,9 @@
   min-height: 2rem;
   padding: 0.35rem 0.85rem;
   border-radius: 999px;
-  background: rgba(79, 125, 243, 0.16);
-  border: 1px solid rgba(91, 192, 190, 0.28);
-  color: #a8d8f8;
+  background: #FEF3C7;
+  border: 1px solid #E6E2D8;
+  color: #B45309;
   font-size: 0.88rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -159,12 +159,12 @@
   margin: 0;
   width: 100%;
   font-size: 0.92rem;
-  color: rgba(248, 250, 252, 0.72);
+  color: #57534E;
 }
 
 .post-auth-hint a,
 .comment-login-hint a {
-  color: #a8d8f8;
+  color: #0F766E;
   font-weight: 700;
   text-decoration: none;
   border-bottom: 1px solid rgba(168, 216, 248, 0.45);
@@ -202,7 +202,7 @@
   font-size: clamp(1.45rem, 2.4vw, 1.85rem);
   font-weight: 800;
   letter-spacing: -0.04em;
-  color: #fff;
+  color: #1C1917;
   line-height: 1.1;
 }
 
@@ -217,9 +217,9 @@
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.02em;
-  color: #fff;
-  background: linear-gradient(90deg, #4f7df3 0%, #5bc0be 100%);
-  box-shadow: 0 6px 14px rgba(79, 125, 243, 0.3);
+  color: #B45309;
+  background: #FEF3C7;
+  box-shadow: none;
 }
 
 .post-interactions-card .comment-form {
@@ -228,8 +228,8 @@
   margin: 0;
   padding: 1.15rem;
   border-radius: 1.15rem;
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #FAF9F6;
+  border: 1px solid #E6E2D8;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
@@ -268,7 +268,7 @@
   margin: 0;
   font-size: 0.85rem;
   font-weight: 600;
-  color: rgba(248, 250, 252, 0.72);
+  color: #57534E;
 }
 
 .post-interactions-card .comment-form label > span {
@@ -279,14 +279,14 @@
   width: 100%;
   min-height: 7rem;
   resize: vertical;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid #E6E2D8;
   border-radius: 1.1rem;
   padding: 1rem 1.1rem;
   font: inherit;
   line-height: 1.55;
-  color: #f8fafc;
-  background: rgba(15, 23, 42, 0.55);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  color: #1C1917;
+  background: #fff;
+  box-shadow: none;
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease,
@@ -294,17 +294,14 @@
 }
 
 .post-interactions-card .comment-form textarea::placeholder {
-  color: rgba(148, 163, 184, 0.9);
+  color: #78716C;
 }
 
 .post-interactions-card .comment-form textarea:focus {
   outline: none;
-  border-color: transparent;
-  background: rgba(15, 23, 42, 0.7);
-  box-shadow:
-    0 0 0 2px rgba(79, 125, 243, 0.35),
-    0 0 0 5px rgba(91, 192, 190, 0.18),
-    inset 0 1px 2px rgba(0, 0, 0, 0.2);
+  border-color: #0F766E;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
 }
 
 .post-interactions-card .comment-form .btn-primary,
@@ -318,12 +315,12 @@
   padding: 0.8rem 1.25rem;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(90deg, #4f7df3 0%, #5bc0be 100%);
+  background: #0F766E;
   color: #fff;
   font-weight: 700;
   font-size: 0.92rem;
   cursor: pointer;
-  box-shadow: 0 10px 22px rgba(79, 125, 243, 0.28);
+  box-shadow: none;
   transition:
     transform 180ms ease,
     box-shadow 180ms ease,
@@ -332,9 +329,10 @@
 
 .post-interactions-card .comment-form .btn-primary:hover,
 .comment-submit-btn:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.05);
-  box-shadow: 0 14px 28px rgba(79, 125, 243, 0.36);
+  transform: none;
+  filter: none;
+  background: #115E59;
+  box-shadow: none;
 }
 
 .post-interactions-card .comment-form .btn-primary:active,
@@ -395,9 +393,9 @@
   padding: 1.75rem 1.25rem;
   text-align: center;
   border-radius: 1.1rem;
-  background: rgba(79, 125, 243, 0.08);
-  border: 1px dashed rgba(91, 192, 190, 0.35);
-  color: rgba(168, 216, 248, 0.92);
+  background: #FAF9F6;
+  border: 1px dashed #E6E2D8;
+  color: #57534E;
   font-size: 0.98rem;
   font-weight: 600;
   line-height: 1.45;
@@ -451,3 +449,71 @@
     width: 100%;
   }
 }
+
+/* Warm editorial surface — keeps the same like and comment controls. */
+.post-interactions-card {
+  background: #F3F1EC;
+  color: #1C1917;
+  border: 1px solid #E6E2D8;
+  box-shadow: none;
+}
+
+.post-interactions-card::before {
+  display: none;
+}
+
+.post-like-row {
+  border-bottom-color: #E6E2D8;
+}
+
+.post-interactions-card .like-button,
+.post-like-row .like-button,
+.post-interactions-card .like-button:hover,
+.post-like-row .like-button:hover,
+.post-interactions-card .like-button.liked,
+.post-like-row .like-button.liked {
+  background: #0F766E;
+  color: #fff;
+  border-color: #0F766E;
+  box-shadow: none;
+}
+
+.post-interactions-card .like-count,
+.post-interactions-card .comment-section-title,
+.post-interactions-card .comment-author,
+.post-interactions-card h3 {
+  color: #1C1917;
+}
+
+.post-interactions-card .comment-time,
+.post-interactions-card .comment-text,
+.post-interactions-card .comment-login-hint,
+.post-interactions-card .post-auth-hint,
+.post-interactions-card .comment-empty p {
+  color: #57534E;
+}
+
+.post-interactions-card .comment-item,
+.post-interactions-card textarea,
+.post-interactions-card input {
+  background: #FAF9F6;
+  border: 1px solid #E6E2D8;
+  color: #1C1917;
+}
+
+.post-interactions-card .comment-submit-btn,
+.post-interactions-card .btn-primary {
+  background: #0F766E;
+  color: #fff;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.comment-empty-icon {
+  background: #FEF3C7;
+  color: #B45309;
+  box-shadow: none;
+}
+
+.post-interactions-card .comment-message.is-error { color: #B91C1C; }
+.post-interactions-card .comment-message.is-success { color: #115E59; }

@@ -1542,23 +1542,32 @@ body {
     animation: none;
 }
 </style>
+    <link rel="stylesheet" href="/public/editorial.css?v=20261211photos4">
 </head>
 <body>
     <!-- Navigation -->
                 <nav class="navbar" id="navbar">
         <div class="navbar-content">
-            <a href="/" class="logo-container">
-                <img src="/images/bloomly-wordmark-v2.svg" alt="Bloomly logo" class="logo-image" decoding="async">
+            <a href="/" class="logo-container" aria-label="Bloomly home">
+                <svg class="logo-leaf" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M5 19c7.2-.8 13-6.6 14-14C12.2 5.2 6.4 10.6 5 19z"/>
+                    <path d="M9 16.2c2-2.2 4.2-4 7.2-5.4" fill="none" stroke="#FAF9F6" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                <span class="logo-text">Bloomly</span>
             </a>
-            <ul class="nav-links" id="navLinks">
-                <li><a href="/">Home</a></li>
-                <li><a href="/blog/" class="active">Explore</a></li>
-                <li><a href="/programs/">Programs</a></li>
-                <li><a href="/about/">About</a></li>
-                <li><a href="/get-involved/">Get involved</a></li>
-                <li><a href="/share/" title="Share a story">Share</a></li>
-            </ul>
-            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+            <div class="nav-menu" id="navMenu">
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/blog/">Stories</a></li>
+                    <li><a href="/programs/">Programmes</a></li>
+                    <li><a href="/about/">About</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <div class="nav-auth" id="navAuth"></div>
+                    <a class="btn nav-share" href="/share/">Share a story</a>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navMenu">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M3 12h18M3 6h18M3 18h18"/>
                 </svg>
@@ -1628,6 +1637,7 @@ body {
             <!-- Article Content -->
             <article class="article-content">
                 <div class="container">
+                    <figure class="story-hero-photo"><img src="https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&amp;fit=crop&amp;w=1600&amp;q=70" srcset="https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&amp;fit=crop&amp;w=640&amp;q=70 640w, https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&amp;fit=crop&amp;w=960&amp;q=70 960w, https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&amp;fit=crop&amp;w=1400&amp;q=70 1400w" sizes="(max-width: 800px) 100vw, 44rem" alt="" loading="eager" decoding="async" width="1600" height="900"></figure>
                     <div id="articleBody" class="article-body" data-static-content="true"><p>All I can say is that, for a long time, I thought I had lost my intellectual capability. I believed that straining myself—reading for hours, doing excessive work, sleeping late, and waking up early—would fix everything. It didn’t. Instead, I ended up completely burnt out.</p><p>Accepting the fact that I was declining wasn’t easy. I hated myself, and I couldn’t understand what was happening. I tried over and over again, but I wasn’t patient enough, and deep down, I wasn’t truly willing to change. As a result, things kept spiraling downward. Eventually, I reached a point where I gave up and decided to simply see how things would go. Little did I know that in giving up, I was giving myself the chance to see things from a different perspective.</p><p>When you go to an optician, they prescribe glasses based on <em>your</em> eye condition. In the same way, you can’t use your friend’s prescription because your condition is most likely different. Life works the same way. Yes, you can receive advice, but if you haven’t experienced it yourself, you’ll probably doubt it and choose to go your own way. That’s why YouTube has millions of self-help videos, yet not everyone is thriving. Sometimes, experience is the best teacher—and that’s exactly what happened to me.</p><p>Through this experience, I learned that patience is key. Even if your academic performance drops, try implementing a different routine—whatever it may be—but remain patient. Systems take time to work; results are never immediate. Keep pushing.</p><p>Planning is also essential. Go through your book, look at the table of contents, identify the areas you feel weak in, and plan how you’ll work on them. Don’t start with huge chunks—start small. Yes, it may feel slow and tiring, but it’s far better than trying to stuff an entire textbook into your head at once.</p><p>Once you understand something, review it consistently—at intervals. Trust me, it helps. Most importantly, give it time. Rome wasn’t built in a day <em>(P.S. we aren’t talking about Rome).</em></p><p>That’s it for this week. Have a good one.</p></div>
                 </div>
             </article>
@@ -1649,33 +1659,52 @@ body {
                         <h2>More like this</h2>
                     </div>
                     <div class="blog-grid" data-related-posts>
-                    <article class="blog-card" data-post-id="not-lonely-just-learning" data-category="mental-health">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🪴</div>
+                    <article class="blog-card" data-post-id="not-lonely-just-learning" data-category="reflections">
+                        <a class="story-cover" href="/blog/not-lonely-just-learning/" aria-hidden="true" tabindex="-1"><img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=960&amp;q=70" srcset="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=640&amp;q=70 640w, https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=960&amp;q=70 960w, https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&amp;fit=crop&amp;w=1400&amp;q=70 1400w" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="lazy" decoding="async" width="1600" height="1000"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">April 8, 2026 • Mental Health</div>
-                            <h3>Not Lonely, Just Learning</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/not-lonely-just-learning/">Not Lonely, Just Learning</a></h3>
                             <p class="excerpt blog-card-excerpt">What if being alone isn’t loneliness—but the beginning of discovering who you really are?</p>
-                            <a href="/blog/not-lonely-just-learning/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="not-lonely-just-learning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="built-different-and-proud-of-it" data-category="mental-health">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🔥</div>
+                    <article class="blog-card" data-post-id="built-different-and-proud-of-it" data-category="school-study">
+                        <a class="story-cover" href="/blog/built-different-and-proud-of-it/" aria-hidden="true" tabindex="-1"><img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&amp;fit=crop&amp;w=960&amp;q=70" srcset="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&amp;fit=crop&amp;w=640&amp;q=70 640w, https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&amp;fit=crop&amp;w=960&amp;q=70 960w, https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&amp;fit=crop&amp;w=1400&amp;q=70 1400w" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="lazy" decoding="async" width="1600" height="1000"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">January 24, 2026 • Mental Health</div>
-                            <h3>Built Different (And Proud of It)</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">School &amp; Study</span>
+                                <span class="story-time">3 min read</span>
+                            </div>
+                            <h3><a href="/blog/built-different-and-proud-of-it/">Built Different (And Proud of It)</a></h3>
                             <p class="excerpt blog-card-excerpt">Have you ever felt like you don’t fit in no matter how hard you try? Honestly, it ain’t easy choosing to be different, choosing to be kind, choosing to be honest when everyone else is doing the opposite. This piece is me talking about what it’s like to go through hate, isolation, and being misunderstood at school just because I stayed true to myself. It’s about the pain, the growth, and learning to stand alone without losing who I am. And in the end, it’s really just a message to anyone out there who feels different: don’t give up on yourself — your light matters.</p>
-                            <a href="/blog/built-different-and-proud-of-it/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="built-different-and-proud-of-it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="do-you-still-feel-too-attached" data-category="mental-health">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🪴</div>
+                    <article class="blog-card" data-post-id="do-you-still-feel-too-attached" data-category="reflections">
+                        <a class="story-cover" href="/blog/do-you-still-feel-too-attached/" aria-hidden="true" tabindex="-1"><img src="https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&amp;fit=crop&amp;w=960&amp;q=70" srcset="https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&amp;fit=crop&amp;w=640&amp;q=70 640w, https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&amp;fit=crop&amp;w=960&amp;q=70 960w, https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&amp;fit=crop&amp;w=1400&amp;q=70 1400w" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="lazy" decoding="async" width="1600" height="1000"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">January 2, 2026 • Mental Health</div>
-                            <h3>Do You Still Feel Too Attached?</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">3 min read</span>
+                            </div>
+                            <h3><a href="/blog/do-you-still-feel-too-attached/">Do You Still Feel Too Attached?</a></h3>
                             <p class="excerpt blog-card-excerpt">Have you ever felt attached to someone so bad, and it seems you cant leave, let&#39;s talk more on that, shall we? ☺️</p>
-                            <a href="/blog/do-you-still-feel-too-attached/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="do-you-still-feel-too-attached"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
-                    </article></div>
+                    </article>
+                </div>
                 </div>
             </section>
 
@@ -1699,28 +1728,31 @@ body {
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
-                <div class="footer-section">
+                <div class="footer-section footer-brand">
                     <h4>Bloomly</h4>
-                    <p>A safe space for teens to find support, healing, and hope. You matter, and your mental health matters.</p>
+                    <p>A calm editorial home for Kenyan teens and youth — honest stories, careful programmes, and a community that reads before it publishes.</p>
                 </div>
                 <div class="footer-section">
-                    <h4>Quick Links</h4>
+                    <h4>Explore</h4>
                     <a href="/">Home</a>
-                    <a href="/blog/">Explore</a>
-                    <a href="/programs/">Programs</a>
+                    <a href="/blog/">Stories</a>
+                    <a href="/programs/">Programmes</a>
                     <a href="/about/">About</a>
-                    <a href="/share/">Share a story</a>
-                    <a href="/get-involved/">Get involved</a>
                     <a href="/resources/">Resources</a>
-                    <a href="/subscribe/">Subscribe</a></div>
+                    <a href="/get-involved/">Get involved</a>
+                    <a href="/subscribe/">Subscribe</a>
+                </div>
                 <div class="footer-section">
-                    <h4>Get Support</h4>
-                    <p class="footer-support-note">Bloomly is not an emergency service. For urgent crisis or suicide support in Kenya, call <strong>1190</strong> or visit:</p>
-                    <a href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">Kenya National Crisis Support (1190)</a>
+                    <div class="footer-support-card">
+                        <h4>Get Support in Kenya</h4>
+                        <p>Bloomly is not an emergency service. If you need urgent help, call toll-free</p>
+                        <a class="footer-helpline" href="tel:1190">1190</a>
+                        <a class="footer-support-link" href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">One2One Kenya</a>
+                    </div>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 Bloomly. All rights reserved. Your privacy and safety are our top priorities.</p>
+                <p>&copy; 2026 Bloomly. Your privacy and safety come first.</p>
             </div>
         </div>
     </footer>

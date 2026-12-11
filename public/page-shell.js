@@ -8,6 +8,7 @@
     const navbar = document.getElementById('navbar');
     const mobileMenuToggle = document.getElementById('mobileMenuToggle');
     const navLinks = document.getElementById('navLinks');
+    const navMenu = document.getElementById('navMenu') || navLinks;
 
     function normalizeRoute(pathname) {
         const withoutQuery = (pathname || '/').split('?')[0].split('#')[0];
@@ -34,6 +35,7 @@
         const isTeam = currentRoute === '/about' || /\/(team|profile|people|members)(\/|$)/.test(path);
 
         navLinks.querySelectorAll('a').forEach((link) => {
+            if (link.classList.contains('nav-share')) return;
             const linkRoute = normalizeRoute(link.getAttribute('href') || '/');
             let isActive = false;
 
@@ -65,18 +67,20 @@
     }
 
     function closeMobileMenu() {
-        if (!navLinks || !mobileMenuToggle) return;
+        if (!navMenu || !mobileMenuToggle) return;
 
-        navLinks.classList.remove('active');
+        navMenu.classList.remove('active');
+        if (navLinks && navLinks !== navMenu) navLinks.classList.remove('active');
         mobileMenuToggle.setAttribute('aria-expanded', 'false');
         document.body.classList.remove('menu-open');
     }
 
     function toggleMobileMenu() {
-        if (!navLinks || !mobileMenuToggle) return;
+        if (!navMenu || !mobileMenuToggle) return;
 
-        const shouldOpen = !navLinks.classList.contains('active');
-        navLinks.classList.toggle('active', shouldOpen);
+        const shouldOpen = !navMenu.classList.contains('active');
+        navMenu.classList.toggle('active', shouldOpen);
+        if (navLinks && navLinks !== navMenu) navLinks.classList.toggle('active', shouldOpen);
         mobileMenuToggle.setAttribute('aria-expanded', String(shouldOpen));
         document.body.classList.toggle('menu-open', shouldOpen);
     }
@@ -84,14 +88,14 @@
     function ensureAuthNav() {
         if (!document.querySelector('script[data-bloomly-profile-helpers]')) {
             const helpers = document.createElement('script');
-            helpers.src = '/public/profile-helpers.js?v=20260804c';
+            helpers.src = '/public/profile-helpers.js?v=20261211editorial';
             helpers.defer = true;
             helpers.setAttribute('data-bloomly-profile-helpers', 'true');
             document.head.appendChild(helpers);
         }
         if (document.querySelector('script[data-bloomly-auth-nav]')) return;
         const script = document.createElement('script');
-        script.src = '/public/auth-nav.js?v=20260804c';
+        script.src = '/public/auth-nav.js?v=20261211editorial';
         script.defer = true;
         script.setAttribute('data-bloomly-auth-nav', 'true');
         document.head.appendChild(script);
@@ -106,18 +110,19 @@
             navLinks.setAttribute('aria-label', 'Primary');
         }
 
-        if (mobileMenuToggle) {
+        if (mobileMenuToggle && mobileMenuToggle.dataset.bloomlyMenuBound !== 'true') {
+            mobileMenuToggle.dataset.bloomlyMenuBound = 'true';
             if (!mobileMenuToggle.hasAttribute('aria-expanded')) {
                 mobileMenuToggle.setAttribute('aria-expanded', 'false');
             }
             if (!mobileMenuToggle.hasAttribute('aria-controls')) {
-                mobileMenuToggle.setAttribute('aria-controls', 'navLinks');
+                mobileMenuToggle.setAttribute('aria-controls', navMenu && navMenu.id ? navMenu.id : 'navLinks');
             }
             mobileMenuToggle.addEventListener('click', toggleMobileMenu);
         }
 
-        if (navLinks) {
-            navLinks.addEventListener('click', (event) => {
+        if (navMenu) {
+            navMenu.addEventListener('click', (event) => {
                 if (event.target.closest('a')) {
                     closeMobileMenu();
                 }
@@ -125,13 +130,46 @@
         }
 
         document.addEventListener('click', (event) => {
-            if (!navLinks || !mobileMenuToggle || !navLinks.classList.contains('active')) return;
-            if (!navLinks.contains(event.target) && !mobileMenuToggle.contains(event.target)) {
+            if (!navMenu || !mobileMenuToggle || !navMenu.classList.contains('active')) return;
+            if (!navMenu.contains(event.target) && !mobileMenuToggle.contains(event.target)) {
                 closeMobileMenu();
             }
         });
 
         window.addEventListener('scroll', handleNavbarScroll, { passive: true });
+        fillHeartCounts();
+    }
+
+    function fillHeartCounts() {
+        const nodes = document.querySelectorAll('[data-heart-for]');
+        if (!nodes.length) return;
+
+        const run = () => {
+            const auth = window.BloomlyAuth;
+            if (!auth || typeof auth.getClient !== 'function') return;
+            auth.getClient().then((client) => {
+                const ids = Array.from(nodes).map((node) => node.getAttribute('data-heart-for')).filter(Boolean);
+                return client.from('likes').select('post_id, count').in('post_id', ids);
+            }).then((result) => {
+                if (!result || result.error || !result.data) return;
+                const counts = {};
+                result.data.forEach((row) => {
+                    counts[row.post_id] = typeof row.count === 'number' ? row.count : 0;
+                });
+                nodes.forEach((node) => {
+                    const count = counts[node.getAttribute('data-heart-for')] || 0;
+                    const label = node.querySelector('[data-heart-count]');
+                    if (label) label.textContent = String(count);
+                    node.setAttribute('aria-label', count + (count === 1 ? ' like' : ' likes'));
+                });
+            }).catch(() => {});
+        };
+
+        if (window.BloomlyAuth && window.BloomlyAuth.getState && window.BloomlyAuth.getState().ready) {
+            run();
+        } else {
+            document.addEventListener('bloomly:auth', run, { once: true });
+        }
     }
 
     if (document.readyState === 'loading') {
