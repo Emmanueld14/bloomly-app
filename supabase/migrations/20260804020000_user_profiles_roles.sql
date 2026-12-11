@@ -141,20 +141,65 @@ create policy post_tags_admin_delete on public.post_tags for delete to authentic
 drop policy if exists posts_authenticated_insert on public.posts;
 drop policy if exists posts_authenticated_update on public.posts;
 drop policy if exists posts_authenticated_delete on public.posts;
-create policy posts_admin_insert on public.posts for insert to authenticated with check (public.is_admin());
-create policy posts_admin_update on public.posts for update to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy posts_admin_delete on public.posts for delete to authenticated using (public.is_admin());
+
+-- Admin policies may already exist. Create only when missing.
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'posts' and policyname = 'posts_admin_insert'
+  ) then
+    create policy posts_admin_insert on public.posts for insert to authenticated with check (public.is_admin());
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'posts' and policyname = 'posts_admin_update'
+  ) then
+    create policy posts_admin_update on public.posts for update to authenticated using (public.is_admin()) with check (public.is_admin());
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'posts' and policyname = 'posts_admin_delete'
+  ) then
+    create policy posts_admin_delete on public.posts for delete to authenticated using (public.is_admin());
+  end if;
+end
+$$;
 
 -- Storage writes: admins only
 drop policy if exists blog_images_authenticated_insert on storage.objects;
 drop policy if exists blog_images_authenticated_update on storage.objects;
 drop policy if exists blog_images_authenticated_delete on storage.objects;
-create policy blog_images_admin_insert on storage.objects for insert to authenticated
-with check (bucket_id = 'blog-images' and public.is_admin());
-create policy blog_images_admin_update on storage.objects for update to authenticated
-using (bucket_id = 'blog-images' and public.is_admin())
-with check (bucket_id = 'blog-images' and public.is_admin());
-create policy blog_images_admin_delete on storage.objects for delete to authenticated
-using (bucket_id = 'blog-images' and public.is_admin());
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'storage' and tablename = 'objects' and policyname = 'blog_images_admin_insert'
+  ) then
+    create policy blog_images_admin_insert on storage.objects for insert to authenticated
+    with check (bucket_id = 'blog-images' and public.is_admin());
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'storage' and tablename = 'objects' and policyname = 'blog_images_admin_update'
+  ) then
+    create policy blog_images_admin_update on storage.objects for update to authenticated
+    using (bucket_id = 'blog-images' and public.is_admin())
+    with check (bucket_id = 'blog-images' and public.is_admin());
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'storage' and tablename = 'objects' and policyname = 'blog_images_admin_delete'
+  ) then
+    create policy blog_images_admin_delete on storage.objects for delete to authenticated
+    using (bucket_id = 'blog-images' and public.is_admin());
+  end if;
+end
+$$;
 
 notify pgrst, 'reload schema';
