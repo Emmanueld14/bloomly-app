@@ -83,7 +83,8 @@ jobs:
             20260228103412 \
             20260228125027 \
             20260228132528 \
-            20260408143447 || true
+            20260408143447 \
+            20260804042902 || true
 
       - name: Push database migrations
         if: env.SUPABASE_ACCESS_TOKEN != ''
