@@ -33,6 +33,12 @@ export type Post = {
   summary?: string | null;
   url?: string | null;
   category?: string | null;
+  tags?: string[] | null;
+  featured?: boolean | null;
+  cover_theme?: string | null;
+  author_anonymous?: boolean | null;
+  author?: string | null;
+  read_time_minutes?: number | null;
   categories?: Category | null;
   post_tags?: { tag_id: string; tags: Tag | null }[] | null;
 };

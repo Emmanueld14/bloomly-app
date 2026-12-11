@@ -16,12 +16,12 @@
   --glow: rgba(15, 118, 110, 0.18);
   --glow-strong: rgba(15, 118, 110, 0.28);
 
-  --admin-bg: #f4f7fb;
+  --admin-bg: #faf9f6;
   --admin-surface: #ffffff;
-  --admin-fg: #111827;
-  --admin-muted: #6b7280;
-  --admin-border: #e5e7eb;
-  --admin-accent: #0d9488;
+  --admin-fg: #1c1917;
+  --admin-muted: #57534e;
+  --admin-border: #e6e2d8;
+  --admin-accent: #0f766e;
 }
 
 @theme inline {

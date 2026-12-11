@@ -219,6 +219,8 @@
   async function initPost(postEl, auth) {
     const postId = (postEl.getAttribute("data-post-id") || "").trim();
     if (!postId) return;
+    if (postEl.dataset.interactionsBound === postId) return;
+    postEl.dataset.interactionsBound = postId;
 
     const panel = ensurePanel(postEl, postId);
     const client = await auth.getClient();
@@ -461,6 +463,10 @@
       await initPost(postEl, auth);
     }
   }
+
+  document.addEventListener("bloomly:story-ready", () => {
+    void init();
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

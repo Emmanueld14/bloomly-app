@@ -80,7 +80,9 @@
         const grid = document.getElementById('blogGrid');
         if (!grid || grid.dataset.staticBlogGrid !== 'true') return;
 
-        const cards = Array.from(grid.querySelectorAll('.blog-card'));
+        function allCards() {
+            return Array.from(grid.querySelectorAll('.blog-card'));
+        }
         const nav = document.querySelector('[data-blog-category-panel]');
         const searchInput = document.querySelector('[data-blog-search]');
         const loadMoreWrap = document.querySelector('[data-blog-load-more-wrap]');
@@ -133,7 +135,7 @@
         }
 
         function filteredCards() {
-            return cards.filter(cardMatches);
+            return allCards().filter(cardMatches);
         }
 
         function setActiveNav() {
@@ -146,7 +148,7 @@
 
         function render() {
             const matched = filteredCards();
-            cards.forEach((card) => { card.style.display = 'none'; });
+            allCards().forEach((card) => { card.style.display = 'none'; });
             matched.slice(0, visibleCount).forEach((card) => { card.style.display = ''; });
 
             let emptyState = grid.querySelector('[data-blog-empty-state]');
@@ -211,6 +213,10 @@
         activeCategory = readCategoryFromUrl();
         searchQuery = readSearchFromUrl();
         if (searchInput && searchQuery) searchInput.value = searchQuery;
+
+        document.addEventListener('bloomly:stories-updated', () => {
+            render();
+        });
 
         const needsFilter = activeCategory !== 'all' || searchQuery;
         if (needsFilter) {
