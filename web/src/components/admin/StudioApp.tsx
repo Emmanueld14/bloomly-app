@@ -238,7 +238,7 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
       supabase.from("story_submissions").select("id, title, body, is_anonymous, author_name, email, status, created_at").eq("status", "pending").order("created_at", { ascending: false }).limit(100),
       supabase.from("comments").select("id, post_id, nick, text, timestamp, user_id, status").in("status", ["pending", "hidden"]).order("timestamp", { ascending: false }).limit(200),
     ]);
-    setPosts((postRes.data || []) as StudioPost[]);
+    setPosts((postRes.data || []) as unknown as StudioPost[]);
     setSubmissions((submissionRes.data || []) as StorySubmission[]);
     setComments((commentRes.data || []) as BlogComment[]);
     setErrors({
@@ -282,8 +282,8 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
       const [postRes, submissionRes, taggedRes] = await Promise.all([postQuery, submissionQuery, taggedQuery]);
       if (cancelled) return;
       if (postRes.error) setErrors({ posts: postRes.error.message });
-      const tagged = Array.isArray(taggedRes.data) ? (taggedRes.data[0] as StudioPost | undefined) : null;
-      const post = (postRes.data as StudioPost | null) || tagged || null;
+      const tagged = Array.isArray(taggedRes.data) ? (taggedRes.data[0] as unknown as StudioPost | undefined) : null;
+      const post = (postRes.data as unknown as StudioPost | null) || tagged || null;
       const submission = submissionRes.data as StorySubmission | null;
       if (id && !post) {
         setErrors({ posts: "That story is not in the studio." });
@@ -375,7 +375,7 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
       url: form.url.startsWith("/blog/") ? form.url : `/story/?slug=${encodeURIComponent(slug)}`,
       updated_at: new Date().toISOString(),
     };
-    const body = { ...payload };
+    const body: Record<string, unknown> = { ...payload };
     if (!captionColumn) delete body.cover_image_caption;
     const saved = await writePost(supabase, body, form.id, columns);
     if (form.submissionId && intent === "publish") {
