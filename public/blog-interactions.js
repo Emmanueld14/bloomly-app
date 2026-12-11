@@ -42,7 +42,7 @@
     if (document.querySelector('link[data-bloomly-interactions-ui]')) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = "/public/interactions-ui.css?v=20260805a";
+    link.href = "/public/interactions-ui.css?v=20261211editorial";
     link.setAttribute("data-bloomly-interactions-ui", "true");
     document.head.appendChild(link);
   }

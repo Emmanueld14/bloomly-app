@@ -13,7 +13,23 @@
     const searchInput = document.querySelector('[data-blog-search]');
     const loadMoreWrap = document.querySelector('[data-blog-load-more-wrap]');
     const loadMoreButton = document.querySelector('[data-blog-load-more]');
-    const perPage = 6;
+    const perPage = 12;
+    const legacyCategories = {
+        awareness: 'reflections',
+        'mental-health': 'reflections',
+        'mental-health-and-awareness': 'reflections',
+        'self-awareness': 'reflections',
+        'self-care': 'reflections',
+        'new-year-resolutions': 'reflections',
+        tips: 'guides',
+        poetry: 'poetry',
+    };
+
+    function canonicalCategory(slug) {
+        if (!slug || slug === 'all') return 'all';
+        const key = String(slug).toLowerCase();
+        return legacyCategories[key] || key;
+    }
 
     let activeCategory = 'all';
     let searchQuery = '';
@@ -21,7 +37,7 @@
 
     function readCategoryFromUrl() {
         const slug = new URLSearchParams(window.location.search).get('category');
-        return slug && slug !== 'all' ? slug.toLowerCase() : 'all';
+        return canonicalCategory(slug);
     }
 
     function readSearchFromUrl() {
@@ -105,7 +121,7 @@
             const link = event.target.closest('[data-category-slug]');
             if (!link) return;
             event.preventDefault();
-            activeCategory = (link.getAttribute('data-category-slug') || 'all').toLowerCase();
+            activeCategory = canonicalCategory(link.getAttribute('data-category-slug') || 'all');
             resetAndRender();
         });
     }

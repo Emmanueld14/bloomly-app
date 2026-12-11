@@ -112,21 +112,23 @@
   }
 
   function renderNav() {
+    const navAuth = document.getElementById("navAuth");
     const navLinks = document.getElementById("navLinks");
-    if (!navLinks) return;
+    const mount = navAuth || navLinks;
+    if (!mount) return;
     const h = helpers();
 
-    navLinks.querySelectorAll("[data-bloomly-auth-item]").forEach((el) => el.remove());
+    mount.querySelectorAll("[data-bloomly-auth-item]").forEach((el) => el.remove());
 
     const makeItem = (html) => {
-      const li = document.createElement("li");
-      li.setAttribute("data-bloomly-auth-item", "true");
-      li.innerHTML = html;
-      return li;
+      const el = navAuth ? document.createElement("span") : document.createElement("li");
+      el.setAttribute("data-bloomly-auth-item", "true");
+      el.innerHTML = html;
+      return el;
     };
 
     if (!state.user) {
-      navLinks.appendChild(
+      mount.appendChild(
         makeItem(`<a class="nav-auth-link nav-auth-login" href="${loginUrl()}">Log in</a>`)
       );
       return;
@@ -139,11 +141,11 @@
     const initial = h ? h.initials(name) : "A";
 
     if (isAdmin) {
-      navLinks.appendChild(makeItem('<a class="nav-auth-link" href="/admin/">Admin</a>'));
+      mount.appendChild(makeItem('<a class="nav-auth-link" href="/admin/">Admin</a>'));
     }
 
     if (needsSetup) {
-      navLinks.appendChild(
+      mount.appendChild(
         makeItem(
           `<a class="nav-auth-link nav-auth-setup" href="${h.setupUrl("/account/")}">Finish profile</a>`
         )
@@ -161,7 +163,7 @@
         </span>
         <span class="nav-auth-chip-name">${escapeHtml(name)}</span>
       </a>`;
-    navLinks.appendChild(makeItem(chipHtml));
+    mount.appendChild(makeItem(chipHtml));
   }
 
   /**

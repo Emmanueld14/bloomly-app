@@ -9,22 +9,31 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css?v=20260805wordmark">
+    <link rel="stylesheet" href="/public/editorial.css?v=20261211editorial">
 </head>
 <body class="appointments-page">
                 <nav class="navbar" id="navbar">
         <div class="navbar-content">
-            <a href="/" class="logo-container">
-                <img src="/images/bloomly-wordmark-v2.svg" alt="Bloomly logo" class="logo-image" decoding="async">
+            <a href="/" class="logo-container" aria-label="Bloomly home">
+                <svg class="logo-leaf" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M5 19c7.2-.8 13-6.6 14-14C12.2 5.2 6.4 10.6 5 19z"/>
+                    <path d="M9 16.2c2-2.2 4.2-4 7.2-5.4" fill="none" stroke="#FAF9F6" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                <span class="logo-text">Bloomly</span>
             </a>
-            <ul class="nav-links" id="navLinks">
-                <li><a href="/">Home</a></li>
-                <li><a href="/blog/">Explore</a></li>
-                <li><a href="/programs/">Programs</a></li>
-                <li><a href="/about/">About</a></li>
-                <li><a href="/get-involved/">Get involved</a></li>
-                <li><a href="/share/" title="Share a story">Share</a></li>
-            </ul>
-            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+            <div class="nav-menu" id="navMenu">
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/blog/">Stories</a></li>
+                    <li><a href="/programs/">Programmes</a></li>
+                    <li><a href="/about/">About</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <div class="nav-auth" id="navAuth"></div>
+                    <a class="btn nav-share" href="/share/">Share a story</a>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navMenu">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M3 12h18M3 6h18M3 18h18"/>
                 </svg>
@@ -128,6 +137,38 @@
             </div>
         </section>
     </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section footer-brand">
+                    <h4>Bloomly</h4>
+                    <p>A calm editorial home for Kenyan teens and youth — honest stories, careful programmes, and a community that reads before it publishes.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Explore</h4>
+                    <a href="/">Home</a>
+                    <a href="/blog/">Stories</a>
+                    <a href="/programs/">Programmes</a>
+                    <a href="/about/">About</a>
+                    <a href="/resources/">Resources</a>
+                    <a href="/get-involved/">Get involved</a>
+                    <a href="/subscribe/">Subscribe</a>
+                </div>
+                <div class="footer-section">
+                    <div class="footer-support-card">
+                        <h4>Get Support in Kenya</h4>
+                        <p>Bloomly is not an emergency service. If you need urgent help, call toll-free</p>
+                        <a class="footer-helpline" href="tel:1190">1190</a>
+                        <a class="footer-support-link" href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">One2One Kenya</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Bloomly. Your privacy and safety come first.</p>
+            </div>
+        </div>
+    </footer>
 
     <script src="/script.js?v=20260719a"></script>
     <script src="/appointments/config.js"></script>

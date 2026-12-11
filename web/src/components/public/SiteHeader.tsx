@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState, useCallback } from "react";
-import { BrandLogo } from "@/components/BrandLogo";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/auth";
 import { displayName, initials, needsProfileSetup, profileSetupUrl } from "@/lib/profile";
@@ -64,11 +63,10 @@ export function SiteHeader() {
 
   const siteLinks = (
     <>
-      <a className="rounded-md px-2 py-1.5 hover:bg-[var(--accent-soft)] hover:text-[var(--accent-2)]" href="/blog/">Explore</a>
-      <a className="rounded-md px-2 py-1.5 hover:bg-[var(--accent-soft)] hover:text-[var(--accent-2)]" href="/programs/">Programs</a>
-      <a className="rounded-md px-2 py-1.5 hover:bg-[var(--accent-soft)] hover:text-[var(--accent-2)]" href="/about/">About</a>
-      <a className="rounded-md px-2 py-1.5 hover:bg-[var(--accent-soft)] hover:text-[var(--accent-2)]" href="/get-involved/">Get involved</a>
-      <a className="rounded-md px-2 py-1.5 hover:bg-[var(--accent-soft)] hover:text-[var(--accent-2)]" href="/share/">Share</a>
+      <a className="px-1 py-1.5 hover:text-[#1C1917]" href="/">Home</a>
+      <a className="px-1 py-1.5 hover:text-[#1C1917]" href="/blog/">Stories</a>
+      <a className="px-1 py-1.5 hover:text-[#1C1917]" href="/programs/">Programmes</a>
+      <a className="px-1 py-1.5 hover:text-[#1C1917]" href="/about/">About</a>
     </>
   );
 
@@ -94,7 +92,7 @@ export function SiteHeader() {
                 href="/account/"
                 className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--accent-soft)]/50 py-1.5 pl-1.5 pr-3 font-medium text-[var(--fg)] transition-all hover:bg-[var(--accent-soft)]"
               >
-                <span className="inline-flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#4F7DF3] to-[#5BC0BE] text-[0.65rem] font-bold text-white shadow-sm ring-2 ring-white">
+                <span className="inline-flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[#0F766E] text-[0.65rem] font-bold text-white">
                   {profile.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -117,30 +115,33 @@ export function SiteHeader() {
               >
                 Log in
               </Link>
-              <Link
-                href="/signup/"
-                className="rounded-full bg-gradient-to-r from-[#4F7DF3] to-[#5BC0BE] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:brightness-105"
-              >
-                Sign up
-              </Link>
             </>
   );
 
   return (
-    <header className="relative z-20 border-b border-[var(--border-subtle)] bg-white/80">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 md:px-8 md:py-4">
-        <BrandLogo imgClassName="h-9 w-auto max-w-[150px] object-contain md:h-10" />
-        <nav className="hidden items-center gap-1 text-sm text-[var(--fg-muted)] lg:flex" aria-label="Primary">
+    <header className="sticky top-0 z-20 border-b border-[#E6E2D8] bg-[#FAF9F6]/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3 md:px-8">
+        <a href="/" className="inline-flex items-center gap-2 text-[#1C1917]" aria-label="Bloomly home">
+          <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#0F766E]" aria-hidden="true">
+            <path fill="currentColor" d="M5 19c7.2-.8 13-6.6 14-14C12.2 5.2 6.4 10.6 5 19z" />
+          </svg>
+          <span className="font-[family-name:var(--font-manrope)] text-[1.65rem] leading-none">Bloomly</span>
+        </a>
+        <nav className="mx-auto hidden items-center gap-5 text-sm text-[#57534E] lg:flex" aria-label="Primary">
           {siteLinks}
-          {isLoading ? null : accountLinks}
         </nav>
+        <div className="ml-auto flex items-center gap-3 text-sm">
+          {isLoading ? null : accountLinks}
+          <a href="/share/" className="rounded-full bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#115E59]">
+            Share a story
+          </a>
+        </div>
         <details className="relative lg:hidden">
-          <summary className="cursor-pointer list-none rounded-md px-3 py-1.5 text-sm font-medium text-[var(--fg)]">
+          <summary className="cursor-pointer list-none rounded-full border border-[#E6E2D8] px-3 py-1.5 text-sm font-medium text-[#1C1917]">
             Menu
           </summary>
-          <nav className="absolute right-0 z-30 mt-2 flex w-56 flex-col gap-1 rounded-xl border border-[var(--border)] bg-white p-3 text-sm shadow-sm" aria-label="Mobile">
+          <nav className="absolute right-0 z-30 mt-2 flex w-52 flex-col gap-1 rounded-xl border border-[#E6E2D8] bg-[#FAF9F6] p-3 text-sm text-[#57534E]" aria-label="Mobile">
             {siteLinks}
-            {isLoading ? null : accountLinks}
           </nav>
         </details>
       </div>

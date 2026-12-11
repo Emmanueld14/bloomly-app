@@ -1537,23 +1537,32 @@ body {
     animation: none;
 }
 </style>
+    <link rel="stylesheet" href="/public/editorial.css?v=20261211editorial">
 </head>
 <body>
     <!-- Navigation -->
                 <nav class="navbar" id="navbar">
         <div class="navbar-content">
-            <a href="/" class="logo-container">
-                <img src="/images/bloomly-wordmark-v2.svg" alt="Bloomly logo" class="logo-image" decoding="async">
+            <a href="/" class="logo-container" aria-label="Bloomly home">
+                <svg class="logo-leaf" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M5 19c7.2-.8 13-6.6 14-14C12.2 5.2 6.4 10.6 5 19z"/>
+                    <path d="M9 16.2c2-2.2 4.2-4 7.2-5.4" fill="none" stroke="#FAF9F6" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                <span class="logo-text">Bloomly</span>
             </a>
-            <ul class="nav-links" id="navLinks">
-                <li><a href="/">Home</a></li>
-                <li><a href="/blog/" class="active">Explore</a></li>
-                <li><a href="/programs/">Programs</a></li>
-                <li><a href="/about/">About</a></li>
-                <li><a href="/get-involved/">Get involved</a></li>
-                <li><a href="/share/" title="Share a story">Share</a></li>
-            </ul>
-            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+            <div class="nav-menu" id="navMenu">
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/blog/">Stories</a></li>
+                    <li><a href="/programs/">Programmes</a></li>
+                    <li><a href="/about/">About</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <div class="nav-auth" id="navAuth"></div>
+                    <a class="btn nav-share" href="/share/">Share a story</a>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navMenu">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M3 12h18M3 6h18M3 18h18"/>
                 </svg>
@@ -1562,157 +1571,213 @@ body {
     </nav>
 
     <main>
-        <!-- Page Header -->
-        <section class="section page-hero-light blog-hero-compact" aria-labelledby="blog-page-title">
-            <div class="page-hero-orb page-hero-orb-one" aria-hidden="true"></div>
-            <div class="page-hero-orb page-hero-orb-two" aria-hidden="true"></div>
-            <div class="container page-hero-content">
-                <div class="section-header page-hero-header">
-                    <h1 id="blog-page-title">Bloomly Blog</h1>
-                    <p>Short reflections and helpful guides to support your mental health journey.</p>
-                    <div class="page-hero-actions">
-                        <a href="/subscribe/" class="btn btn-primary">Get Updates</a>
-                    </div>
+                <section class="stories-header" aria-labelledby="blog-page-title">
+            <div class="container stories-header-row">
+                <div>
+                    <h1 id="blog-page-title">Bloomly Stories</h1>
+                    <p>Honest reflections and gentle guides for young people in Kenya.</p>
                 </div>
+                <label class="stories-search">
+                    <span class="sr-only">Search stories</span>
+                    <input id="blogSearch" type="search" placeholder="Search stories" data-blog-search>
+                </label>
             </div>
         </section>
-
-        <!-- Blog Category Navigation -->
-        <section class="blog-category-panel" aria-label="Blog categories">
-            <div class="container">
-                <div class="blog-search-wrap">
-                    <label class="blog-search-label" for="blogSearch">
-                        <span aria-hidden="true">⌕</span>
-                        <input id="blogSearch" type="search" placeholder="Search stories and guides..." data-blog-search>
-                    </label>
-                </div>
-                <nav class="blog-category-nav" data-blog-category-panel>
-                    <!-- bloomly:blog-categories:start -->
-                    <a class="blog-category-pill is-active" href="/blog/" data-category-slug="all">All</a>
-                    <a class="blog-category-pill" href="/blog/?category=awareness" data-category-slug="awareness">Awareness</a>
-                    <a class="blog-category-pill" href="/blog/?category=mental-health" data-category-slug="mental-health">Mental Health</a>
-                    <a class="blog-category-pill" href="/blog/?category=mental-health-and-awareness" data-category-slug="mental-health-and-awareness">Mental Health &amp; Awareness</a>
-                    <a class="blog-category-pill" href="/blog/?category=new-year-resolutions" data-category-slug="new-year-resolutions">New Year Resolutions</a>
+        <div class="container">
+            <nav class="stories-filters" data-blog-category-panel aria-label="Story categories">
+                <!-- bloomly:blog-categories:start -->
+                    <a class="blog-category-pill is-active" href="/blog/" data-category-slug="all">All Stories</a>
+                    <a class="blog-category-pill" href="/blog/?category=reflections" data-category-slug="reflections">Reflections</a>
+                    <a class="blog-category-pill" href="/blog/?category=school-study" data-category-slug="school-study">School &amp; Study</a>
                     <a class="blog-category-pill" href="/blog/?category=poetry" data-category-slug="poetry">Poetry</a>
-                    <a class="blog-category-pill" href="/blog/?category=self-awareness" data-category-slug="self-awareness">Self-Awareness</a>
-                    <a class="blog-category-pill" href="/blog/?category=self-care" data-category-slug="self-care">Self-Care</a>
-                    <a class="blog-category-pill" href="/blog/?category=tips" data-category-slug="tips">Tips</a>
+                    <a class="blog-category-pill" href="/blog/?category=guides" data-category-slug="guides">Guides</a>
                 <!-- bloomly:blog-categories:end -->
-                </nav>
-            </div>
-        </section>
+            </nav>
+        </div>
 
         <!-- Blog Posts -->
-        <section class="section">
+        <section class="section stories-main">
             <div class="container">
                 <div class="blog-grid" id="blogGrid" data-static-blog-grid="true">
                     <!-- bloomly:blog-posts:start -->
-                    <article class="blog-card" data-post-id="circles" data-category="self-awareness">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🤷</div>
+                    <article class="blog-card" data-post-id="circles" data-category="reflections">
+                        <a class="story-cover" href="/blog/circles/" style="background: linear-gradient(145deg, #E8F0E6 0%, #F7E6C8 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">April 16, 2026 • Self-Awareness</div>
-                            <h3>Circles 😵‍💫</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/circles/">Circles 😵‍💫</a></h3>
                             <p class="excerpt blog-card-excerpt">&quot;Circles… same thing every day. No change, no wonder, no love for what you do—nothing new. You feel me?</p>
-                            <a href="/blog/circles/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="circles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="vive-tu-vida" data-category="self-awareness">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🫶</div>
+                    <article class="blog-card" data-post-id="vive-tu-vida" data-category="reflections">
+                        <a class="story-cover" href="/blog/vive-tu-vida/" style="background: linear-gradient(160deg, #EFE7D6 0%, #DCEAE6 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">April 13, 2026 • Self awareness</div>
-                            <h3>Vive tu Vida 🌸</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/vive-tu-vida/">Vive tu Vida 🌸</a></h3>
                             <p class="excerpt blog-card-excerpt">&quot;Is it really wrong to stand up for yourself and choose your own path, even when everyone around you has opinions about how you should live? If everyone sees life differently, should you follow their advice blindly, or experience things for yourself and shape your own reality? And at the end of it all, would you rather live safely within expectations—or take risks, be real, and avoid the regret of never trying?</p>
-                            <a href="/blog/vive-tu-vida/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="vive-tu-vida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="not-lonely-just-learning" data-category="mental-health">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🪴</div>
+                    <article class="blog-card" data-post-id="not-lonely-just-learning" data-category="reflections">
+                        <a class="story-cover" href="/blog/not-lonely-just-learning/" style="background: linear-gradient(145deg, #E7F3F1 0%, #F6EFE6 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">April 8, 2026 • Mental Health</div>
-                            <h3>Not Lonely, Just Learning</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/not-lonely-just-learning/">Not Lonely, Just Learning</a></h3>
                             <p class="excerpt blog-card-excerpt">What if being alone isn’t loneliness—but the beginning of discovering who you really are?</p>
-                            <a href="/blog/not-lonely-just-learning/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="not-lonely-just-learning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="the-beauty-of-imperfection" data-category="awareness">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🤍</div>
+                    <article class="blog-card" data-post-id="the-beauty-of-imperfection" data-category="reflections">
+                        <a class="story-cover" href="/blog/the-beauty-of-imperfection/" style="background: linear-gradient(160deg, #EFE7D6 0%, #DCEAE6 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">February 28, 2026 • Awareness</div>
-                            <h3>The Beauty of Imperfection</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/the-beauty-of-imperfection/">The Beauty of Imperfection</a></h3>
                             <p class="excerpt blog-card-excerpt">&quot;What if the very flaws you try to hide are the parts that make your story unforgettable?</p>
-                            <a href="/blog/the-beauty-of-imperfection/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="the-beauty-of-imperfection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="built-different-and-proud-of-it" data-category="mental-health">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🔥</div>
+                    <article class="blog-card" data-post-id="built-different-and-proud-of-it" data-category="school-study">
+                        <a class="story-cover" href="/blog/built-different-and-proud-of-it/" style="background: linear-gradient(145deg, #F3E8FF 0%, #FDE7D6 55%, #E7F3F1 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">January 24, 2026 • Mental Health</div>
-                            <h3>Built Different (And Proud of It)</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">School &amp; Study</span>
+                                <span class="story-time">3 min read</span>
+                            </div>
+                            <h3><a href="/blog/built-different-and-proud-of-it/">Built Different (And Proud of It)</a></h3>
                             <p class="excerpt blog-card-excerpt">Have you ever felt like you don’t fit in no matter how hard you try? Honestly, it ain’t easy choosing to be different, choosing to be kind, choosing to be honest when everyone else is doing the opposite. This piece is me talking about what it’s like to go through hate, isolation, and being misunderstood at school just because I stayed true to myself. It’s about the pain, the growth, and learning to stand alone without losing who I am. And in the end, it’s really just a message to anyone out there who feels different: don’t give up on yourself — your light matters.</p>
-                            <a href="/blog/built-different-and-proud-of-it/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="built-different-and-proud-of-it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="when-effort-turned-into-exhaustion" data-category="mental-health">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">👓</div>
+                    <article class="blog-card" data-post-id="when-effort-turned-into-exhaustion" data-category="school-study">
+                        <a class="story-cover" href="/blog/when-effort-turned-into-exhaustion/" style="background: linear-gradient(160deg, #EFE7D6 0%, #DCEAE6 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">January 10, 2026 • Mental Health</div>
-                            <h3>When Effort Turned Into Exhaustion</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">School &amp; Study</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/when-effort-turned-into-exhaustion/">When Effort Turned Into Exhaustion</a></h3>
                             <p class="excerpt blog-card-excerpt">This piece explores the quiet fear of feeling like you’ve lost your intelligence and the frustration that follows when effort doesn’t bring results. </p>
-                            <a href="/blog/when-effort-turned-into-exhaustion/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="when-effort-turned-into-exhaustion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="its-okay-to-reflect" data-category="mental-health-and-awareness">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">💫</div>
+                    <article class="blog-card" data-post-id="its-okay-to-reflect" data-category="reflections">
+                        <a class="story-cover" href="/blog/its-okay-to-reflect/" style="background: linear-gradient(145deg, #E7F3F1 0%, #F6EFE6 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">January 5, 2026 • Mental Health &amp; Awareness</div>
-                            <h3>It’s Okay to Reflect</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">3 min read</span>
+                            </div>
+                            <h3><a href="/blog/its-okay-to-reflect/">It’s Okay to Reflect</a></h3>
                             <p class="excerpt blog-card-excerpt">At times, do you ever feel like isolating yourself from the world? Just taking a break and being you. When circumstances finally slap sense back into you, and all you want is to be alone.</p>
-                            <a href="/blog/its-okay-to-reflect/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="its-okay-to-reflect"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="is-it-really-the-phone-or-is-it-something-deeper" data-category="self-care">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🫶</div>
+                    <article class="blog-card" data-post-id="is-it-really-the-phone-or-is-it-something-deeper" data-category="reflections">
+                        <a class="story-cover" href="/blog/is-it-really-the-phone-or-is-it-something-deeper/" style="background: linear-gradient(145deg, #F6E4DC 0%, #E7F3F1 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">January 4, 2026 • Self-Care</div>
-                            <h3>Is It Really That Phone? Or Is It Something Deeper</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">4 min read</span>
+                            </div>
+                            <h3><a href="/blog/is-it-really-the-phone-or-is-it-something-deeper/">Is It Really That Phone? Or Is It Something Deeper</a></h3>
                             <p class="excerpt blog-card-excerpt">Maybe you feel the same way I do. You’re the type who wants to make a change—you plan to make a change—but somehow you fall back into the same cycle again. Scroll, scroll, scroll… and scroll. Afterwards, guilt eats you up, and you hate yourself for it. But honestly, is it really the phone—or is it something you’ve never fully understood?</p>
-                            <a href="/blog/is-it-really-the-phone-or-is-it-something-deeper/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="is-it-really-the-phone-or-is-it-something-deeper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
                     <article class="blog-card" data-post-id="i-dont-know-anymore" data-category="poetry">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">☹️</div>
+                        <a class="story-cover" href="/blog/i-dont-know-anymore/" style="background: linear-gradient(145deg, #F3E8FF 0%, #FDE7D6 55%, #E7F3F1 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">January 4, 2026 • Poetry</div>
-                            <h3>I Don’t Know Anymore</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Poetry</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/i-dont-know-anymore/">I Don’t Know Anymore</a></h3>
                             <p class="excerpt blog-card-excerpt">Have you ever been in that position where things feel so heavy? Where everything you&#39;ve been working for seems to be crumbling down and it&#39;s all you by yourself, no one else? That feeling like your heart is about to pop off because it&#39;s too much to contain? That feeling of isolating yourself from the world? The feeling that you just wanna leave where you are and start a completely new chapter elsewhere? That feeling that as much you have someone around you you still feel so empty? You fee like it&#39;s just how it was before? No new changes?</p>
-                            <a href="/blog/i-dont-know-anymore/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="i-dont-know-anymore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="do-you-still-feel-too-attached" data-category="mental-health">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🪴</div>
+                    <article class="blog-card" data-post-id="do-you-still-feel-too-attached" data-category="reflections">
+                        <a class="story-cover" href="/blog/do-you-still-feel-too-attached/" style="background: linear-gradient(145deg, #E7F3F1 0%, #F6EFE6 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">January 2, 2026 • Mental Health</div>
-                            <h3>Do You Still Feel Too Attached?</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">3 min read</span>
+                            </div>
+                            <h3><a href="/blog/do-you-still-feel-too-attached/">Do You Still Feel Too Attached?</a></h3>
                             <p class="excerpt blog-card-excerpt">Have you ever felt attached to someone so bad, and it seems you cant leave, let&#39;s talk more on that, shall we? ☺️</p>
-                            <a href="/blog/do-you-still-feel-too-attached/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="do-you-still-feel-too-attached"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="feel-like-giving-up-you-arent-alone" data-category="tips">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">💡</div>
+                    <article class="blog-card" data-post-id="feel-like-giving-up-you-arent-alone" data-category="guides">
+                        <a class="story-cover" href="/blog/feel-like-giving-up-you-arent-alone/" style="background: linear-gradient(145deg, #F8EDE3 0%, #E4EFEA 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">January 2, 2026 • Tips</div>
-                            <h3>Feel Like Giving Up? You Aren’t Alone</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Guides</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/feel-like-giving-up-you-arent-alone/">Feel Like Giving Up? You Aren’t Alone</a></h3>
                             <p class="excerpt blog-card-excerpt">Does it feel like life is getting harder by the day, and the burden is too heavy to handle? You aren&#39;t alone. Let&#39;s talk more about it.</p>
-                            <a href="/blog/feel-like-giving-up-you-arent-alone/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="feel-like-giving-up-you-arent-alone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="new-year-new-me" data-category="new-year-resolutions">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">❤️</div>
+                    <article class="blog-card" data-post-id="new-year-new-me" data-category="reflections">
+                        <a class="story-cover" href="/blog/new-year-new-me/" style="background: linear-gradient(145deg, #E7F3F1 0%, #F6EFE6 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">December 31, 2025 • New Year Resolutions</div>
-                            <h3>New Year, New me</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">1 min read</span>
+                            </div>
+                            <h3><a href="/blog/new-year-new-me/">New Year, New me</a></h3>
                             <p class="excerpt blog-card-excerpt">What or how are new year, new me resolutions really supposed to look like? Immediate and direct? or slow but progressive? Let&#39;s find out more 😁</p>
-                            <a href="/blog/new-year-new-me/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="new-year-new-me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article><!-- bloomly:blog-posts:end -->
                 </div>
@@ -1728,28 +1793,31 @@ body {
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
-                <div class="footer-section">
+                <div class="footer-section footer-brand">
                     <h4>Bloomly</h4>
-                    <p>A safe space for teens to find support, healing, and hope. You matter, and your mental health matters.</p>
+                    <p>A calm editorial home for Kenyan teens and youth — honest stories, careful programmes, and a community that reads before it publishes.</p>
                 </div>
                 <div class="footer-section">
-                    <h4>Quick Links</h4>
+                    <h4>Explore</h4>
                     <a href="/">Home</a>
-                    <a href="/blog/">Explore</a>
-                    <a href="/programs/">Programs</a>
+                    <a href="/blog/">Stories</a>
+                    <a href="/programs/">Programmes</a>
                     <a href="/about/">About</a>
-                    <a href="/share/">Share a story</a>
-                    <a href="/get-involved/">Get involved</a>
                     <a href="/resources/">Resources</a>
-                    <a href="/subscribe/">Subscribe</a></div>
+                    <a href="/get-involved/">Get involved</a>
+                    <a href="/subscribe/">Subscribe</a>
+                </div>
                 <div class="footer-section">
-                    <h4>Get Support</h4>
-                    <p class="footer-support-note">Bloomly is not an emergency service. For urgent crisis or suicide support in Kenya, call <strong>1190</strong> or visit:</p>
-                    <a href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">Kenya National Crisis Support (1190)</a>
+                    <div class="footer-support-card">
+                        <h4>Get Support in Kenya</h4>
+                        <p>Bloomly is not an emergency service. If you need urgent help, call toll-free</p>
+                        <a class="footer-helpline" href="tel:1190">1190</a>
+                        <a class="footer-support-link" href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">One2One Kenya</a>
+                    </div>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 Bloomly. All rights reserved. Your privacy and safety are our top priorities.</p>
+                <p>&copy; 2026 Bloomly. Your privacy and safety come first.</p>
             </div>
         </div>
     </footer>

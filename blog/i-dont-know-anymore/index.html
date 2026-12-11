@@ -1542,23 +1542,32 @@ body {
     animation: none;
 }
 </style>
+    <link rel="stylesheet" href="/public/editorial.css?v=20261211editorial">
 </head>
 <body>
     <!-- Navigation -->
                 <nav class="navbar" id="navbar">
         <div class="navbar-content">
-            <a href="/" class="logo-container">
-                <img src="/images/bloomly-wordmark-v2.svg" alt="Bloomly logo" class="logo-image" decoding="async">
+            <a href="/" class="logo-container" aria-label="Bloomly home">
+                <svg class="logo-leaf" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M5 19c7.2-.8 13-6.6 14-14C12.2 5.2 6.4 10.6 5 19z"/>
+                    <path d="M9 16.2c2-2.2 4.2-4 7.2-5.4" fill="none" stroke="#FAF9F6" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                <span class="logo-text">Bloomly</span>
             </a>
-            <ul class="nav-links" id="navLinks">
-                <li><a href="/">Home</a></li>
-                <li><a href="/blog/" class="active">Explore</a></li>
-                <li><a href="/programs/">Programs</a></li>
-                <li><a href="/about/">About</a></li>
-                <li><a href="/get-involved/">Get involved</a></li>
-                <li><a href="/share/" title="Share a story">Share</a></li>
-            </ul>
-            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+            <div class="nav-menu" id="navMenu">
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/blog/">Stories</a></li>
+                    <li><a href="/programs/">Programmes</a></li>
+                    <li><a href="/about/">About</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <div class="nav-auth" id="navAuth"></div>
+                    <a class="btn nav-share" href="/share/">Share a story</a>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navMenu">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M3 12h18M3 6h18M3 18h18"/>
                 </svg>
@@ -1689,33 +1698,52 @@ body {
                         <h2>More like this</h2>
                     </div>
                     <div class="blog-grid" data-related-posts>
-                    <article class="blog-card" data-post-id="circles" data-category="self-awareness">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🤷</div>
+                    <article class="blog-card" data-post-id="circles" data-category="reflections">
+                        <a class="story-cover" href="/blog/circles/" style="background: linear-gradient(145deg, #E8F0E6 0%, #F7E6C8 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">April 16, 2026 • Self-Awareness</div>
-                            <h3>Circles 😵‍💫</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/circles/">Circles 😵‍💫</a></h3>
                             <p class="excerpt blog-card-excerpt">&quot;Circles… same thing every day. No change, no wonder, no love for what you do—nothing new. You feel me?</p>
-                            <a href="/blog/circles/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="circles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="vive-tu-vida" data-category="self-awareness">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🫶</div>
+                    <article class="blog-card" data-post-id="vive-tu-vida" data-category="reflections">
+                        <a class="story-cover" href="/blog/vive-tu-vida/" style="background: linear-gradient(160deg, #EFE7D6 0%, #DCEAE6 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">April 13, 2026 • Self awareness</div>
-                            <h3>Vive tu Vida 🌸</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/vive-tu-vida/">Vive tu Vida 🌸</a></h3>
                             <p class="excerpt blog-card-excerpt">&quot;Is it really wrong to stand up for yourself and choose your own path, even when everyone around you has opinions about how you should live? If everyone sees life differently, should you follow their advice blindly, or experience things for yourself and shape your own reality? And at the end of it all, would you rather live safely within expectations—or take risks, be real, and avoid the regret of never trying?</p>
-                            <a href="/blog/vive-tu-vida/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="vive-tu-vida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
                     </article>
-                    <article class="blog-card" data-post-id="not-lonely-just-learning" data-category="mental-health">
-                        <div class="blog-card-image" style="font-size: var(--text-5xl);">🪴</div>
+                    <article class="blog-card" data-post-id="not-lonely-just-learning" data-category="reflections">
+                        <a class="story-cover" href="/blog/not-lonely-just-learning/" style="background: linear-gradient(145deg, #E7F3F1 0%, #F6EFE6 100%);" aria-hidden="true" tabindex="-1"></a>
                         <div class="blog-card-content">
-                            <div class="blog-card-date">April 8, 2026 • Mental Health</div>
-                            <h3>Not Lonely, Just Learning</h3>
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">2 min read</span>
+                            </div>
+                            <h3><a href="/blog/not-lonely-just-learning/">Not Lonely, Just Learning</a></h3>
                             <p class="excerpt blog-card-excerpt">What if being alone isn’t loneliness—but the beginning of discovering who you really are?</p>
-                            <a href="/blog/not-lonely-just-learning/" class="blog-card-link">Read More →</a>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="not-lonely-just-learning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
                         </div>
-                    </article></div>
+                    </article>
+                </div>
                 </div>
             </section>
 
@@ -1739,28 +1767,31 @@ body {
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
-                <div class="footer-section">
+                <div class="footer-section footer-brand">
                     <h4>Bloomly</h4>
-                    <p>A safe space for teens to find support, healing, and hope. You matter, and your mental health matters.</p>
+                    <p>A calm editorial home for Kenyan teens and youth — honest stories, careful programmes, and a community that reads before it publishes.</p>
                 </div>
                 <div class="footer-section">
-                    <h4>Quick Links</h4>
+                    <h4>Explore</h4>
                     <a href="/">Home</a>
-                    <a href="/blog/">Explore</a>
-                    <a href="/programs/">Programs</a>
+                    <a href="/blog/">Stories</a>
+                    <a href="/programs/">Programmes</a>
                     <a href="/about/">About</a>
-                    <a href="/share/">Share a story</a>
-                    <a href="/get-involved/">Get involved</a>
                     <a href="/resources/">Resources</a>
-                    <a href="/subscribe/">Subscribe</a></div>
+                    <a href="/get-involved/">Get involved</a>
+                    <a href="/subscribe/">Subscribe</a>
+                </div>
                 <div class="footer-section">
-                    <h4>Get Support</h4>
-                    <p class="footer-support-note">Bloomly is not an emergency service. For urgent crisis or suicide support in Kenya, call <strong>1190</strong> or visit:</p>
-                    <a href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">Kenya National Crisis Support (1190)</a>
+                    <div class="footer-support-card">
+                        <h4>Get Support in Kenya</h4>
+                        <p>Bloomly is not an emergency service. If you need urgent help, call toll-free</p>
+                        <a class="footer-helpline" href="tel:1190">1190</a>
+                        <a class="footer-support-link" href="https://www.one2onekenya.org/help/call" target="_blank" rel="noopener noreferrer">One2One Kenya</a>
+                    </div>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 Bloomly. All rights reserved. Your privacy and safety are our top priorities.</p>
+                <p>&copy; 2026 Bloomly. Your privacy and safety come first.</p>
             </div>
         </div>
     </footer>
