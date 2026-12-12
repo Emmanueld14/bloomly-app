@@ -1,7 +1,9 @@
 /**
  * Pulls the homepage hero and any new studio stories from published posts.
  * The featured tag (or featured column) chooses the large homepage card.
- * Static essays stay in place when nothing is featured.
+ * Stories already painted in the static grid are updated in place.
+ * A story that is not in that grid is saved so the next view can paint it
+ * before the cards are shown, and it is never inserted a second time.
  */
 (function () {
   "use strict";
@@ -302,12 +304,43 @@
           grid.insertAdjacentHTML("afterbegin", html);
         }
         markCoverLoading(grid);
+        rememberGridPrefix(grid, posts);
+        document.documentElement.classList.remove("bloomly-stories-pending");
         if (fresh.length || removed) {
           document.dispatchEvent(new CustomEvent("bloomly:stories-updated"));
         }
         fillHearts(client, fresh.map(function (post) { return post.slug; }).filter(Boolean));
       })
-      .catch(function () {});
+      .catch(function () {
+        document.documentElement.classList.remove("bloomly-stories-pending");
+      });
+  }
+
+  function rememberGridPrefix(grid, posts) {
+    var fmt = format();
+    if (!grid || !fmt) return;
+    var known = {};
+    String(grid.getAttribute("data-static-ids") || "").split(",").forEach(function (id) {
+      var slug = id.trim().toLowerCase();
+      if (slug) known[slug] = true;
+    });
+    var prefix = [];
+    var seen = {};
+    (posts || []).forEach(function (post) {
+      if (!post || !post.slug || post.published === false) return;
+      var keys = fmt.storyMatchKeys(post);
+      if (keys.slugs.some(function (slug) { return known[slug] || seen[slug]; })) return;
+      if (keys.id && seen["id:" + keys.id]) return;
+      keys.slugs.forEach(function (slug) { seen[slug] = true; });
+      if (keys.id) seen["id:" + keys.id] = true;
+      prefix.push({
+        slug: String(post.slug),
+        html: fmt.cardHtml(post, { eager: prefix.length < 3 }),
+      });
+    });
+    try {
+      localStorage.setItem("bloomly:grid-prefix", JSON.stringify(prefix));
+    } catch (err) {}
   }
 
   function fillHearts(client, slugs) {
