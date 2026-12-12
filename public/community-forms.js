@@ -30,6 +30,10 @@
   }
 
   async function client() {
+    const started = Date.now();
+    while (!window.BloomlyAuth && Date.now() - started < 4000) {
+      await new Promise((resolve) => window.setTimeout(resolve, 50));
+    }
     if (!window.BloomlyAuth) {
       throw new Error("Bloomly could not connect just now. Refresh the page and try again.");
     }

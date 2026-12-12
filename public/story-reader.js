@@ -56,10 +56,113 @@
     });
   }
 
+  function setMeta(attr, key, value) {
+    if (!value) return;
+    var selector = "meta[" + attr + '="' + key + '"]';
+    var el = document.head.querySelector(selector);
+    if (!el) {
+      el = document.createElement("meta");
+      el.setAttribute(attr, key);
+      document.head.appendChild(el);
+    }
+    el.setAttribute("content", value);
+  }
+
+  function setCanonical(url) {
+    var link = document.head.querySelector('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "canonical";
+      document.head.appendChild(link);
+    }
+    link.href = url;
+  }
+
+  function shareDescription(post) {
+    var text = String(post.excerpt || post.summary || "").replace(/\s+/g, " ").trim();
+    if (!text) text = "A story on Bloomly.";
+    if (text.length <= 160) return text;
+    var cut = text.slice(0, 157);
+    var space = cut.lastIndexOf(" ");
+    return (space > 80 ? cut.slice(0, space) : cut).replace(/[.,;:]+$/, "") + "…";
+  }
+
+  function applyShareMeta(post) {
+    var title = (post.title || "Story") + " · Bloomly";
+    var description = shareDescription(post);
+    var image = String(post.cover_image_url || "").trim();
+    if (!/^https?:\/\//i.test(image)) image = "https://bloomly.co.ke/og-image.png";
+    var url = "https://bloomly.co.ke/story/?slug=" + encodeURIComponent(post.slug || "");
+    document.title = title;
+    setCanonical(url);
+    setMeta("name", "description", description);
+    setMeta("property", "og:title", title);
+    setMeta("property", "og:description", description);
+    setMeta("property", "og:type", "article");
+    setMeta("property", "og:url", url);
+    setMeta("property", "og:image", image);
+    setMeta("property", "og:image:alt", post.title || "Bloomly");
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", title);
+    setMeta("name", "twitter:description", description);
+    setMeta("name", "twitter:image", image);
+  }
+
+  function bindReadingProgress() {
+    var bar = document.querySelector("[data-reading-progress]");
+    var article = document.querySelector(".story-reader .article-body") || document.getElementById("story-mount");
+    if (!bar || !article || bar.dataset.bloomlyProgress === "true") return;
+    bar.dataset.bloomlyProgress = "true";
+    var track = bar.closest(".reading-progress") || bar;
+    var metrics = { nav: 0, start: 0, scrollable: 1 };
+
+    function headerOffset() {
+      var nav = document.getElementById("navbar");
+      if (!nav) return 0;
+      var box = nav.getBoundingClientRect();
+      var position = getComputedStyle(nav).position;
+      if (position === "fixed" || position === "sticky") return Math.max(0, box.top + box.height);
+      return Math.max(0, box.bottom);
+    }
+
+    function measure() {
+      var navH = headerOffset();
+      document.documentElement.style.setProperty("--bloomly-nav-offset", navH + "px");
+      track.style.top = navH + "px";
+      metrics.nav = navH;
+      metrics.start = article.getBoundingClientRect().top + window.scrollY;
+      metrics.scrollable = Math.max(1, article.offsetHeight - (window.innerHeight - navH));
+    }
+
+    function paint() {
+      var scrolled = window.scrollY + metrics.nav - metrics.start;
+      var progress = Math.min(1, Math.max(0, scrolled / metrics.scrollable));
+      bar.style.transform = "scaleX(" + progress + ")";
+    }
+
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        ticking = false;
+        paint();
+      });
+    }
+
+    measure();
+    paint();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", function () {
+      measure();
+      paint();
+    });
+  }
+
   function render(fmt, mount, post) {
     var minutes = post.read_time_minutes || fmt.readingMinutes((post.content || "") + " " + (post.excerpt || ""));
     var category = fmt.categoryFor(post);
-    document.title = (post.title || "Story") + " · Bloomly";
+    applyShareMeta(post);
     var article = document.getElementById("story-post");
     if (article) article.setAttribute("data-post-id", post.slug || "");
     var meta = fmt.coverMeta ? fmt.coverMeta(post) : "";
@@ -74,6 +177,7 @@
       (blurb ? "<p class=\"story-reader-excerpt\">" + fmt.escapeHtml(blurb) + "</p>" : "") +
       '<div class="article-body">' + fmt.renderMarkdown(post.content || "") + "</div>";
     document.dispatchEvent(new CustomEvent("bloomly:story-ready"));
+    bindReadingProgress();
   }
 
   document.addEventListener("bloomly:auth", boot);

@@ -475,23 +475,6 @@
             if (!heading) return;
             const headingText = heading.textContent.trim().toLowerCase();
 
-            if (headingText === 'bloomly' && !section.querySelector('.footer-socials')) {
-                const socials = document.createElement('div');
-                socials.className = 'footer-socials';
-                socials.innerHTML = `
-                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Bloomly on Instagram">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3.5A4.5 4.5 0 1 1 12 16.5 4.5 4.5 0 0 1 12 7.5Zm0 2A2.5 2.5 0 1 0 12 14.5 2.5 2.5 0 0 0 12 9.5ZM17.8 6.7a1.1 1.1 0 1 1-1.1 1.1 1.1 1.1 0 0 1 1.1-1.1Z"/></svg>
-                    </a>
-                    <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="Bloomly on TikTok">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3c.35 2.25 1.6 3.7 4 4.05V10c-1.45-.04-2.76-.48-4-1.34v6.45A5.88 5.88 0 1 1 10.12 9.2c.3 0 .59.02.88.07v3.15a2.82 2.82 0 1 0 1.95 2.69V3H16Z"/></svg>
-                    </a>
-                    <a href="https://twitter.com/" target="_blank" rel="noopener noreferrer" aria-label="Bloomly on X">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.2 3h3.1l-6.8 7.75L21.5 21h-6.27l-4.9-6.4L4.72 21H1.6l7.26-8.3L1.2 3h6.43l4.43 5.86L17.2 3Zm-1.1 16.2h1.72L6.68 4.7H4.84L16.1 19.2Z"/></svg>
-                    </a>
-                `;
-                section.appendChild(socials);
-            }
-
             if (
                 isCharlaEnabled() &&
                 headingText === 'quick links' &&
