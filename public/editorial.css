@@ -411,8 +411,11 @@ a:hover {
 
 .story-hero-photo figcaption,
 .story-photo-caption,
+.story-photo-credit,
 .story-reader .story-photo-caption,
+.story-reader .story-photo-credit,
 .home-feature-grid .story-photo-caption,
+.home-feature-grid .story-photo-credit,
 .article-content .article-body .story-inline-photo figcaption,
 .story-reader .article-body .story-inline-photo figcaption {
     margin: 0.5rem 0 0;

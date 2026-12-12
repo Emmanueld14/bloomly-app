@@ -52,6 +52,7 @@ type StudioPost = {
   author_anonymous?: boolean | null;
   cover_image_url?: string | null;
   cover_image_caption?: string | null;
+  cover_image_credit?: string | null;
 };
 
 type Tab = "submissions" | "stories" | "comments";
@@ -70,6 +71,7 @@ type StoryForm = {
   cover: StudioCoverId;
   coverUrl: string;
   caption: string;
+  credit: string;
   tags: string[];
   url: string;
   slug: string;
@@ -92,6 +94,7 @@ function blankForm(author = ""): StoryForm {
     cover: "clay",
     coverUrl: "",
     caption: "",
+    credit: "",
     tags: [],
     url: "",
     slug: "",
@@ -115,6 +118,7 @@ function fromPost(post: StudioPost, submissionId?: string | null): StoryForm {
     cover: studioCoverId(post),
     coverUrl: post.cover_image_url || "",
     caption: post.cover_image_caption || "",
+    credit: post.cover_image_credit || "",
     tags: studioTags(post.tags),
     url: post.url || "",
     slug: post.slug || "",
@@ -169,6 +173,7 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
   const [notice, setNotice] = useState("");
   const [columns, setColumns] = useState(false);
   const [captionColumn, setCaptionColumn] = useState(false);
+  const [creditColumn, setCreditColumn] = useState(false);
   const [coverDrag, setCoverDrag] = useState(false);
   const insertAt = useRef({ start: 0, end: 0 });
   const coverFileRef = useRef<HTMLInputElement>(null);
@@ -229,12 +234,15 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
   const loadDesk = useCallback(async () => {
     const probe = await supabase.from("posts").select("featured, cover_theme, author_anonymous").limit(1);
     const captionProbe = await supabase.from("posts").select("cover_image_caption").limit(1);
+    const creditProbe = await supabase.from("posts").select("cover_image_credit").limit(1);
     const hasColumns = !probe.error;
     const hasCaption = !captionProbe.error;
+    const hasCredit = !creditProbe.error;
     setColumns(hasColumns);
     setCaptionColumn(hasCaption);
+    setCreditColumn(hasCredit);
     const [postRes, submissionRes, commentRes] = await Promise.all([
-      supabase.from("posts").select(studioPostSelect({ columns: hasColumns, caption: hasCaption })).order("updated_at", { ascending: false }).limit(200),
+      supabase.from("posts").select(studioPostSelect({ columns: hasColumns, caption: hasCaption, credit: hasCredit })).order("updated_at", { ascending: false }).limit(200),
       supabase.from("story_submissions").select("id, title, body, is_anonymous, author_name, email, status, created_at").eq("status", "pending").order("created_at", { ascending: false }).limit(100),
       supabase.from("comments").select("id, post_id, nick, text, timestamp, user_id, status").in("status", ["pending", "hidden"]).order("timestamp", { ascending: false }).limit(200),
     ]);
@@ -261,15 +269,18 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
       }
       const probe = await supabase.from("posts").select("featured, cover_theme, author_anonymous").limit(1);
       const captionProbe = await supabase.from("posts").select("cover_image_caption").limit(1);
+      const creditProbe = await supabase.from("posts").select("cover_image_credit").limit(1);
       const hasColumns = !probe.error;
       const hasCaption = !captionProbe.error;
+      const hasCredit = !creditProbe.error;
       if (!cancelled) {
         setColumns(hasColumns);
         setCaptionColumn(hasCaption);
+        setCreditColumn(hasCredit);
       }
       const id = params.get("id");
       const submissionId = params.get("submission");
-      const columnList = studioPostSelect({ columns: hasColumns, caption: hasCaption });
+      const columnList = studioPostSelect({ columns: hasColumns, caption: hasCaption, credit: hasCredit });
       const postQuery = id
         ? supabase.from("posts").select(columnList).eq("id", id).maybeSingle()
         : Promise.resolve({ data: null, error: null });
@@ -371,12 +382,14 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
       author_anonymous: form.anonymous,
       cover_image_url: form.coverUrl || null,
       cover_image_caption: form.caption.trim() || null,
+      cover_image_credit: form.credit.trim() || null,
       published_at: status === "published" ? form.publishedAt || new Date().toISOString() : form.publishedAt,
       url: form.url.startsWith("/blog/") ? form.url : `/story/?slug=${encodeURIComponent(slug)}`,
       updated_at: new Date().toISOString(),
     };
     const body: Record<string, unknown> = { ...payload };
     if (!captionColumn) delete body.cover_image_caption;
+    if (!creditColumn) delete body.cover_image_credit;
     const saved = await writePost(supabase, body, form.id, columns);
     if (form.submissionId && intent === "publish") {
       const { error } = await supabase
@@ -886,12 +899,21 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
                 </div>
               </div>
               <label className="studio-field">
-                <span>Photo credit / caption</span>
+                <span>Photo description</span>
                 <input
                   className="studio-input"
                   placeholder="Optional"
                   value={form.caption}
                   onChange={(event) => setForm((prev) => ({ ...prev, caption: event.target.value }))}
+                />
+              </label>
+              <label className="studio-field">
+                <span>Photo owner</span>
+                <input
+                  className="studio-input"
+                  placeholder="Name of the photographer or illustrator"
+                  value={form.credit}
+                  onChange={(event) => setForm((prev) => ({ ...prev, credit: event.target.value }))}
                 />
               </label>
               {form.email ? <p className="studio-email">Submitted from {form.email}</p> : null}

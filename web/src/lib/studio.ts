@@ -43,9 +43,10 @@ export function studioFallbackSrc(slug: string, category: string, width = 960) {
   return studioPhotoSrc(list[total % list.length].unsplash, width);
 }
 
-export function studioPostSelect(flags: { columns: boolean; caption: boolean }) {
+export function studioPostSelect(flags: { columns: boolean; caption: boolean; credit?: boolean }) {
   let list = POST_COLUMNS;
   if (flags.caption) list += ", cover_image_caption";
+  if (flags.credit) list += ", cover_image_credit";
   if (flags.columns) list += ", featured, cover_theme, author_anonymous";
   return list;
 }

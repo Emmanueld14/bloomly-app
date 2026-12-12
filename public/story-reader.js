@@ -33,15 +33,18 @@
       return;
     }
     window.BloomlyAuth.getClient().then(function (client) {
-      function load(withCaption) {
+      function load(flags) {
         var columns = "title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, status, published, cover_image_url";
-        if (withCaption) columns += ", cover_image_caption";
+        if (flags.caption !== false) columns += ", cover_image_caption";
+        if (flags.credit !== false) columns += ", cover_image_credit";
         return client.from("posts").select(columns).eq("slug", slug).maybeSingle().then(function (result) {
-          if (withCaption && result.error && /cover_image_caption/.test(result.error.message || "")) return load(false);
+          var message = (result.error && result.error.message) || "";
+          if (flags.caption !== false && /cover_image_caption/.test(message)) return load({ caption: false, credit: flags.credit });
+          if (flags.credit !== false && /cover_image_credit/.test(message)) return load({ caption: flags.caption, credit: false });
           return result;
         });
       }
-      return load(true);
+      return load({ caption: true, credit: true });
     }).then(function (result) {
       if (!result || result.error || !result.data || result.data.status !== "published") {
         mount.innerHTML = '<p class="story-reader-missing">This story is not on the site yet. <a href="/blog/">Read other stories</a>.</p>';
@@ -59,16 +62,18 @@
     document.title = (post.title || "Story") + " · Bloomly";
     var article = document.getElementById("story-post");
     if (article) article.setAttribute("data-post-id", post.slug || "");
-    var line = fmt.coverLine ? fmt.coverLine(post) : String(post.cover_image_caption || post.summary || post.excerpt || "").trim();
+    var caption = fmt.coverLine ? fmt.coverLine(post) : String(post.cover_image_caption || "").trim();
+    var credit = fmt.coverCredit ? fmt.coverCredit(post) : String(post.cover_image_credit || "").trim();
     var blurb = String(post.excerpt || post.summary || "").trim();
     var photo = '<figure class="story-hero-photo">' + fmt.coverImgHtml(post, { width: 1600, w: 1600, h: 900, eager: true, sizes: "(max-width: 800px) 100vw, 44rem" }) +
-      (line ? '<figcaption class="story-photo-caption">' + fmt.escapeHtml(line) + "</figcaption>" : "") +
+      (caption ? '<figcaption class="story-photo-caption">' + fmt.escapeHtml(caption) + "</figcaption>" : "") +
+      (credit ? '<figcaption class="story-photo-credit">' + fmt.escapeHtml(credit) + "</figcaption>" : "") +
       "</figure>";
     mount.innerHTML =
       "<h1>" + fmt.escapeHtml(post.title || "Untitled") + "</h1>" +
       '<p class="story-reader-meta"><span class="tag-clay">' + fmt.escapeHtml(category.label) + "</span><span>" + minutes + " min read</span><span>" + fmt.escapeHtml(fmt.authorFor(post)) + "</span></p>" +
       photo +
-      (blurb && blurb !== line ? "<p class=\"story-reader-excerpt\">" + fmt.escapeHtml(blurb) + "</p>" : "") +
+      (blurb ? "<p class=\"story-reader-excerpt\">" + fmt.escapeHtml(blurb) + "</p>" : "") +
       '<div class="article-body">' + fmt.renderMarkdown(post.content || "") + "</div>";
     document.dispatchEvent(new CustomEvent("bloomly:story-ready"));
   }

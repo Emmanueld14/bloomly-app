@@ -16,6 +16,7 @@
     preview: false,
     columns: false,
     captionColumn: false,
+    creditColumn: false,
     client: null,
     profileName: "",
     posts: [],
@@ -46,6 +47,7 @@
       cover: "clay",
       coverUrl: "",
       caption: "",
+      credit: "",
       tags: [],
       url: "",
       slug: "",
@@ -233,14 +235,23 @@
   function postSelect() {
     var base = "id, title, slug, excerpt, summary, content, status, published, category, category_slug, author, tags, read_time_minutes, url, created_at, updated_at, published_at, cover_image_url";
     if (state.captionColumn) base += ", cover_image_caption";
+    if (state.creditColumn) base += ", cover_image_credit";
     return state.columns ? base + ", featured, cover_theme, author_anonymous" : base;
   }
 
   function loadDesk() {
     return state.client
       .from("posts")
-      .select("featured, cover_theme, author_anonymous, cover_image_caption")
+      .select("featured, cover_theme, author_anonymous, cover_image_caption, cover_image_credit")
       .limit(1)
+      .then(function (probe) {
+        var message = (probe.error && probe.error.message) || "";
+        state.creditColumn = !/cover_image_credit/.test(message);
+        if (probe.error && /cover_image_credit/.test(message)) {
+          return state.client.from("posts").select("featured, cover_theme, author_anonymous, cover_image_caption").limit(1);
+        }
+        return probe;
+      })
       .then(function (probe) {
         var message = (probe.error && probe.error.message) || "";
         state.columns = !probe.error || /cover_image_caption/.test(message);
@@ -277,8 +288,16 @@
     var submissionId = params.get("submission");
     return state.client
       .from("posts")
-      .select("featured, cover_theme, author_anonymous, cover_image_caption")
+      .select("featured, cover_theme, author_anonymous, cover_image_caption, cover_image_credit")
       .limit(1)
+      .then(function (probe) {
+        var message = (probe.error && probe.error.message) || "";
+        state.creditColumn = !/cover_image_credit/.test(message);
+        if (probe.error && /cover_image_credit/.test(message)) {
+          return state.client.from("posts").select("featured, cover_theme, author_anonymous, cover_image_caption").limit(1);
+        }
+        return probe;
+      })
       .then(function (probe) {
         var message = (probe.error && probe.error.message) || "";
         state.captionColumn = !/cover_image_caption/.test(message);
@@ -367,6 +386,7 @@
     story.cover = fmt.coverId(post);
     story.coverUrl = post.cover_image_url || "";
     story.caption = post.cover_image_caption || "";
+    story.credit = post.cover_image_credit || "";
     story.tags = fmt.tagsOf(post);
     story.url = post.url || "";
     story.slug = post.slug || "";
@@ -574,7 +594,7 @@
 
   function readCanvas() {
     if (mode !== "editor") return;
-    ["title", "excerpt", "content", "author", "caption"].forEach(function (field) {
+    ["title", "excerpt", "content", "author", "caption", "credit"].forEach(function (field) {
       var el = root.querySelector('[data-field="' + field + '"]');
       if (!el || el.disabled && field === "author") return;
       story[field] = el.value;
@@ -639,7 +659,8 @@
               '<input class="studio-sr" data-field="cover-file" type="file" accept="image/jpeg,image/png,image/webp">' +
             "</div>" +
             '<div class="studio-field"><span>Choose from calm presets</span><div class="studio-covers">' + covers + "</div></div>" +
-            '<label class="studio-field"><span>Photo credit / caption</span><input class="studio-input" data-field="caption" placeholder="Optional"></label>' +
+            '<label class="studio-field"><span>Photo description</span><input class="studio-input" data-field="caption" placeholder="Optional"></label>' +
+            '<label class="studio-field"><span>Photo owner</span><input class="studio-input" data-field="credit" placeholder="Name of the photographer or illustrator"></label>' +
             (story.email ? '<p class="studio-email">Submitted from ' + fmt.escapeHtml(story.email) + "</p>" : "") +
             '<div class="studio-actions">' +
               '<button type="button" class="studio-btn studio-btn-stone" data-action="save" data-intent="draft">Save Draft</button>' +
@@ -657,6 +678,8 @@
     author.value = story.anonymous ? "Anonymous" : story.author;
     var caption = root.querySelector('[data-field="caption"]');
     if (caption) caption.value = story.caption || "";
+    var credit = root.querySelector('[data-field="credit"]');
+    if (credit) credit.value = story.credit || "";
   }
 
   function updateCount() {
@@ -739,6 +762,7 @@
       author_anonymous: anonymous,
       cover_image_url: story.coverUrl || null,
       cover_image_caption: (story.caption || "").trim() || null,
+      cover_image_credit: (story.credit || "").trim() || null,
       published_at: status === "published" ? (story.published_at || new Date().toISOString()) : story.published_at,
       updated_at: new Date().toISOString(),
     };
@@ -751,6 +775,8 @@
       delete body.cover_theme;
       delete body.author_anonymous;
     }
+    if (!state.creditColumn) delete body.cover_image_credit;
+    if (!state.captionColumn) delete body.cover_image_caption;
     function attempt() {
       var query = id
         ? state.client.from("posts").update(body).eq("id", id).select("id").single()
