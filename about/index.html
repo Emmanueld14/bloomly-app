@@ -23,7 +23,7 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="/styles.css?v=20260805wordmark" as="style">
+    <link rel="preload" href="/styles.css?v=20261212profile" as="style">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
     <link
         rel="preload"
@@ -33,7 +33,7 @@
         fetchpriority="high"
     >
     
-    <link rel="stylesheet" href="/styles.css?v=20260805wordmark">
+    <link rel="stylesheet" href="/styles.css?v=20261212profile">
     <link rel="stylesheet" href="/public/editorial.css?v=20261211photos4">
 </head>
 <body class="team-page">
@@ -108,21 +108,22 @@
                 </header>
 
                 <div class="team-page-grid" data-team-grid data-team-layout="simple" data-team-static>
-                    <article class="team-grid-card">
-                        <div class="team-grid-card-glow" aria-hidden="true"></div>
+                    <article class="team-grid-card" data-member-id="manuel-muhunami">
                         <div class="team-grid-media">
                             <div class="team-grid-photo-ring">
-                                <img
-                                    class="team-grid-photo"
-                                    src="/images/team/manuel-muhunami-avatar-800.webp?v=20260805b"
-                                    srcset="/images/team/manuel-muhunami-avatar-512.webp?v=20260805b 512w, /images/team/manuel-muhunami-avatar-800.webp?v=20260805b 800w"
-                                    sizes="204px"
-                                    alt="Manuel Muhunami portrait"
-                                    width="800"
-                                    height="800"
-                                    decoding="async"
-                                    fetchpriority="high"
-                                >
+                                <div class="team-grid-photo-frame">
+                                    <img
+                                        class="team-grid-photo team-grid-photo--manuel"
+                                        src="/images/team/manuel-muhunami-avatar-800.webp?v=20260805b"
+                                        srcset="/images/team/manuel-muhunami-avatar-512.webp?v=20260805b 512w, /images/team/manuel-muhunami-avatar-800.webp?v=20260805b 800w"
+                                        sizes="204px"
+                                        alt="Manuel Muhunami portrait"
+                                        width="800"
+                                        height="800"
+                                        decoding="async"
+                                        fetchpriority="high"
+                                    >
+                                </div>
                                 <span class="team-grid-country" aria-label="Kenya">
                                     <span class="team-grid-country-code" aria-hidden="true">KE</span>
                                 </span>
@@ -132,24 +133,17 @@
                             <h3 class="team-grid-name">Manuel Muhunami</h3>
                             <p class="team-grid-role">Founder &amp; Lead Builder</p>
                         </div>
-                        <div class="team-grid-card-actions">
-                            <a class="team-grid-profile" href="/members/?id=manuel-muhunami">View profile</a>
-                            <a
-                                class="team-grid-linkedin"
-                                href="https://www.linkedin.com/in/manuel-indombera/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.22 8.5h4.56V23.5H.22V8.5zM8.5 8.5h4.37v2.05h.06c.61-1.16 2.1-2.38 4.32-2.38 4.62 0 5.48 3.04 5.48 6.99v8.34h-4.56v-7.39c0-1.76-.03-4.02-2.45-4.02-2.45 0-2.83 1.92-2.83 3.89v7.52H8.5V8.5z"></path>
-                                </svg>
-                                LinkedIn
-                            </a>
-                        </div>
+                        <button
+                            type="button"
+                            class="team-grid-profile"
+                            data-team-profile-trigger
+                            aria-expanded="false"
+                            aria-controls="team-profile-popover"
+                            aria-haspopup="dialog"
+                        >View profile</button>
                     </article>
 
-                    <article class="team-grid-card">
-                        <div class="team-grid-card-glow" aria-hidden="true"></div>
+                    <article class="team-grid-card" data-member-id="ryan-k">
                         <div class="team-grid-media">
                             <div class="team-grid-photo-ring">
                                 <div class="team-grid-photo team-grid-photo--placeholder" aria-hidden="true">RK</div>
@@ -162,11 +156,17 @@
                             <h3 class="team-grid-name">Ryan K</h3>
                             <p class="team-grid-role">Systems Architect</p>
                         </div>
-                        <a class="team-grid-profile" href="/members/?id=ryan-k">View profile</a>
+                        <button
+                            type="button"
+                            class="team-grid-profile"
+                            data-team-profile-trigger
+                            aria-expanded="false"
+                            aria-controls="team-profile-popover"
+                            aria-haspopup="dialog"
+                        >View profile</button>
                     </article>
 
-                    <article class="team-grid-card">
-                        <div class="team-grid-card-glow" aria-hidden="true"></div>
+                    <article class="team-grid-card" data-member-id="vinny-k">
                         <div class="team-grid-media">
                             <div class="team-grid-photo-ring">
                                 <div class="team-grid-photo team-grid-photo--placeholder" aria-hidden="true">VK</div>
@@ -179,7 +179,14 @@
                             <h3 class="team-grid-name">Vinny K</h3>
                             <p class="team-grid-role">Head of Marketing</p>
                         </div>
-                        <a class="team-grid-profile" href="/members/?id=vinny-k">View profile</a>
+                        <button
+                            type="button"
+                            class="team-grid-profile"
+                            data-team-profile-trigger
+                            aria-expanded="false"
+                            aria-controls="team-profile-popover"
+                            aria-haspopup="dialog"
+                        >View profile</button>
                     </article>
                 </div>
             </div>
@@ -218,6 +225,6 @@
         </div>
     </footer>
 
-    <script src="/script.js?v=20260801a" defer></script>
+    <script src="/script.js?v=20261212profile" defer></script>
 </body>
 </html>

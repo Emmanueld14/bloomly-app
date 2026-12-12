@@ -25,6 +25,21 @@
   },
   "redirects": [
     {
+      "source": "/members",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/members/",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/members/:path*",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
       "source": "/team",
       "destination": "/about/",
       "permanent": true
@@ -36,42 +51,42 @@
     },
     {
       "source": "/team/:slug",
-      "destination": "/members/?id=:slug",
+      "destination": "/about/",
       "permanent": true
     },
     {
       "source": "/team/:slug/",
-      "destination": "/members/?id=:slug",
+      "destination": "/about/",
       "permanent": true
     },
     {
       "source": "/people",
-      "destination": "/members/",
+      "destination": "/about/",
       "permanent": true
     },
     {
       "source": "/people/",
-      "destination": "/members/",
-      "permanent": true
-    },
-    {
-      "source": "/profile/:slug",
-      "destination": "/members/?id=:slug",
-      "permanent": true
-    },
-    {
-      "source": "/profile/:slug/",
-      "destination": "/members/?id=:slug",
+      "destination": "/about/",
       "permanent": true
     },
     {
       "source": "/people/:slug",
-      "destination": "/members/?id=:slug",
+      "destination": "/about/",
       "permanent": true
     },
     {
       "source": "/people/:slug/",
-      "destination": "/members/?id=:slug",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/profile/:slug",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/profile/:slug/",
+      "destination": "/about/",
       "permanent": true
     }
   ],

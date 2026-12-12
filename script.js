@@ -2118,19 +2118,6 @@ But I can start by being honest about my own story.`,
     ];
     // ========== Bloomly Team Cards ==========
 
-    function resolveTeamProfileId(member) {
-        if (!member || typeof member !== 'object') return null;
-        return normalizeTeamSlug(member.id || member.slug || member.name);
-    }
-
-    function buildTeamProfileHref(member) {
-        const profileId = resolveTeamProfileId(member);
-        if (!profileId) {
-            return '/members/';
-        }
-        return `/members/?id=${encodeURIComponent(profileId)}`;
-    }
-
     function getTeamInitials(name) {
         return String(name || '')
             .trim()
@@ -2165,10 +2152,7 @@ But I can start by being honest about my own story.`,
     function buildSimpleTeamCard(member, index = 0) {
         const card = document.createElement('article');
         card.className = 'team-grid-card';
-
-        const glow = document.createElement('div');
-        glow.className = 'team-grid-card-glow';
-        glow.setAttribute('aria-hidden', 'true');
+        card.dataset.memberId = member.id || member.slug || '';
 
         const media = document.createElement('div');
         media.className = 'team-grid-media';
@@ -2177,8 +2161,13 @@ But I can start by being honest about my own story.`,
         photoRing.className = 'team-grid-photo-ring';
 
         if (member.image) {
+            const frame = document.createElement('div');
+            frame.className = 'team-grid-photo-frame';
             const image = document.createElement('img');
             image.className = 'team-grid-photo';
+            if (member.id === 'manuel-muhunami' || member.slug === 'manuel-muhunami') {
+                image.classList.add('team-grid-photo--manuel');
+            }
             image.src = member.image;
             image.alt = `${member.name} portrait`;
             image.decoding = 'async';
@@ -2186,7 +2175,8 @@ But I can start by being honest about my own story.`,
             image.fetchPriority = index === 0 ? 'high' : 'auto';
             image.width = 200;
             image.height = 200;
-            photoRing.appendChild(image);
+            frame.appendChild(image);
+            photoRing.appendChild(frame);
         } else {
             const placeholder = document.createElement('div');
             placeholder.className = 'team-grid-photo team-grid-photo--placeholder';
@@ -2210,27 +2200,17 @@ But I can start by being honest about my own story.`,
         role.textContent = member.role;
 
         copy.append(name, role);
-        card.append(glow, media, copy);
 
-        const linkedInLink = Array.isArray(member.links)
-            ? member.links.find((linkData) => /linkedin/i.test(String(linkData.label || linkData.url || '')))
-            : null;
+        const profileButton = document.createElement('button');
+        profileButton.type = 'button';
+        profileButton.className = 'team-grid-profile';
+        profileButton.dataset.teamProfileTrigger = '';
+        profileButton.setAttribute('aria-expanded', 'false');
+        profileButton.setAttribute('aria-controls', 'team-profile-popover');
+        profileButton.setAttribute('aria-haspopup', 'dialog');
+        profileButton.textContent = 'View profile';
 
-        if (linkedInLink && linkedInLink.url) {
-            const linkedInButton = document.createElement('a');
-            linkedInButton.className = 'team-grid-linkedin';
-            linkedInButton.href = linkedInLink.url;
-            linkedInButton.target = '_blank';
-            linkedInButton.rel = 'noopener noreferrer';
-            linkedInButton.innerHTML = `
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.22 8.5h4.56V23.5H.22V8.5zM8.5 8.5h4.37v2.05h.06c.61-1.16 2.1-2.38 4.32-2.38 4.62 0 5.48 3.04 5.48 6.99v8.34h-4.56v-7.39c0-1.76-.03-4.02-2.45-4.02-2.45 0-2.83 1.92-2.83 3.89v7.52H8.5V8.5z"></path>
-                </svg>
-                LinkedIn
-            `;
-            card.appendChild(linkedInButton);
-        }
-
+        card.append(media, copy, profileButton);
         return card;
     }
 
@@ -2240,6 +2220,7 @@ But I can start by being honest about my own story.`,
         wrapper.dataset.teamCard = '';
         wrapper.dataset.accent = member.accent || 'sage';
         wrapper.dataset.slug = member.slug;
+        wrapper.dataset.memberId = member.id || member.slug || '';
 
         const card = document.createElement('div');
         card.className = 'bloomly-team-card';
@@ -2295,10 +2276,14 @@ But I can start by being honest about my own story.`,
             });
         }
 
-        const link = document.createElement('a');
+        const link = document.createElement('button');
+        link.type = 'button';
         link.className = 'bloomly-team-link';
-        link.href = buildTeamProfileHref(member);
-        link.textContent = 'View Profile';
+        link.dataset.teamProfileTrigger = '';
+        link.setAttribute('aria-expanded', 'false');
+        link.setAttribute('aria-controls', 'team-profile-popover');
+        link.setAttribute('aria-haspopup', 'dialog');
+        link.textContent = 'View profile';
 
         info.append(eyebrow, name, role, summary);
         info.appendChild(socialLinks);
@@ -2327,6 +2312,204 @@ But I can start by being honest about my own story.`,
 
     function initBloomlyTeamCards() {
         renderTeamGrid();
+    }
+
+    function teamProfileBlurb(member) {
+        const source = (member && (member.summary || member.panelSummary || member.bio)) || '';
+        const text = String(source).replace(/\s+/g, ' ').trim();
+        if (!text) return '';
+        const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+        return sentences.slice(0, 2).map((sentence) => sentence.trim()).filter(Boolean).join(' ');
+    }
+
+    function teamProfileSocialLinks(member) {
+        if (!member || !Array.isArray(member.links)) return [];
+        return member.links.filter((link) => link && link.url && link.label);
+    }
+
+    function initTeamProfilePopovers() {
+        const triggers = Array.from(document.querySelectorAll('[data-team-profile-trigger]'));
+        if (!triggers.length) return;
+
+        const popover = document.createElement('div');
+        popover.id = 'team-profile-popover';
+        popover.className = 'team-profile-popover';
+        popover.setAttribute('role', 'dialog');
+        popover.setAttribute('aria-modal', 'false');
+        popover.tabIndex = -1;
+        popover.hidden = true;
+        document.body.appendChild(popover);
+
+        let activeTrigger = null;
+
+        function focusableItems() {
+            return Array.from(popover.querySelectorAll('button, a[href]')).filter((el) => !el.disabled);
+        }
+
+        function placePopover(anchor) {
+            const margin = 12;
+            const nav = document.querySelector('.navbar');
+            const navBottom = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
+            const minTop = Math.max(margin, navBottom + 8);
+            const card = anchor.closest('.team-grid-card, .bloomly-team-item') || anchor;
+            const rect = card.getBoundingClientRect();
+            const width = popover.offsetWidth;
+            const height = popover.offsetHeight;
+
+            let top = rect.bottom + 10;
+            let originY = 'top';
+            if (top + height > window.innerHeight - margin) {
+                const above = rect.top - height - 10;
+                if (above >= minTop) {
+                    top = above;
+                    originY = 'bottom';
+                }
+            }
+            const maxTop = Math.max(minTop, window.innerHeight - height - margin);
+            top = Math.min(Math.max(top, minTop), maxTop);
+
+            let left = rect.left + (rect.width - width) / 2;
+            const maxLeft = window.innerWidth - width - margin;
+            left = Math.min(Math.max(left, margin), Math.max(margin, maxLeft));
+
+            popover.style.top = `${Math.round(top)}px`;
+            popover.style.left = `${Math.round(left)}px`;
+            popover.style.transformOrigin = `center ${originY}`;
+        }
+
+        function closePopover(restoreFocus) {
+            if (popover.hidden && !activeTrigger) return;
+            popover.hidden = true;
+            popover.classList.remove('is-open');
+            if (activeTrigger) {
+                activeTrigger.setAttribute('aria-expanded', 'false');
+                if (restoreFocus) activeTrigger.focus();
+            }
+            activeTrigger = null;
+        }
+
+        function openPopover(trigger) {
+            const card = trigger.closest('[data-member-id]');
+            const memberId = card && card.dataset.memberId;
+            const member = BLOOMLY_TEAM_MEMBERS.find((item) => item.id === memberId || item.slug === memberId);
+            if (!member) return;
+
+            triggers.forEach((item) => item.setAttribute('aria-expanded', 'false'));
+            activeTrigger = trigger;
+
+            const titleId = 'team-profile-popover-title';
+            const blurb = teamProfileBlurb(member);
+            const links = teamProfileSocialLinks(member);
+
+            popover.setAttribute('aria-labelledby', titleId);
+            popover.replaceChildren();
+
+            const head = document.createElement('div');
+            head.className = 'team-profile-popover-head';
+
+            const title = document.createElement('h3');
+            title.id = titleId;
+            title.className = 'team-profile-popover-name';
+            title.textContent = member.name;
+
+            const closeButton = document.createElement('button');
+            closeButton.type = 'button';
+            closeButton.className = 'team-profile-popover-close';
+            closeButton.setAttribute('aria-label', 'Close profile');
+            closeButton.textContent = '\u00d7';
+
+            head.append(title, closeButton);
+
+            const role = document.createElement('p');
+            role.className = 'team-profile-popover-role';
+            role.textContent = member.role || '';
+
+            popover.append(head, role);
+
+            if (blurb) {
+                const summary = document.createElement('p');
+                summary.className = 'team-profile-popover-summary';
+                summary.textContent = blurb;
+                popover.appendChild(summary);
+            }
+
+            if (links.length) {
+                const linkRow = document.createElement('div');
+                linkRow.className = 'team-profile-popover-links';
+                links.forEach((linkData) => {
+                    const link = document.createElement('a');
+                    link.href = linkData.url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = linkData.label;
+                    linkRow.appendChild(link);
+                });
+                popover.appendChild(linkRow);
+            }
+
+            closeButton.addEventListener('click', () => closePopover(true));
+            trigger.setAttribute('aria-expanded', 'true');
+
+            popover.hidden = false;
+            popover.classList.remove('is-open');
+            popover.style.visibility = 'hidden';
+            placePopover(trigger);
+            popover.style.visibility = '';
+            void popover.offsetWidth;
+            popover.classList.add('is-open');
+            popover.focus({ preventScroll: true });
+        }
+
+        triggers.forEach((trigger) => {
+            trigger.setAttribute('aria-expanded', trigger.getAttribute('aria-expanded') || 'false');
+            trigger.setAttribute('aria-controls', popover.id);
+            trigger.setAttribute('aria-haspopup', 'dialog');
+            trigger.addEventListener('click', (event) => {
+                event.preventDefault();
+                if (activeTrigger === trigger && !popover.hidden) {
+                    closePopover(false);
+                    return;
+                }
+                openPopover(trigger);
+            });
+        });
+
+        document.addEventListener('pointerdown', (event) => {
+            if (popover.hidden) return;
+            const target = event.target;
+            if (!(target instanceof Node)) return;
+            if (popover.contains(target)) return;
+            if (target instanceof Element && target.closest('[data-team-profile-trigger]')) return;
+            closePopover(false);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (popover.hidden) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closePopover(true);
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const items = focusableItems();
+            if (!items.length) return;
+            const first = items[0];
+            const last = items[items.length - 1];
+            const active = document.activeElement;
+            if (event.shiftKey && (active === first || active === popover)) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && active === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
+
+        const reposition = () => {
+            if (!popover.hidden && activeTrigger) placePopover(activeTrigger);
+        };
+        window.addEventListener('resize', reposition);
+        window.addEventListener('scroll', reposition, true);
     }
 
     // ========== Team Profile Page ==========
@@ -2383,21 +2566,6 @@ But I can start by being honest about my own story.`,
             }
             return slugify(item.name) === normalized;
         }) || null;
-    }
-
-    function syncProfileUrl(member) {
-        const profileId = resolveTeamProfileId(member);
-        if (!profileId || !window.history || typeof window.history.replaceState !== 'function') {
-            return;
-        }
-        const currentParams = new URLSearchParams(window.location.search);
-        const currentId = normalizeTeamSlug(currentParams.get('id'));
-        const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
-        const canonicalPath = '/members';
-        if (currentPath !== canonicalPath || currentId !== profileId) {
-            const targetPath = `/members/?id=${encodeURIComponent(profileId)}`;
-            window.history.replaceState({}, '', targetPath);
-        }
     }
 
     function fetchTeamMember(slug) {
@@ -2637,7 +2805,6 @@ But I can start by being honest about my own story.`,
             renderTeamProfileNotFound(container);
             return;
         }
-        syncProfileUrl(member);
         document.title = `${member.name} | Bloomly`;
 
         container.innerHTML = '';
@@ -2673,6 +2840,7 @@ But I can start by being honest about my own story.`,
         initNewsletterForms();
         initCharlaVisibility();
         initBloomlyTeamCards();
+        initTeamProfilePopovers();
         void initTeamProfilePage();
         enhanceFooter();
         
