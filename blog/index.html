@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <script>try{var t=localStorage.getItem("sb-xmhyjttyarskimsxcfhl-auth-token");if(t){document.documentElement.classList.add("bloomly-auth-pending");var h=JSON.parse(localStorage.getItem("bloomly:nav-hint")||"null");if(h&&h.admin)document.documentElement.classList.add("bloomly-auth-admin");if(h&&h.width)document.documentElement.style.setProperty("--bloomly-auth-slot",h.width+"px")}}catch(e){}</script>
+    <script>try{var p=JSON.parse(localStorage.getItem("bloomly:grid-prefix")||"null");if(p&&p.length)document.documentElement.classList.add("bloomly-stories-pending")}catch(e){}</script>
+    <style>html.bloomly-stories-pending #blogGrid{visibility:hidden}</style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Mental health stories, reflections, and gentle guides for Kenyan teens and youth from Bloomly.">
@@ -83,8 +85,24 @@
         <!-- Blog Posts -->
         <section class="section stories-main">
             <div class="container">
-                <div class="blog-grid" id="blogGrid" data-static-blog-grid="true">
+                <div class="blog-grid" id="blogGrid" data-static-blog-grid="true" data-static-ids="compound-rejection,deep-waters,circles,vive-tu-vida,not-lonely-just-learning,the-beauty-of-imperfection,built-different-and-proud-of-it,when-effort-turned-into-exhaustion,its-okay-to-reflect,is-it-really-the-phone-or-is-it-something-deeper,i-dont-know-anymore,do-you-still-feel-too-attached,feel-like-giving-up-you-arent-alone,new-year-new-me">
                     <!-- bloomly:blog-posts:start -->
+                    <article class="blog-card" data-post-id="compound-rejection" data-db-id="25" data-category="reflections">
+                        <a class="story-cover" href="/story/?slug=compound-rejection" aria-hidden="true" tabindex="-1"><img src="https://xmhyjttyarskimsxcfhl.supabase.co/storage/v1/object/public/blog-images/covers/1797085167176-rx3r85.jpg" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="eager" fetchpriority="high" decoding="async" width="1600" height="1000"></a>
+                        <figcaption class="story-photo-meta">Turmoil &amp; Confusion · Anirudh, Unsplash</figcaption>
+                        <div class="blog-card-content">
+                            <div class="story-card-top">
+                                <span class="tag-clay">Reflections</span>
+                                <span class="story-time">1 min read</span>
+                            </div>
+                            <h3><a href="/story/?slug=compound-rejection">Compound Rejection</a></h3>
+                            <p class="excerpt blog-card-excerpt">It hits different when everything stalls at once—watching someone else get the future you prayed for.</p>
+                            <div class="story-card-foot">
+                                <span class="story-author">Manuel Muhunami</span>
+                                <span class="story-heart" data-heart-for="compound-rejection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                            </div>
+                        </div>
+                    </article>
                     <article class="blog-card" data-post-id="deep-waters" data-db-id="23" data-category="reflections">
                         <a class="story-cover" href="/story/?slug=deep-waters" aria-hidden="true" tabindex="-1"><img src="/public/covers/deep-waters.jpg" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="eager" fetchpriority="high" decoding="async" width="1600" height="1000"></a>
                         <figcaption class="story-photo-meta">Deep ocean water surface · Jonas Allert, Unsplash</figcaption>
@@ -294,6 +312,39 @@
                         </div>
                     </article><!-- bloomly:blog-posts:end -->
                 </div>
+                <script>
+                (function () {
+                    var grid = document.getElementById("blogGrid");
+                    try {
+                        var list = JSON.parse(localStorage.getItem("bloomly:grid-prefix") || "null");
+                        if (grid && list && list.length) {
+                            var known = {};
+                            var claim = function (slug) {
+                                var value = String(slug || "").trim().toLowerCase();
+                                if (!value) return;
+                                known[value] = true;
+                                var trimmed = value.replace(/-+$/, "");
+                                if (trimmed) known[trimmed] = true;
+                            };
+                            String(grid.getAttribute("data-static-ids") || "").split(",").forEach(claim);
+                            grid.querySelectorAll(".blog-card").forEach(function (card) {
+                                claim(card.getAttribute("data-post-id"));
+                            });
+                            var html = [];
+                            list.forEach(function (item) {
+                                if (!item || !item.slug || !item.html) return;
+                                var slug = String(item.slug).trim().toLowerCase();
+                                var trimmed = slug.replace(/-+$/, "");
+                                if (known[slug] || (trimmed && known[trimmed])) return;
+                                claim(slug);
+                                html.push(item.html);
+                            });
+                            if (html.length) grid.insertAdjacentHTML("afterbegin", html.join(""));
+                        }
+                    } catch (e) {}
+                    document.documentElement.classList.remove("bloomly-stories-pending");
+                })();
+                </script>
                 <div class="blog-load-more-wrap" data-blog-load-more-wrap hidden>
                     <button type="button" class="btn btn-primary" data-blog-load-more>Load more</button>
                 </div>
@@ -337,6 +388,6 @@
 
     <script src="/public/blog-shell.js?v=20261212live1" defer></script>
     <script src="/public/studio-format.js?v=20261212live1" defer></script>
-    <script src="/public/studio-live.js?v=20261212live1" defer></script>
+    <script src="/public/studio-live.js?v=20261212grid1" defer></script>
 </body>
 </html>
