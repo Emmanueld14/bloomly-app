@@ -941,6 +941,11 @@
           return loadDesk();
         });
     return job.then(function () {
+      if (!state.preview) {
+        try {
+          localStorage.setItem("bloomly:stories-revision", String(Date.now()));
+        } catch (err) {}
+      }
       state.notice = "Story deleted.";
       state.dialog = null;
       paint();

@@ -7462,12 +7462,13 @@ body {
 
 .reading-progress {
     position: fixed;
-    top: 92px;
+    top: 0;
     left: 0;
     right: 0;
     height: 3px;
-    z-index: 999;
+    z-index: 990;
     background: rgba(var(--color-black-rgb), 0.06);
+    pointer-events: none;
 }
 
 .reading-progress-bar {
