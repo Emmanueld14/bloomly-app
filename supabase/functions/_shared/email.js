@@ -51,6 +51,13 @@ export function greetingName(name, email) {
   return value;
 }
 
+export function firstName(name, email) {
+  const who = greetingName(name, email);
+  if (who === "Friend") return "Friend";
+  const first = who.split(" ")[0];
+  return first || "Friend";
+}
+
 export function storyPageUrl(story) {
   const slug = String((story && story.slug) || "").trim();
   if (slug) return `https://bloomly.co.ke/blog/${encodeURIComponent(slug)}/`;
@@ -188,6 +195,10 @@ export function buildNewStoryEmail(story) {
   if (!unsubscribeUrl || unsubscribeUrl.includes("#")) {
     throw new Error("New story email needs a real https unsubscribe URL.");
   }
+  const who = firstName(
+    story && (story.name || story.firstName || story.first_name),
+    story && story.email,
+  );
   const excerpt = storyExcerpt((story && (story.excerpt || story.summary)) || "");
   const captionLine = coverCaptionLine(
     story && (story.caption || story.cover_image_caption),
@@ -218,6 +229,7 @@ export function buildNewStoryEmail(story) {
     : "";
 
   const cardHtml = `${wordmark()}
+<p style="margin:0 0 16px;">Hi ${escapeHtml(who)},</p>
 <p style="margin:0 0 16px;font-family:${FONT_BODY};font-size:12px;line-height:1.4;letter-spacing:0.08em;text-transform:uppercase;color:${MUTED};">New Story on Bloomly</p>
 ${imageHtml}
 ${captionHtml}
@@ -227,10 +239,12 @@ ${meta}
 ${button(pageUrl, "Read the full story")}`;
 
   const footerHtml = `<p style="margin:0 0 8px;">You received this because you subscribed to stories from Bloomly.</p>
-<p style="margin:0;"><a href="${escapeHtml(unsubscribeUrl)}" style="color:${MUTED};text-decoration:underline;">Unsubscribe</a></p>`;
+<p style="margin:0 0 8px;"><a href="${escapeHtml(unsubscribeUrl)}" style="color:${MUTED};text-decoration:underline;">Unsubscribe</a></p>
+${crisisFooter()}`;
 
   const text = [
     "Bloomly",
+    `Hi ${who},`,
     "New Story on Bloomly",
     "",
     image ? `Cover: ${image}` : "",
@@ -245,6 +259,8 @@ ${button(pageUrl, "Read the full story")}`;
     "",
     "You received this because you subscribed to stories from Bloomly.",
     `Unsubscribe: ${unsubscribeUrl}`,
+    "",
+    "Bloomly is not an emergency service. If you are in crisis in Kenya, call 1190 or visit One2One Kenya: " + CRISIS_URL,
   ].filter((line) => line !== "").join("\n");
 
   return {

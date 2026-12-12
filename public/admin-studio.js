@@ -17,6 +17,7 @@
     columns: false,
     captionColumn: false,
     creditColumn: false,
+    notifyColumn: false,
     client: null,
     profileName: "",
     posts: [],
@@ -53,6 +54,8 @@
       slug: "",
       published_at: null,
       email: "",
+      notifyReaders: true,
+      notified_at: null,
     };
   }
 
@@ -236,6 +239,7 @@
     var base = "id, title, slug, excerpt, summary, content, status, published, category, category_slug, author, tags, read_time_minutes, url, created_at, updated_at, published_at, cover_image_url";
     if (state.captionColumn) base += ", cover_image_caption";
     if (state.creditColumn) base += ", cover_image_credit";
+    if (state.notifyColumn) base += ", notified_at";
     return state.columns ? base + ", featured, cover_theme, author_anonymous" : base;
   }
 
@@ -264,6 +268,10 @@
       .then(function (probe) {
         if (probe && probe.error && /featured|cover_theme|author_anonymous/.test(probe.error.message || "")) state.columns = false;
         else if (probe && !probe.error) state.columns = true;
+        return state.client.from("posts").select("notified_at").limit(1);
+      })
+      .then(function (probe) {
+        state.notifyColumn = !(probe && probe.error);
         return Promise.all([
           state.client.from("posts").select(postSelect()).order("updated_at", { ascending: false }).limit(200),
           state.client.from("story_submissions").select("id, title, body, is_anonymous, author_name, email, status, created_at").eq("status", "pending").order("created_at", { ascending: false }).limit(100),
@@ -309,6 +317,10 @@
       })
       .then(function (probe) {
         if (probe && probe.error) state.columns = false;
+        return state.client.from("posts").select("notified_at").limit(1);
+      })
+      .then(function (probe) {
+        state.notifyColumn = !(probe && probe.error);
         var jobs = [];
         jobs.push(id
           ? state.client.from("posts").select(postSelect()).eq("id", id).maybeSingle()
@@ -391,6 +403,8 @@
     story.url = post.url || "";
     story.slug = post.slug || "";
     story.published_at = post.published_at || null;
+    story.notified_at = post.notified_at || null;
+    story.notifyReaders = defaultNotify(post);
     var submissionTag = fmt.tagsOf(post).filter(function (tag) { return String(tag).indexOf("submission:") === 0; })[0];
     if (submissionTag) story.submissionId = submissionTag.slice("submission:".length);
   }
@@ -406,6 +420,14 @@
     story.status = "draft";
     story.cover = "clay";
     story.category = "reflections";
+    story.notifyReaders = true;
+    story.notified_at = null;
+  }
+
+  function defaultNotify(post) {
+    if (!post || post.notified_at) return false;
+    if (post.status === "published" || post.published === true) return false;
+    return true;
   }
 
   function publishedCount() {
@@ -427,8 +449,43 @@
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.1 4.6 5 .6-3.7 3.4.9 5-4.3-2.4L7.7 17l.9-5L4.9 8.8l5-.6L12 3.6z"/></svg>';
   }
 
+  var mailNoticeLoaded = false;
+
+  function stashMailNotice(text) {
+    state.notice = text;
+    try { sessionStorage.setItem("bloomly-studio-mail", text); } catch (err) { /* preview storage can be blocked */ }
+  }
+
+  function consumeMailNotice() {
+    if (mailNoticeLoaded) return;
+    mailNoticeLoaded = true;
+    try {
+      var text = sessionStorage.getItem("bloomly-studio-mail");
+      if (!text) return;
+      sessionStorage.removeItem("bloomly-studio-mail");
+      if (!state.notice) state.notice = text;
+    } catch (err) { /* ignore */ }
+  }
+
+  function requestStoryEmail(postId) {
+    var client = state.client;
+    if (!client || !client.functions || typeof client.functions.invoke !== "function") {
+      return Promise.resolve("Story email skipped. The notifier did not answer.");
+    }
+    return client.functions.invoke("notify-subscribers", {
+      body: { post_id: postId, notify: true },
+    }).then(function (result) {
+      var data = result && result.data;
+      if (data && data.message) return data.message;
+      return "Story email skipped. The notifier did not answer.";
+    }).catch(function () {
+      return "Story email skipped. The notifier did not answer.";
+    });
+  }
+
   function paint() {
     if (!root) return;
+    consumeMailNotice();
     if (mode === "editor") paintEditor();
     else paintDesk();
   }
@@ -647,6 +704,8 @@
               '<button type="button" data-action="status" data-status="published" aria-pressed="' + (story.status === "published" ? "true" : "false") + '">Published</button>' +
             "</div></div>" +
             '<button type="button" class="studio-check" data-action="feature-edit" aria-pressed="' + (story.featured ? "true" : "false") + '"><span>Feature on Homepage</span><i></i></button>' +
+            '<button type="button" class="studio-check" data-action="notify-readers" aria-pressed="' + (story.notifyReaders ? "true" : "false") + '"><span>Notify registered readers by email</span><i></i></button>' +
+            (story.notified_at ? '<p class="studio-email">Readers were emailed for this story.</p>' : "") +
             '<label class="studio-field"><span>Category</span><select class="studio-select" data-field="category">' + categories + "</select></label>" +
             '<label class="studio-field"><span>Author display</span><input class="studio-input" data-field="author" ' + (story.anonymous ? "disabled" : "") + "></label>" +
             '<button type="button" class="studio-check" data-action="anonymous" aria-pressed="' + (story.anonymous ? "true" : "false") + '"><span>Publish as Anonymous</span><i></i></button>' +
@@ -858,10 +917,26 @@
       record.url = story.url && story.url.indexOf("/blog/") === 0 ? story.url : "/story/?slug=" + encodeURIComponent(slug);
       var featuredJob = record.featured || story.featured ? clearOtherFeatured(keepId) : Promise.resolve();
       if (intent !== "publish") record.featured = story.featured;
+      var shouldMail = intent === "publish" && story.notifyReaders && !story.notified_at;
+      if (shouldMail && state.preview) {
+        record.notified_at = new Date().toISOString();
+        story.notified_at = record.notified_at;
+        story.notifyReaders = false;
+      }
       return featuredJob.then(function () {
         if (state.preview) return savePreviewRecord(record, slug);
         return writeRow(record, keepId).then(function (saved) {
           return finishSubmission(intent).then(function () { return saved; });
+        });
+      }).then(function (saved) {
+        if (!shouldMail) return saved;
+        if (state.preview) {
+          stashMailNotice("Story email skipped in local preview.");
+          return saved;
+        }
+        return requestStoryEmail(saved.id).then(function (message) {
+          stashMailNotice(message);
+          return saved;
         });
       });
     }).then(function (saved) {
@@ -1028,6 +1103,11 @@
     if (action === "feature-edit") {
       story.featured = !story.featured;
       el.setAttribute("aria-pressed", story.featured ? "true" : "false");
+      return;
+    }
+    if (action === "notify-readers") {
+      story.notifyReaders = !story.notifyReaders;
+      el.setAttribute("aria-pressed", story.notifyReaders ? "true" : "false");
       return;
     }
     if (action === "anonymous") {
