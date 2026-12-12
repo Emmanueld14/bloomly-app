@@ -140,6 +140,12 @@
     return match ? unsplashSrcset(match[1]) : "";
   }
 
+  function coverLine(post) {
+    var caption = String((post && post.cover_image_caption) || "").trim();
+    if (caption) return caption;
+    return String((post && (post.summary || post.excerpt)) || "").trim();
+  }
+
   function coverChoice(post, width) {
     var custom = String((post && post.cover_image_url) || "").trim();
     var caption = String((post && post.cover_image_caption) || "").trim();
@@ -397,8 +403,12 @@
     var minutes = post.read_time_minutes || readingMinutes((post.content || "") + " " + (post.excerpt || post.summary || ""));
     var href = storyHref(post);
     var slug = escapeHtml(post.slug || "");
-    var caption = String((post && post.cover_image_caption) || "").trim();
-    var captionHtml = caption ? '<figcaption class="story-photo-caption">' + escapeHtml(caption) + "</figcaption>" : "";
+    var line = coverLine(post);
+    var captionHtml = line ? '<figcaption class="story-photo-caption">' + escapeHtml(line) + "</figcaption>" : "";
+    var blurb = String((post && (post.excerpt || post.summary)) || "").trim();
+    var excerptHtml = blurb && blurb !== line
+      ? '<p class="excerpt blog-card-excerpt">' + escapeHtml(blurb) + "</p>"
+      : "";
     var dbId = post && post.id != null && String(post.id) !== "" ? ' data-db-id="' + escapeHtml(String(post.id)) + '"' : "";
     var imageOpts = { width: 960, sizes: "(max-width: 800px) 100vw, 33vw" };
     if (opts.eager) imageOpts.eager = true;
@@ -412,7 +422,7 @@
             '<span class="story-time">' + minutes + " min read</span>" +
           "</div>" +
           '<h3><a href="' + escapeHtml(href) + '">' + escapeHtml(post.title || "Untitled") + "</a></h3>" +
-          '<p class="excerpt blog-card-excerpt">' + escapeHtml(post.excerpt || post.summary || "") + "</p>" +
+          excerptHtml +
           '<div class="story-card-foot">' +
             '<span class="story-author">' + escapeHtml(authorFor(post)) + "</span>" +
             '<span class="story-heart" data-heart-for="' + slug + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>' +
@@ -438,6 +448,7 @@
     photoSrc: photoSrc,
     fallbackPhoto: fallbackPhoto,
     photoById: photoById,
+    coverLine: coverLine,
     coverChoice: coverChoice,
     coverImgHtml: coverImgHtml,
     storyMatchKeys: storyMatchKeys,

@@ -233,7 +233,7 @@
         if (!article || !article.hasAttribute('data-static-content')) return;
 
         const bar = document.querySelector('[data-reading-progress]');
-        if (bar) bindReadingProgress(bar, article);
+        if (bar && bar.dataset.bloomlyProgress !== 'true') bindReadingProgress(bar, article);
         refreshArticleCover();
 
         const button = document.querySelector('[data-copy-link]');
@@ -251,13 +251,25 @@
     }
 
     function bindReadingProgress(bar, article) {
+        bar.dataset.bloomlyProgress = 'true';
+        const track = bar.closest('.reading-progress') || bar;
         const metrics = { nav: 0, start: 0, scrollable: 1 };
 
-        function measure() {
+        function headerOffset() {
             const nav = document.getElementById('navbar');
-            const navH = nav ? nav.offsetHeight : 0;
-            bar.style.top = navH + 'px';
-            bar.style.zIndex = '990';
+            if (!nav) return 0;
+            const box = nav.getBoundingClientRect();
+            const position = getComputedStyle(nav).position;
+            if (position === 'fixed' || position === 'sticky') return Math.max(0, box.top + box.height);
+            return Math.max(0, box.bottom);
+        }
+
+        function measure() {
+            const navH = headerOffset();
+            track.style.top = navH + 'px';
+            track.style.zIndex = '990';
+            bar.style.top = '';
+            bar.style.zIndex = '';
             metrics.nav = navH;
             metrics.start = article.getBoundingClientRect().top + window.scrollY;
             metrics.scrollable = Math.max(1, article.offsetHeight - (window.innerHeight - navH));
@@ -290,6 +302,14 @@
             measure();
             paint();
         });
+        const nav = document.getElementById('navbar');
+        if (nav && typeof ResizeObserver === 'function') {
+            const observer = new ResizeObserver(() => {
+                measure();
+                paint();
+            });
+            observer.observe(nav);
+        }
     }
 
     function articleSlug() {
@@ -323,7 +343,7 @@
                 const fmt = window.BloomlyFormat;
                 if (!client || !fmt) return null;
                 function load(withCaption) {
-                    let columns = 'id, slug, title, category, category_slug, tags, cover_image_url, updated_at, status';
+                    let columns = 'id, slug, title, excerpt, summary, category, category_slug, tags, cover_image_url, updated_at, status';
                     if (withCaption) columns += ', cover_image_caption';
                     return client.from('posts').select(columns).eq('status', 'published').in('slug', [slug, slug + '-']).then((result) => {
                         if (withCaption && result.error && /cover_image_caption/.test(result.error.message || '')) return load(false);
@@ -341,7 +361,7 @@
                 image.src = next;
                 if (choice.srcset && next.indexOf('images.unsplash.com/') !== -1) image.setAttribute('srcset', choice.srcset);
                 else image.removeAttribute('srcset');
-                const caption = String(post.cover_image_caption || '').trim();
+                const caption = fmt.coverLine ? fmt.coverLine(post) : String(post.cover_image_caption || post.summary || post.excerpt || '').trim();
                 let cap = figure.querySelector('figcaption');
                 if (!caption) {
                     if (cap) cap.remove();
@@ -349,6 +369,7 @@
                 }
                 if (!cap) {
                     cap = document.createElement('figcaption');
+                    cap.className = 'story-photo-caption';
                     figure.appendChild(cap);
                 }
                 cap.textContent = caption;

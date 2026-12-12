@@ -59,15 +59,16 @@
     document.title = (post.title || "Story") + " · Bloomly";
     var article = document.getElementById("story-post");
     if (article) article.setAttribute("data-post-id", post.slug || "");
-    var choice = fmt.coverChoice(post, 1600);
+    var line = fmt.coverLine ? fmt.coverLine(post) : String(post.cover_image_caption || post.summary || post.excerpt || "").trim();
+    var blurb = String(post.excerpt || post.summary || "").trim();
     var photo = '<figure class="story-hero-photo">' + fmt.coverImgHtml(post, { width: 1600, w: 1600, h: 900, eager: true, sizes: "(max-width: 800px) 100vw, 44rem" }) +
-      (choice.caption ? '<figcaption>' + fmt.escapeHtml(choice.caption) + "</figcaption>" : "") +
+      (line ? '<figcaption class="story-photo-caption">' + fmt.escapeHtml(line) + "</figcaption>" : "") +
       "</figure>";
     mount.innerHTML =
       "<h1>" + fmt.escapeHtml(post.title || "Untitled") + "</h1>" +
       '<p class="story-reader-meta"><span class="tag-clay">' + fmt.escapeHtml(category.label) + "</span><span>" + minutes + " min read</span><span>" + fmt.escapeHtml(fmt.authorFor(post)) + "</span></p>" +
       photo +
-      (post.excerpt ? "<p class=\"story-reader-excerpt\">" + fmt.escapeHtml(post.excerpt || post.summary || "") + "</p>" : "") +
+      (blurb && blurb !== line ? "<p class=\"story-reader-excerpt\">" + fmt.escapeHtml(blurb) + "</p>" : "") +
       '<div class="article-body">' + fmt.renderMarkdown(post.content || "") + "</div>";
     document.dispatchEvent(new CustomEvent("bloomly:story-ready"));
   }
