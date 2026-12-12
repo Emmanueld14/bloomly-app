@@ -144,6 +144,20 @@ a:hover {
     -webkit-text-fill-color: #1C1917;
 }
 
+.home-page .logo-image {
+    display: block;
+    height: 40px;
+    width: auto;
+    max-width: min(168px, 46vw);
+}
+
+@media (max-width: 480px) {
+    .home-page .logo-image {
+        height: 32px;
+        max-width: min(140px, 42vw);
+    }
+}
+
 .nav-menu {
     display: contents;
 }
