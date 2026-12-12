@@ -149,8 +149,10 @@
 
   function syncCardCaption(card, post) {
     var fmt = format();
-    syncFigcaption(card, "story-photo-caption", fmt.coverLine(post));
-    syncFigcaption(card, "story-photo-credit", fmt.coverCredit(post));
+    var text = fmt.coverMeta ? fmt.coverMeta(post) : "";
+    syncFigcaption(card, "story-photo-meta", text);
+    syncFigcaption(card, "story-photo-caption", "");
+    syncFigcaption(card, "story-photo-credit", "");
   }
 
   function applyPostToCard(card, post, width) {

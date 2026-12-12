@@ -148,6 +148,13 @@
     return String((post && post.cover_image_credit) || "").trim();
   }
 
+  function coverMeta(post) {
+    var caption = coverLine(post);
+    var credit = coverCredit(post);
+    if (!caption || !credit) return "";
+    return caption + " · " + credit.replace(/\s*·\s*/g, ", ");
+  }
+
   function bareImageUrl(url) {
     return String(url || "").split("?")[0];
   }
@@ -450,10 +457,8 @@
     var minutes = post.read_time_minutes || readingMinutes((post.content || "") + " " + (post.excerpt || post.summary || ""));
     var href = storyHref(post);
     var slug = escapeHtml(post.slug || "");
-    var caption = coverLine(post);
-    var credit = coverCredit(post);
-    var captionHtml = caption ? '<figcaption class="story-photo-caption">' + escapeHtml(caption) + "</figcaption>" : "";
-    var creditHtml = credit ? '<figcaption class="story-photo-credit">' + escapeHtml(credit) + "</figcaption>" : "";
+    var meta = coverMeta(post);
+    var metaHtml = meta ? '<figcaption class="story-photo-meta">' + escapeHtml(meta) + "</figcaption>" : "";
     var blurb = String((post && (post.excerpt || post.summary)) || "").trim();
     var excerptHtml = blurb ? '<p class="excerpt blog-card-excerpt">' + escapeHtml(blurb) + "</p>" : "";
     var dbId = post && post.id != null && String(post.id) !== "" ? ' data-db-id="' + escapeHtml(String(post.id)) + '"' : "";
@@ -462,8 +467,7 @@
     return (
       '<article class="blog-card" data-post-id="' + slug + '"' + dbId + ' data-category="' + escapeHtml(category.slug) + '">' +
         '<a class="story-cover" href="' + escapeHtml(href) + '" tabindex="-1">' + coverImgHtml(post, imageOpts) + "</a>" +
-        captionHtml +
-        creditHtml +
+        metaHtml +
         '<div class="blog-card-content">' +
           '<div class="story-card-top">' +
             '<span class="tag-clay">' + escapeHtml(category.label) + "</span>" +
@@ -498,6 +502,7 @@
     photoById: photoById,
     coverLine: coverLine,
     coverCredit: coverCredit,
+    coverMeta: coverMeta,
     paintCover: paintCover,
     coverChoice: coverChoice,
     coverImgHtml: coverImgHtml,

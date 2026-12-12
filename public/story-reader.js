@@ -62,12 +62,10 @@
     document.title = (post.title || "Story") + " · Bloomly";
     var article = document.getElementById("story-post");
     if (article) article.setAttribute("data-post-id", post.slug || "");
-    var caption = fmt.coverLine ? fmt.coverLine(post) : String(post.cover_image_caption || "").trim();
-    var credit = fmt.coverCredit ? fmt.coverCredit(post) : String(post.cover_image_credit || "").trim();
+    var meta = fmt.coverMeta ? fmt.coverMeta(post) : "";
     var blurb = String(post.excerpt || post.summary || "").trim();
     var photo = '<figure class="story-hero-photo">' + fmt.coverImgHtml(post, { width: 1600, w: 1600, h: 900, eager: true, sizes: "(max-width: 800px) 100vw, 44rem" }) +
-      (caption ? '<figcaption class="story-photo-caption">' + fmt.escapeHtml(caption) + "</figcaption>" : "") +
-      (credit ? '<figcaption class="story-photo-credit">' + fmt.escapeHtml(credit) + "</figcaption>" : "") +
+      (meta ? '<figcaption class="story-photo-meta">' + fmt.escapeHtml(meta) + "</figcaption>" : "") +
       "</figure>";
     mount.innerHTML =
       "<h1>" + fmt.escapeHtml(post.title || "Untitled") + "</h1>" +
