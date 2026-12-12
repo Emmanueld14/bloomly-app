@@ -322,7 +322,7 @@
         if (window.BloomlyFormat) return Promise.resolve();
         return new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = '/public/studio-format.js?v=20261212story1';
+            script.src = '/public/studio-format.js?v=20261212story4';
             script.onload = () => resolve();
             script.onerror = () => reject(new Error('format'));
             document.head.appendChild(script);

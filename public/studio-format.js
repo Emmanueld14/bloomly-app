@@ -167,13 +167,39 @@
     else image.removeAttribute("srcset");
   }
 
+  var DISPLAY_COVERS = {
+    "not-lonely-just-learning": "/public/covers/not-lonely-just-learning.jpg",
+    "circles": "/public/covers/circles.jpg",
+    "circles-": "/public/covers/circles.jpg",
+    "vive-tu-vida": "/public/covers/vive-tu-vida.jpg",
+    "the-beauty-of-imperfection": "/public/covers/the-beauty-of-imperfection.jpg",
+    "built-different-and-proud-of-it": "/public/covers/built-different-and-proud-of-it.jpg",
+    "when-effort-turned-into-exhaustion": "/public/covers/when-effort-turned-into-exhaustion.jpg",
+    "its-okay-to-reflect": "/public/covers/its-okay-to-reflect.jpg",
+    "is-it-really-the-phone-or-is-it-something-deeper": "/public/covers/is-it-really-the-phone-or-is-it-something-deeper.jpg",
+    "i-dont-know-anymore": "/public/covers/i-dont-know-anymore.jpg",
+    "do-you-still-feel-too-attached": "/public/covers/do-you-still-feel-too-attached.jpg",
+    "feel-like-giving-up-you-arent-alone": "/public/covers/feel-like-giving-up-you-arent-alone.jpg",
+    "new-year-new-me": "/public/covers/new-year-new-me.jpg",
+    "deep-waters": "/public/covers/deep-waters.jpg",
+  };
+
+  function displayCover(post) {
+    var slug = String((post && post.slug) || "").trim().toLowerCase();
+    if (DISPLAY_COVERS[slug]) return DISPLAY_COVERS[slug];
+    var trimmed = slug.replace(/-+$/, "");
+    if (DISPLAY_COVERS[trimmed]) return DISPLAY_COVERS[trimmed];
+    return "";
+  }
+
   function coverChoice(post, width) {
     var custom = String((post && post.cover_image_url) || "").trim();
     var caption = String((post && post.cover_image_caption) || "").trim();
     if (custom) {
+      var display = displayCover(post);
       return {
-        url: sizedUrl(custom, width || 960),
-        srcset: srcsetFor(custom),
+        url: display || sizedUrl(custom, width || 960),
+        srcset: display ? "" : srcsetFor(custom),
         caption: caption,
         custom: true,
       };
