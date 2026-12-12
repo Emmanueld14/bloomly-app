@@ -322,7 +322,7 @@
         if (window.BloomlyFormat) return Promise.resolve();
         return new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = '/public/studio-format.js?v=20261212story4';
+            script.src = '/public/studio-format.js?v=20261212story5';
             script.onload = () => resolve();
             script.onerror = () => reject(new Error('format'));
             document.head.appendChild(script);
@@ -377,8 +377,10 @@
                     }
                     node.textContent = text;
                 }
-                placeLine('story-photo-caption', fmt.coverLine ? fmt.coverLine(post) : String(post.cover_image_caption || '').trim());
-                placeLine('story-photo-credit', fmt.coverCredit ? fmt.coverCredit(post) : String(post.cover_image_credit || '').trim());
+                var meta = fmt.coverMeta ? fmt.coverMeta(post) : '';
+                placeLine('story-photo-meta', meta);
+                placeLine('story-photo-caption', '');
+                placeLine('story-photo-credit', '');
             }).catch(() => {});
         };
 

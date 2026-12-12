@@ -1195,6 +1195,20 @@ a:hover {
     text-align: center;
 }
 
+.story-photo-meta,
+.story-hero-photo figcaption.story-photo-meta,
+.blog-card .story-photo-meta {
+    margin: 0.4rem 0.75rem 0;
+    color: #A8A29E;
+    font-family: Newsreader, Georgia, serif;
+    font-size: 0.78rem;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.35;
+    text-align: center;
+}
+
 .reading-progress-bar {
     display: block;
     height: 100%;
