@@ -25,6 +25,31 @@
   },
   "redirects": [
     {
+      "source": "/programmes",
+      "destination": "/programs/",
+      "permanent": true
+    },
+    {
+      "source": "/programmes/",
+      "destination": "/programs/",
+      "permanent": true
+    },
+    {
+      "source": "/programmes/:path*",
+      "destination": "/programs/",
+      "permanent": true
+    },
+    {
+      "source": "/programs/:slug",
+      "destination": "/programs/",
+      "permanent": false
+    },
+    {
+      "source": "/programs/:slug/",
+      "destination": "/programs/",
+      "permanent": false
+    },
+    {
       "source": "/members",
       "destination": "/about/",
       "permanent": true

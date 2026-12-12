@@ -8728,11 +8728,13 @@ body {
 }
 
 .team-page .team-grid-photo.team-grid-photo--manuel {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    height: 100%;
     border-radius: 0;
     object-fit: cover;
-    object-position: center 25%;
-    transform: rotate(-4.5deg) scale(1.08);
-    transform-origin: center center;
+    object-position: center 20%;
+    transform: none;
 }
 
 .team-page .team-grid-photo--placeholder {
@@ -9537,6 +9539,9 @@ body {
 .bloomly-avatar--nav {
     width: 28px;
     height: 28px;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 50%;
     font-size: 0.68rem;
     box-shadow: none;
 }
@@ -9552,6 +9557,15 @@ body {
     height: 100%;
     object-fit: cover;
     display: block;
+}
+
+.bloomly-avatar--nav .bloomly-avatar-img {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    transform: none;
 }
 
 .nav-auth-chip {

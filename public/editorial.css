@@ -1278,3 +1278,65 @@ select:focus-visible,
         min-height: 180px;
     }
 }
+
+/* Programmes — honest coming soon, no empty cards */
+.programs-soon,
+.programs-soon-section {
+    background: #FAF9F6;
+}
+
+.programs-soon {
+    min-height: 70vh;
+    padding: 8.5rem 0 5rem;
+}
+
+.programs-soon-inner {
+    max-width: 36rem;
+}
+
+.programs-soon h1,
+.programs-soon-section h2 {
+    margin: 0 0 0.75rem;
+}
+
+.programs-soon .programs-soon-note,
+.programs-soon-section .programs-soon-note {
+    margin: 0;
+    max-width: 36rem;
+    color: #57534E;
+    font-size: 1.05rem;
+    line-height: 1.65;
+}
+
+.programs-soon-badge {
+    display: inline-block;
+    margin: 0 0 0.85rem;
+    padding: 0.18rem 0.55rem;
+    border: 1px solid #E6E2D8;
+    border-radius: 999px;
+    background: transparent;
+    color: #78716C;
+    font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.programs-soon-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+    margin: 1.35rem 0 0;
+}
+
+.programs-soon-links a {
+    color: #0F766E;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
+.programs-soon-links a:hover {
+    color: #115E59;
+}
