@@ -1184,6 +1184,16 @@ a:hover {
     pointer-events: none;
 }
 
+.story-hero-photo figcaption,
+.story-photo-caption {
+    margin-top: 0.5rem;
+    color: var(--color-gray-600, #78716c);
+    font-size: 0.85rem;
+    font-style: italic;
+    line-height: 1.5;
+    text-align: center;
+}
+
 .reading-progress-bar {
     display: block;
     height: 100%;

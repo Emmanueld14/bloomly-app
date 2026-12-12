@@ -249,14 +249,26 @@
     function initReadingProgress() {
         const bar = document.querySelector('[data-reading-progress]');
         const article = document.getElementById('articleBody');
-        if (!bar || !article) return;
+        if (!bar || !article || bar.dataset.bloomlyProgress === 'true') return;
+        bar.dataset.bloomlyProgress = 'true';
+        const track = bar.closest('.reading-progress') || bar;
         const metrics = { nav: 0, start: 0, scrollable: 1 };
 
-        function measure() {
+        function headerOffset() {
             const nav = document.getElementById('navbar');
-            const navH = nav ? nav.offsetHeight : 0;
-            bar.style.top = `${navH}px`;
-            bar.style.zIndex = '990';
+            if (!nav) return 0;
+            const box = nav.getBoundingClientRect();
+            const position = getComputedStyle(nav).position;
+            if (position === 'fixed' || position === 'sticky') return Math.max(0, box.top + box.height);
+            return Math.max(0, box.bottom);
+        }
+
+        function measure() {
+            const navH = headerOffset();
+            track.style.top = `${navH}px`;
+            track.style.zIndex = '990';
+            bar.style.top = '';
+            bar.style.zIndex = '';
             metrics.nav = navH;
             metrics.start = article.getBoundingClientRect().top + window.scrollY;
             metrics.scrollable = Math.max(1, article.offsetHeight - (window.innerHeight - navH));
@@ -287,6 +299,13 @@
             measure();
             paint();
         });
+        const nav = document.getElementById('navbar');
+        if (nav && typeof ResizeObserver === 'function') {
+            new ResizeObserver(() => {
+                measure();
+                paint();
+            }).observe(nav);
+        }
     }
 
     function renderShareSection(postTitle) {

@@ -16,13 +16,13 @@
 
   function boot() {
     if (started || !window.BloomlyAuth || !format()) return;
-    var lead = document.querySelector(".story-card--lead");
+    var homeCards = document.querySelectorAll(".home-feature-grid .story-card");
     var grid = document.getElementById("blogGrid");
-    if (!lead && !grid) return;
+    if (!homeCards.length && !grid) return;
     started = true;
     window.BloomlyAuth.getClient().then(function (client) {
       liveClient = client;
-      if (lead) fillHero(client, lead);
+      if (homeCards.length) fillHome(client, homeCards);
       if (grid) fillGrid(client, grid);
     }).catch(function () {
       /* The static page stays as designed when the studio feed is unreachable. */
@@ -44,49 +44,61 @@
     return run(true);
   }
 
-  function fillHero(client, lead) {
+  function cardSlug(card) {
+    var heart = card.querySelector("[data-heart-for]");
+    var fromHeart = heart && heart.getAttribute("data-heart-for");
+    if (fromHeart) return fromHeart;
+    var link = card.querySelector("a.story-cover, h3 a");
+    var href = link ? link.getAttribute("href") || "" : "";
+    var blog = href.match(/\/blog\/([^/?#]+)/);
+    if (blog) return decodeURIComponent(blog[1]);
+    var story = href.match(/[?&]slug=([^&]+)/);
+    if (story) return decodeURIComponent(story[1]);
+    return card.getAttribute("data-post-id") || "";
+  }
+
+  function fillHome(client, nodeList) {
     queryPosts(client, function (query) {
-      return query.eq("status", "published").contains("tags", ["featured"]).limit(1);
+      return query.eq("status", "published").order("published_at", { ascending: false }).limit(GRID_LIMIT);
     })
       .then(function (result) {
-        var post = result.data && result.data[0];
-        if (!post) return;
+        if (!result || result.error || !result.data) return;
+        var posts = result.data;
         var fmt = format();
-        var href = fmt.storyHref(post);
-        var cover = lead.querySelector(".story-cover");
-        if (cover) {
-          cover.setAttribute("href", href);
-          cover.style.background = "";
-          var image = cover.querySelector("img");
-          if (!image) {
-            cover.innerHTML = fmt.coverImgHtml(post, { width: 1400, w: 1600, h: 1000, sizes: "(max-width: 800px) 100vw, 60vw" });
-          } else {
-            applyCoverImage(image, post, 1400);
+        var cards = [];
+        for (var i = 0; i < nodeList.length; i += 1) {
+          cards.push({ postId: cardSlug(nodeList[i]), dbId: nodeList[i].getAttribute("data-db-id") || "" });
+        }
+        var plan = fmt.planStoryGrid(cards, posts, { limit: GRID_LIMIT });
+        plan.updates.forEach(function (update) {
+          applyPostToCard(nodeList[update.index], update.post, 1400);
+        });
+        var featured = null;
+        for (var p = 0; p < posts.length; p += 1) {
+          if (fmt.isFeatured(posts[p])) {
+            featured = posts[p];
+            break;
           }
         }
-        var tag = lead.querySelector(".tag-clay");
-        if (tag) tag.textContent = fmt.categoryFor(post).label;
-        var time = lead.querySelector(".story-time");
-        if (time) {
-          var minutes = post.read_time_minutes || fmt.readingMinutes((post.content || "") + " " + (post.excerpt || ""));
-          time.textContent = minutes + " min read";
+        if (featured && nodeList[0]) {
+          var keys = fmt.storyMatchKeys(featured);
+          var leadSlug = String(cardSlug(nodeList[0]) || "").toLowerCase();
+          if (keys.slugs.indexOf(leadSlug) === -1) {
+            applyPostToCard(nodeList[0], featured, 1400);
+            var leadHref = canonicalCardHref(nodeList[0], featured);
+            for (var s = 1; s < nodeList.length; s += 1) {
+              var side = nodeList[s].querySelector("h3 a");
+              if (side && side.getAttribute("href") === leadHref) nodeList[s].style.display = "none";
+            }
+          }
         }
-        var title = lead.querySelector("h3 a");
-        if (title) {
-          title.textContent = post.title || "Untitled";
-          title.setAttribute("href", href);
+        var images = document.querySelectorAll(".home-feature-grid .story-cover img");
+        for (var n = 0; n < images.length; n += 1) {
+          if (n < 3) {
+            images[n].loading = "eager";
+            if (n === 0) images[n].setAttribute("fetchpriority", "high");
+          }
         }
-        var excerpt = lead.querySelector(".excerpt");
-        if (excerpt) excerpt.textContent = post.excerpt || post.summary || "";
-        var author = lead.querySelector(".story-author");
-        if (author) author.textContent = fmt.authorFor(post);
-        var heart = lead.querySelector("[data-heart-for]");
-        if (heart) heart.setAttribute("data-heart-for", post.slug || "");
-        document.querySelectorAll(".home-feature-side .story-card").forEach(function (card) {
-          var link = card.querySelector("h3 a");
-          if (link && link.getAttribute("href") === href) card.style.display = "none";
-        });
-        fillHearts(client, [post.slug]);
       })
       .catch(function () {});
   }
@@ -109,8 +121,8 @@
     return format().storyHref(post);
   }
 
-  function syncCardCaption(card, caption) {
-    var text = String(caption || "").trim();
+  function syncCardCaption(card, post) {
+    var text = format().coverLine(post);
     var existing = null;
     for (var i = 0; i < card.children.length; i += 1) {
       var child = card.children[i];
@@ -121,27 +133,31 @@
     }
     if (!text) {
       if (existing) existing.remove();
-      return;
+    } else {
+      if (!existing) {
+        existing = document.createElement("figcaption");
+        existing.className = "story-photo-caption";
+        var content = card.querySelector(".blog-card-content, .story-card-body");
+        if (content) card.insertBefore(existing, content);
+        else card.appendChild(existing);
+      }
+      existing.textContent = text;
     }
-    if (!existing) {
-      existing = document.createElement("figcaption");
-      existing.className = "story-photo-caption";
-      var content = card.querySelector(".blog-card-content");
-      if (content) card.insertBefore(existing, content);
-      else card.appendChild(existing);
-    }
-    existing.textContent = text;
+    var excerpt = card.querySelector(".excerpt");
+    if (excerpt) excerpt.hidden = !!(text && excerpt.textContent.trim() === text);
   }
 
-  function applyPostToCard(card, post) {
+  function applyPostToCard(card, post, width) {
     if (!card || !post) return;
     if (post.id != null) card.setAttribute("data-db-id", String(post.id));
     var href = canonicalCardHref(card, post);
     var links = card.querySelectorAll("a.story-cover, h3 a");
     for (var i = 0; i < links.length; i += 1) links[i].setAttribute("href", href);
     var image = card.querySelector(".story-cover img");
-    if (image) applyCoverImage(image, post, 960);
-    syncCardCaption(card, post.cover_image_caption);
+    if (image) applyCoverImage(image, post, width || 960);
+    var heart = card.querySelector("[data-heart-for]");
+    if (heart && post.slug) heart.setAttribute("data-heart-for", post.slug);
+    syncCardCaption(card, post);
   }
 
   function markCoverLoading(grid) {
@@ -194,7 +210,7 @@
         if (plan.inserts.length || removed) {
           document.dispatchEvent(new CustomEvent("bloomly:stories-updated"));
         }
-        fillHearts(client, posts.map(function (post) { return post.slug; }).filter(Boolean));
+        fillHearts(client, plan.inserts.map(function (post) { return post.slug; }).filter(Boolean));
       })
       .catch(function () {});
   }
@@ -227,5 +243,7 @@
     if (event.key !== "bloomly:stories-revision" || !liveClient) return;
     var grid = document.getElementById("blogGrid");
     if (grid) fillGrid(liveClient, grid);
+    var homeCards = document.querySelectorAll(".home-feature-grid .story-card");
+    if (homeCards.length) fillHome(liveClient, homeCards);
   });
 })();

@@ -1202,12 +1202,23 @@ a:hover {
 
 .reading-progress {
     position: fixed;
-    top: 92px;
+    top: 0;
     left: 0;
     right: 0;
     height: 3px;
-    z-index: 999;
+    z-index: 990;
     background: rgba(var(--color-black-rgb), 0.06);
+    pointer-events: none;
+}
+
+.story-hero-photo figcaption,
+.story-photo-caption {
+    margin-top: 0.5rem;
+    color: var(--color-gray-600, #78716c);
+    font-size: 0.85rem;
+    font-style: italic;
+    line-height: 1.5;
+    text-align: center;
 }
 
 .reading-progress-bar {
@@ -1542,7 +1553,7 @@ body {
     animation: none;
 }
 </style>
-    <link rel="stylesheet" href="/public/editorial.css?v=20261212story1">
+    <link rel="stylesheet" href="/public/editorial.css?v=20261212story2">
 </head>
 <body>
     <!-- Navigation -->
@@ -1758,6 +1769,6 @@ body {
         </div>
     </footer>
 
-    <script src="/public/blog-shell.js?v=20261212story1" defer></script>
+    <script src="/public/blog-shell.js?v=20261212story2" defer></script>
 </body>
 </html>
