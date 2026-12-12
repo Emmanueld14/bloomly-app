@@ -5,6 +5,8 @@
 (function () {
   "use strict";
 
+  const AUTH_STORAGE_KEY = "sb-xmhyjttyarskimsxcfhl-auth-token";
+  const NAV_HINT_KEY = "bloomly:nav-hint";
   const SUPABASE_URL = "https://xmhyjttyarskimsxcfhl.supabase.co";
   const SUPABASE_ANON_KEY =
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtaHlqdHR5YXJza2ltc3hjZmhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkzNDA0MjMsImV4cCI6MjA4NDkxNjQyM30.FlKaDDdR7FebbrrYQ8yNfelpQAeO4KZfGeSZEMoRMW4";
@@ -22,14 +24,32 @@
 
   function loadScript(src) {
     return new Promise((resolve, reject) => {
-      if (document.querySelector(`script[src^="${src.split("?")[0]}"]`)) {
+      const base = src.split("?")[0];
+      if (base.indexOf("supabase") !== -1 && window.supabase && window.supabase.createClient) {
         resolve();
+        return;
+      }
+      if (base.indexOf("profile-helpers") !== -1 && window.BloomlyProfile) {
+        resolve();
+        return;
+      }
+      const existing = document.querySelector(`script[src^="${base}"]`);
+      if (existing) {
+        if (existing.getAttribute("data-loaded") === "true") {
+          resolve();
+          return;
+        }
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener("error", () => reject(new Error("Failed to load " + src)), { once: true });
         return;
       }
       const el = document.createElement("script");
       el.src = src;
       el.async = true;
-      el.onload = () => resolve();
+      el.onload = () => {
+        el.setAttribute("data-loaded", "true");
+        resolve();
+      };
       el.onerror = () => reject(new Error("Failed to load " + src));
       document.head.appendChild(el);
     });
@@ -51,6 +71,9 @@
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
+      },
+      global: {
+        fetch: (input, init) => fetch(input, Object.assign({}, init, { cache: "no-store" })),
       },
     });
     return state.client;
@@ -88,6 +111,9 @@
     }
 
     state.ready = true;
+    if (!state.user) {
+      try { localStorage.removeItem(NAV_HINT_KEY); } catch (err) { /* private mode */ }
+    }
     renderNav();
     maybeSoftPromptSetup();
     document.dispatchEvent(new CustomEvent("bloomly:auth", { detail: { ...state } }));
@@ -111,6 +137,58 @@
       .replace(/"/g, "&quot;");
   }
 
+  function readStoredSessionUser() {
+    try {
+      const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.user) return parsed.user;
+      if (parsed && parsed.currentSession && parsed.currentSession.user) return parsed.currentSession.user;
+      return { id: "" };
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function readHint() {
+    try {
+      const hint = JSON.parse(localStorage.getItem(NAV_HINT_KEY) || "null");
+      return hint && typeof hint === "object" ? hint : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function writeHint(profile, user) {
+    const h = helpers();
+    const hint = {
+      id: user && user.id ? user.id : "",
+      admin: profile?.role === "admin",
+      name: h ? h.displayName(profile, user) : "Account",
+      avatar: profile?.avatar_url || "",
+      setup: h ? h.needsProfileSetup(profile) : false,
+    };
+    const navAuth = document.getElementById("navAuth");
+    if (navAuth) {
+      const width = Math.ceil(navAuth.getBoundingClientRect().width);
+      if (width > 0) hint.width = width;
+    }
+    try {
+      localStorage.setItem(NAV_HINT_KEY, JSON.stringify(hint));
+    } catch (err) { /* private mode */ }
+    if (hint.width) {
+      document.documentElement.style.setProperty("--bloomly-auth-slot", hint.width + "px");
+    }
+  }
+
+  function holdAuthSlot(hint) {
+    document.documentElement.classList.add("bloomly-auth-pending");
+    if (hint && hint.admin) document.documentElement.classList.add("bloomly-auth-admin");
+    if (hint && hint.width) {
+      document.documentElement.style.setProperty("--bloomly-auth-slot", hint.width + "px");
+    }
+  }
+
   function renderNav() {
     const navAuth = document.getElementById("navAuth");
     const navLinks = document.getElementById("navLinks");
@@ -127,33 +205,24 @@
       return el;
     };
 
-    if (!state.user) {
-      mount.appendChild(
-        makeItem(`<a class="nav-auth-link nav-auth-login" href="${loginUrl()}">Log in</a>`)
-      );
-      return;
-    }
-
-    const isAdmin = state.profile?.role === "admin";
-    const needsSetup = h ? h.needsProfileSetup(state.profile) : false;
-    const name = h ? h.displayName(state.profile, state.user) : "Account";
-    const avatarUrl = state.profile?.avatar_url || "";
-    const initial = h ? h.initials(name) : "A";
-
-    if (isAdmin) {
-      mount.appendChild(makeItem('<a class="nav-auth-link" href="/admin/">Admin</a>'));
-    }
-
-    if (needsSetup) {
-      mount.appendChild(
-        makeItem(
-          `<a class="nav-auth-link nav-auth-setup" href="${h.setupUrl("/account/")}">Finish profile</a>`
-        )
-      );
-    }
-
-    const chipHtml = `
-      <a class="nav-auth-chip" href="${needsSetup ? h.setupUrl("/account/") : "/account/"}" title="Account">
+    const paintAccount = (profile, user) => {
+      const isAdmin = profile?.role === "admin";
+      const needsSetup = h ? h.needsProfileSetup(profile) : false;
+      const name = h ? h.displayName(profile, user) : (profile?.display_name || "Account");
+      const avatarUrl = profile?.avatar_url || "";
+      const initial = h ? h.initials(name) : "A";
+      if (isAdmin) {
+        mount.appendChild(makeItem('<a class="nav-auth-link" href="/admin/">Admin</a>'));
+      }
+      if (needsSetup && h) {
+        mount.appendChild(
+          makeItem(
+            `<a class="nav-auth-link nav-auth-setup" href="${h.setupUrl("/account/")}">Finish profile</a>`
+          )
+        );
+      }
+      const chipHtml = `
+      <a class="nav-auth-chip" href="${needsSetup && h ? h.setupUrl("/account/") : "/account/"}" title="Account">
         <span class="bloomly-avatar bloomly-avatar--nav ${avatarUrl ? "" : "bloomly-avatar--initials"}" data-nav-avatar>
           ${
             avatarUrl
@@ -163,7 +232,46 @@
         </span>
         <span class="nav-auth-chip-name">${escapeHtml(name)}</span>
       </a>`;
-    mount.appendChild(makeItem(chipHtml));
+      mount.appendChild(makeItem(chipHtml));
+    };
+
+    if (!state.ready) {
+      const stored = readStoredSessionUser();
+      if (stored) {
+        const hint = readHint();
+        holdAuthSlot(hint);
+        if (hint && (!stored.id || !hint.id || hint.id === stored.id)) {
+          paintAccount(
+            {
+              role: hint.admin ? "admin" : "user",
+              avatar_url: hint.avatar || "",
+              display_name: hint.name || "Account",
+              username: hint.name || "",
+            },
+            stored.id ? stored : null
+          );
+        } else {
+          mount.appendChild(makeItem('<span class="nav-auth-pending" aria-hidden="true"></span>'));
+        }
+        return;
+      }
+    }
+
+    if (!state.user) {
+      document.documentElement.classList.remove("bloomly-auth-pending", "bloomly-auth-in", "bloomly-auth-admin");
+      document.documentElement.style.removeProperty("--bloomly-auth-slot");
+      mount.appendChild(
+        makeItem(`<a class="nav-auth-link nav-auth-login" href="${loginUrl()}">Log in</a>`)
+      );
+      return;
+    }
+
+    document.documentElement.classList.remove("bloomly-auth-pending");
+    document.documentElement.classList.add("bloomly-auth-in");
+    if (state.profile?.role === "admin") document.documentElement.classList.add("bloomly-auth-admin");
+    else document.documentElement.classList.remove("bloomly-auth-admin");
+    paintAccount(state.profile, state.user);
+    writeHint(state.profile, state.user);
   }
 
   /**

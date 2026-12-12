@@ -539,7 +539,7 @@
         }
         if (document.querySelector('script[data-bloomly-auth-nav]')) return;
         const script = document.createElement('script');
-        script.src = '/public/auth-nav.js?v=20260804c';
+        script.src = '/public/auth-nav.js?v=20261212auth1';
         script.defer = true;
         script.setAttribute('data-bloomly-auth-nav', 'true');
         document.head.appendChild(script);
@@ -2351,12 +2351,45 @@ But I can start by being honest about my own story.`,
 
         function clearPlacement() {
             popover.style.marginTop = '';
+            popover.style.marginLeft = '';
+            popover.style.marginRight = '';
+            popover.style.justifySelf = '';
+            popover.style.width = '';
+            popover.style.maxWidth = '';
             popover.style.maxHeight = '';
             popover.style.top = '';
             popover.style.left = '';
             document.querySelectorAll('.team-page-people').forEach((frame) => {
                 frame.classList.remove('is-popover-left', 'is-popover-right');
             });
+        }
+
+        function alignPopoverToCard(card, side) {
+            const gap = 48;
+            const slack = 16;
+            popover.style.width = 'min(22rem, calc(100vw - 24px))';
+            popover.style.maxWidth = '22rem';
+            popover.style.justifySelf = side === 'right' ? 'start' : 'end';
+            void popover.offsetWidth;
+            const cardRect = card.getBoundingClientRect();
+            const popRect = popover.getBoundingClientRect();
+            if (side === 'right') {
+                const space = popRect.left - cardRect.right;
+                if (space > gap + slack) popover.style.marginLeft = `${Math.round(gap - space)}px`;
+            } else {
+                const space = cardRect.left - popRect.right;
+                if (space > gap + slack) popover.style.marginRight = `${Math.round(gap - space)}px`;
+            }
+            const next = popover.getBoundingClientRect();
+            const minLeft = 12;
+            const maxRight = window.innerWidth - 12;
+            if (next.left < minLeft) {
+                const current = parseFloat(popover.style.marginLeft || '0') || 0;
+                popover.style.marginLeft = `${Math.round(current + (minLeft - next.left))}px`;
+            } else if (next.right > maxRight) {
+                const current = parseFloat(popover.style.marginLeft || '0') || 0;
+                popover.style.marginLeft = `${Math.round(current - (next.right - maxRight))}px`;
+            }
         }
 
         function placePopover(anchor) {
@@ -2392,6 +2425,7 @@ But I can start by being honest about my own story.`,
             const cardRect = card.getBoundingClientRect();
             const offset = Math.max(0, Math.round(cardRect.top - gridRect.top));
             popover.style.marginTop = `${offset}px`;
+            alignPopoverToCard(card, side);
             if (wasHidden) popover.hidden = true;
         }
 

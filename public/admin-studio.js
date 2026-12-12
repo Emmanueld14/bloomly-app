@@ -866,6 +866,7 @@
       });
     }).then(function (saved) {
       state.busy = false;
+      if (!state.preview) touchStories();
       if (intent === "publish") {
         location.href = withPreview("/admin/#stories");
         return;
@@ -944,6 +945,7 @@
     });
     job.then(function () {
       state.busy = false;
+      if (!state.preview) touchStories();
       state.notice = on
         ? (post.status === "published" ? "Homepage hero updated." : "Marked for the homepage. It appears there once the story is published.")
         : "Removed from the homepage hero.";
@@ -953,6 +955,12 @@
       state.errors.stories = err.message || "Could not update the homepage story.";
       paint();
     });
+  }
+
+  function touchStories() {
+    try {
+      localStorage.setItem("bloomly:stories-revision", String(Date.now()));
+    } catch (err) { /* A private window can block storage. The next load still fetches with no-store. */ }
   }
 
   function removePost(id) {
@@ -966,11 +974,7 @@
           return loadDesk();
         });
     return job.then(function () {
-      if (!state.preview) {
-        try {
-          localStorage.setItem("bloomly:stories-revision", String(Date.now()));
-        } catch (err) {}
-      }
+      if (!state.preview) touchStories();
       state.notice = "Story deleted.";
       state.dialog = null;
       paint();
