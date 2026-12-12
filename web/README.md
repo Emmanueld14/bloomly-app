@@ -45,11 +45,8 @@ Open [http://localhost:3000](http://localhost:3000).
 | `/posts/[slug]` | Single essay (markdown) |
 | `/category/[slug]`, `/tag/[slug]` | Filters |
 | `/login`, `/signup` | Supabase email/password auth |
-| `/admin` | Dashboard stats + New Post |
-| `/admin/posts` | Table with search/filter/actions |
-| `/admin/posts/new`, `/admin/posts/[id]/edit` | Markdown editor + autosave |
-| `/admin/media` | Storage image grid + copy URL |
-| `/admin/categories` | Category & tag CRUD |
+| `/admin` | Bloomly Studio |
+| `/admin/editor` | Story editor |
 | `/api/health` | Keep-alive ping for free-tier pause |
 
 ## Auth & roles
@@ -61,9 +58,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Deployed on bloomly.co.ke
 
-The root `npm run build` static-exports this app and publishes it into the
-Cloudflare Pages site so **`https://bloomly.co.ke/admin`** is AetherPress
-(not the legacy GitHub admin).
+Bloomly Studio is served at **`https://bloomly.co.ke/admin/`**. The story editor is **`/admin/editor/`**. Older writing-desk paths redirect there.
 
 ### Make the first admin
 
@@ -75,7 +70,7 @@ set role = 'admin'
 where email = 'you@example.com';
 ```
 
-Then open `/admin/users` to promote or demote others.
+Then sign in and open `/admin/`.
 
 ## Keep Supabase awake
 

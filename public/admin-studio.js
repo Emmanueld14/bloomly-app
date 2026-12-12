@@ -451,7 +451,6 @@
         '<a class="studio-brand" href="' + withPreview("/admin/") + '">' + leaf() + "Bloomly Studio</a>" +
         '<div class="studio-top-actions">' +
           '<a class="studio-text-link" href="https://bloomly.co.ke/" target="_blank" rel="noopener noreferrer">View live site</a>' +
-          '<a class="studio-text-link" href="/admin/posts/">Desk</a>' +
           '<button type="button" class="studio-text-link" data-action="sign-out">Sign out</button>' +
           (extra || "") +
         "</div>" +

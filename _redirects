@@ -1,7 +1,33 @@
 # Cloudflare Pages redirects
 # Format: /from /to [status]
 
-# Admin routing — AetherPress (Next static export published into /admin)
+# The writing desk moved into Bloomly Studio. Old desk URLs land on the studio.
+/admin/posts /admin/ 302
+/admin/posts/ /admin/ 302
+/admin/posts/* /admin/ 302
+/admin/comments /admin/ 302
+/admin/comments/ /admin/ 302
+/admin/comments/* /admin/ 302
+/admin/stories /admin/ 302
+/admin/stories/ /admin/ 302
+/admin/stories/* /admin/ 302
+/admin/messages /admin/ 302
+/admin/messages/ /admin/ 302
+/admin/messages/* /admin/ 302
+/admin/media /admin/ 302
+/admin/media/ /admin/ 302
+/admin/media/* /admin/ 302
+/admin/categories /admin/ 302
+/admin/categories/ /admin/ 302
+/admin/categories/* /admin/ 302
+/admin/email-logs /admin/ 302
+/admin/email-logs/ /admin/ 302
+/admin/email-logs/* /admin/ 302
+/admin/users /admin/ 302
+/admin/users/ /admin/ 302
+/admin/users/* /admin/ 302
+
+# Admin routing — Bloomly Studio
 /admin /admin/ 301
 /admin/ /admin/index.html 200
 /admin/login /login/ 301
