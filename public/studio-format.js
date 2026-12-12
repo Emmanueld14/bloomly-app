@@ -255,9 +255,102 @@
     var url = safeImageUrl(match[2]);
     if (!url) return "";
     var caption = match[3] || match[1] || "";
-    var figure = '<figure class="story-inline-photo"><img src="' + escapeHtml(url) + '" alt="' + escapeHtml(match[1] || "") + '" loading="lazy" decoding="async">';
+    var figure = '<figure class="story-inline-photo"><img src="' + escapeHtml(url) + '" alt="' + escapeHtml(match[1] || "") + '" loading="lazy" decoding="async" width="1600" height="900">';
     if (caption) figure += "<figcaption>" + escapeHtml(caption) + "</figcaption>";
     return figure + "</figure>";
+  }
+
+  function storyMatchKeys(post) {
+    var slug = String((post && post.slug) || "").trim().toLowerCase();
+    var slugs = [];
+    if (slug) slugs.push(slug);
+    if (slug.length > 1 && slug.charAt(slug.length - 1) === "-") {
+      var trimmed = slug.replace(/-+$/, "");
+      if (trimmed && slugs.indexOf(trimmed) === -1) slugs.push(trimmed);
+    }
+    return {
+      slugs: slugs,
+      id: post && post.id != null && String(post.id) !== "" ? String(post.id) : "",
+    };
+  }
+
+  function cardClaims(card, keys) {
+    if (!card || !keys) return false;
+    if (keys.id && card.dbId && String(card.dbId) === keys.id) return true;
+    var postId = String(card.postId || "").trim().toLowerCase();
+    return !!(postId && keys.slugs.indexOf(postId) !== -1);
+  }
+
+  function dedupedStories(posts) {
+    var kept = [];
+    var seenSlug = {};
+    var seenId = {};
+    (posts || []).forEach(function (post) {
+      if (!post || !post.slug) return;
+      var keys = storyMatchKeys(post);
+      var clash = keys.slugs.some(function (slug) { return seenSlug[slug]; }) || (keys.id && seenId[keys.id]);
+      if (clash) return;
+      keys.slugs.forEach(function (slug) { seenSlug[slug] = true; });
+      if (keys.id) seenId[keys.id] = true;
+      kept.push(post);
+    });
+    return kept;
+  }
+
+  function planStoryGrid(cards, posts, options) {
+    var limit = (options && options.limit) || 24;
+    var list = dedupedStories(posts);
+    var complete = list.length > 0 && list.length < limit;
+    var nodes = cards || [];
+    var claimedCard = {};
+    var claimedSlug = {};
+    var claimedId = {};
+    var updates = [];
+    var inserts = [];
+
+    list.forEach(function (post) {
+      var keys = storyMatchKeys(post);
+      var cardIndex = -1;
+      for (var i = 0; i < nodes.length; i += 1) {
+        if (claimedCard[i]) continue;
+        if (cardClaims(nodes[i], keys)) {
+          cardIndex = i;
+          break;
+        }
+      }
+      keys.slugs.forEach(function (slug) { claimedSlug[slug] = true; });
+      if (keys.id) claimedId[keys.id] = true;
+      if (cardIndex === -1) {
+        inserts.push(post);
+        return;
+      }
+      claimedCard[cardIndex] = true;
+      updates.push({ index: cardIndex, post: post });
+    });
+
+    var remove = [];
+    if (complete) {
+      nodes.forEach(function (card, index) {
+        if (claimedCard[index]) return;
+        var postId = String((card && card.postId) || "").trim().toLowerCase();
+        var dbId = String((card && card.dbId) || "");
+        if ((postId && claimedSlug[postId]) || (dbId && claimedId[dbId])) return;
+        remove.push(index);
+      });
+    }
+
+    return { updates: updates, inserts: inserts, remove: remove };
+  }
+
+  function versionedCoverUrl(nextUrl, currentUrl, updatedAt) {
+    var next = String(nextUrl || "");
+    var bareNext = next.split("?")[0];
+    var bareCurrent = String(currentUrl || "").split("?")[0];
+    if (!bareNext || bareNext.indexOf("images.unsplash.com/") !== -1) return next;
+    if (bareCurrent && bareNext === bareCurrent && updatedAt) {
+      return bareNext + "?v=" + encodeURIComponent(updatedAt);
+    }
+    return next;
   }
 
   function renderRich(raw) {
@@ -298,14 +391,21 @@
       .join("");
   }
 
-  function cardHtml(post) {
+  function cardHtml(post, options) {
+    var opts = options || {};
     var category = categoryFor(post);
     var minutes = post.read_time_minutes || readingMinutes((post.content || "") + " " + (post.excerpt || post.summary || ""));
     var href = storyHref(post);
     var slug = escapeHtml(post.slug || "");
+    var caption = String((post && post.cover_image_caption) || "").trim();
+    var captionHtml = caption ? '<figcaption class="story-photo-caption">' + escapeHtml(caption) + "</figcaption>" : "";
+    var dbId = post && post.id != null && String(post.id) !== "" ? ' data-db-id="' + escapeHtml(String(post.id)) + '"' : "";
+    var imageOpts = { width: 960, sizes: "(max-width: 800px) 100vw, 33vw" };
+    if (opts.eager) imageOpts.eager = true;
     return (
-      '<article class="blog-card" data-post-id="' + slug + '" data-category="' + escapeHtml(category.slug) + '">' +
-        '<a class="story-cover" href="' + escapeHtml(href) + '" tabindex="-1">' + coverImgHtml(post, { width: 960, sizes: "(max-width: 800px) 100vw, 33vw" }) + "</a>" +
+      '<article class="blog-card" data-post-id="' + slug + '"' + dbId + ' data-category="' + escapeHtml(category.slug) + '">' +
+        '<a class="story-cover" href="' + escapeHtml(href) + '" tabindex="-1">' + coverImgHtml(post, imageOpts) + "</a>" +
+        captionHtml +
         '<div class="blog-card-content">' +
           '<div class="story-card-top">' +
             '<span class="tag-clay">' + escapeHtml(category.label) + "</span>" +
@@ -340,6 +440,9 @@
     photoById: photoById,
     coverChoice: coverChoice,
     coverImgHtml: coverImgHtml,
+    storyMatchKeys: storyMatchKeys,
+    planStoryGrid: planStoryGrid,
+    versionedCoverUrl: versionedCoverUrl,
     categoryFor: categoryFor,
     authorFor: authorFor,
     storyHref: storyHref,

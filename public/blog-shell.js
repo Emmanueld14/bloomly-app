@@ -233,17 +233,8 @@
         if (!article || !article.hasAttribute('data-static-content')) return;
 
         const bar = document.querySelector('[data-reading-progress]');
-        function updateReadingProgress() {
-            if (!bar || !article) return;
-            const rect = article.getBoundingClientRect();
-            const scrollable = Math.max(1, rect.height - window.innerHeight + 160);
-            const progress = Math.min(1, Math.max(0, (0 - rect.top + 120) / scrollable));
-            bar.style.transform = 'scaleX(' + progress + ')';
-        }
-
-        updateReadingProgress();
-        window.addEventListener('scroll', updateReadingProgress, { passive: true });
-        window.addEventListener('resize', updateReadingProgress);
+        if (bar) bindReadingProgress(bar, article);
+        refreshArticleCover();
 
         const button = document.querySelector('[data-copy-link]');
         if (button) {
@@ -257,6 +248,115 @@
                 window.setTimeout(() => { button.textContent = 'Copy link'; }, 2000);
             });
         }
+    }
+
+    function bindReadingProgress(bar, article) {
+        const metrics = { nav: 0, start: 0, scrollable: 1 };
+
+        function measure() {
+            const nav = document.getElementById('navbar');
+            const navH = nav ? nav.offsetHeight : 0;
+            bar.style.top = navH + 'px';
+            bar.style.zIndex = '990';
+            metrics.nav = navH;
+            metrics.start = article.getBoundingClientRect().top + window.scrollY;
+            metrics.scrollable = Math.max(1, article.offsetHeight - (window.innerHeight - navH));
+        }
+
+        function paint() {
+            const scrolled = window.scrollY + metrics.nav - metrics.start;
+            const progress = Math.min(1, Math.max(0, scrolled / metrics.scrollable));
+            bar.style.transform = 'scaleX(' + progress + ')';
+        }
+
+        let ticking = false;
+        function onScroll() {
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(() => {
+                ticking = false;
+                paint();
+            });
+        }
+
+        measure();
+        paint();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', () => {
+            measure();
+            paint();
+        });
+        window.addEventListener('load', () => {
+            measure();
+            paint();
+        });
+    }
+
+    function articleSlug() {
+        const path = window.location.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
+        const match = path.match(/\/blog\/([^/]+)$/);
+        return match ? decodeURIComponent(match[1]).toLowerCase() : '';
+    }
+
+    function ensureFormat() {
+        if (window.BloomlyFormat) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = '/public/studio-format.js?v=20261212story1';
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error('format'));
+            document.head.appendChild(script);
+        });
+    }
+
+    function refreshArticleCover() {
+        const slug = articleSlug();
+        const figure = document.querySelector('.story-hero-photo');
+        const image = figure && figure.querySelector('img');
+        if (!slug || !figure || !image) return;
+
+        const run = () => {
+            const auth = window.BloomlyAuth;
+            if (!auth || typeof auth.getClient !== 'function') return;
+            Promise.all([auth.getClient(), ensureFormat()]).then((results) => {
+                const client = results[0];
+                const fmt = window.BloomlyFormat;
+                if (!client || !fmt) return null;
+                function load(withCaption) {
+                    let columns = 'id, slug, title, category, category_slug, tags, cover_image_url, updated_at, status';
+                    if (withCaption) columns += ', cover_image_caption';
+                    return client.from('posts').select(columns).eq('status', 'published').in('slug', [slug, slug + '-']).then((result) => {
+                        if (withCaption && result.error && /cover_image_caption/.test(result.error.message || '')) return load(false);
+                        return result;
+                    });
+                }
+                return load(true);
+            }).then((result) => {
+                if (!result || result.error || !result.data || !result.data.length) return;
+                const exact = result.data.filter((row) => String(row.slug || '').toLowerCase() === slug);
+                const post = exact[0] || result.data[0];
+                const fmt = window.BloomlyFormat;
+                const choice = fmt.coverChoice(post, 1600);
+                const next = fmt.versionedCoverUrl(choice.url, image.getAttribute('src') || '', post.updated_at);
+                image.src = next;
+                if (choice.srcset && next.indexOf('images.unsplash.com/') !== -1) image.setAttribute('srcset', choice.srcset);
+                else image.removeAttribute('srcset');
+                const caption = String(post.cover_image_caption || '').trim();
+                let cap = figure.querySelector('figcaption');
+                if (!caption) {
+                    if (cap) cap.remove();
+                    return;
+                }
+                if (!cap) {
+                    cap = document.createElement('figcaption');
+                    figure.appendChild(cap);
+                }
+                cap.textContent = caption;
+            }).catch(() => {});
+        };
+
+        if (window.BloomlyAuth && window.BloomlyAuth.getState && window.BloomlyAuth.getState().ready) run();
+        else document.addEventListener('bloomly:auth', run, { once: true });
     }
 
     function ensureAuthNav() {

@@ -31,7 +31,7 @@ function main() {
     }
 
     let html = fs.readFileSync(blogIndexPath, 'utf8');
-    const cardsHtml = posts.map(buildBlogCardHtml).join('');
+    const cardsHtml = posts.map((post, index) => buildBlogCardHtml(post, { eager: index < 3 })).join('');
     const categoriesHtml = buildCategoryNavHtml(posts);
     html = replaceBetweenMarkers(
         html,

@@ -231,7 +231,8 @@ function authorLabel(metadata) {
     return normalizeAuthorName(raw);
 }
 
-function buildBlogCardHtml(post) {
+function buildBlogCardHtml(post, options) {
+    const eager = Boolean(options && options.eager);
     const group = editorialCategory(post);
     const label = editorialLabel(group);
     const slug = post.slug;
@@ -241,7 +242,7 @@ function buildBlogCardHtml(post) {
     const author = escapeHtml(authorLabel(post.metadata));
     const photo = require('../public/studio-format').coverImgHtml(
         { slug, category_slug: group, category: label },
-        { width: 960, sizes: '(max-width: 800px) 100vw, 33vw' }
+        { width: 960, sizes: '(max-width: 800px) 100vw, 33vw', eager }
     );
 
     return `

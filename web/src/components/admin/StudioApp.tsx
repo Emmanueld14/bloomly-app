@@ -945,6 +945,11 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
                           setErrors({ stories: deleteError.message });
                           return;
                         }
+                        try {
+                          localStorage.setItem("bloomly:stories-revision", String(Date.now()));
+                        } catch {
+                          /* A private window can block storage. The next /blog/ load still reconciles. */
+                        }
                         setNotice("Story deleted.");
                         await loadDesk();
                         return;

@@ -54,6 +54,11 @@ export function PostsTable({
       setError(deleteError.message);
       return;
     }
+    try {
+      localStorage.setItem("bloomly:stories-revision", String(Date.now()));
+    } catch {
+      /* A private window can block storage. The next /blog/ load still reconciles. */
+    }
     startTransition(() => router.refresh());
   }
 

@@ -7,6 +7,8 @@
   "use strict";
 
   var started = false;
+  var liveClient = null;
+  var GRID_LIMIT = 24;
 
   function format() {
     return window.BloomlyFormat;
@@ -19,6 +21,7 @@
     if (!lead && !grid) return;
     started = true;
     window.BloomlyAuth.getClient().then(function (client) {
+      liveClient = client;
       if (lead) fillHero(client, lead);
       if (grid) fillGrid(client, grid);
     }).catch(function () {
@@ -27,7 +30,7 @@
   }
 
   function selectPosts(withCaption) {
-    var columns = "title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, url, status, published, cover_image_url";
+    var columns = "id, title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, url, status, published, cover_image_url, updated_at";
     return withCaption ? columns + ", cover_image_caption" : columns;
   }
 
@@ -58,9 +61,7 @@
           if (!image) {
             cover.innerHTML = fmt.coverImgHtml(post, { width: 1400, w: 1600, h: 1000, sizes: "(max-width: 800px) 100vw, 60vw" });
           } else {
-            var choice = fmt.coverChoice(post, 1400);
-            image.src = choice.url;
-            if (choice.srcset) image.srcset = choice.srcset;
+            applyCoverImage(image, post, 1400);
           }
         }
         var tag = lead.querySelector(".tag-clay");
@@ -90,26 +91,110 @@
       .catch(function () {});
   }
 
+  function applyCoverImage(image, post, width) {
+    var fmt = format();
+    var choice = fmt.coverChoice(post, width || 960);
+    var next = fmt.versionedCoverUrl(choice.url, image.getAttribute("src") || "", post.updated_at);
+    image.src = next;
+    if (choice.srcset && next.indexOf("images.unsplash.com/") !== -1) image.setAttribute("srcset", choice.srcset);
+    else image.removeAttribute("srcset");
+  }
+
+  function canonicalCardHref(card, post) {
+    var links = card.querySelectorAll("a");
+    for (var i = 0; i < links.length; i += 1) {
+      var href = links[i].getAttribute("href") || "";
+      if (href.indexOf("/blog/") === 0) return href;
+    }
+    return format().storyHref(post);
+  }
+
+  function syncCardCaption(card, caption) {
+    var text = String(caption || "").trim();
+    var existing = null;
+    for (var i = 0; i < card.children.length; i += 1) {
+      var child = card.children[i];
+      if (child.tagName === "FIGCAPTION" && child.classList.contains("story-photo-caption")) {
+        existing = child;
+        break;
+      }
+    }
+    if (!text) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (!existing) {
+      existing = document.createElement("figcaption");
+      existing.className = "story-photo-caption";
+      var content = card.querySelector(".blog-card-content");
+      if (content) card.insertBefore(existing, content);
+      else card.appendChild(existing);
+    }
+    existing.textContent = text;
+  }
+
+  function applyPostToCard(card, post) {
+    if (!card || !post) return;
+    if (post.id != null) card.setAttribute("data-db-id", String(post.id));
+    var href = canonicalCardHref(card, post);
+    var links = card.querySelectorAll("a.story-cover, h3 a");
+    for (var i = 0; i < links.length; i += 1) links[i].setAttribute("href", href);
+    var image = card.querySelector(".story-cover img");
+    if (image) applyCoverImage(image, post, 960);
+    syncCardCaption(card, post.cover_image_caption);
+  }
+
+  function markCoverLoading(grid) {
+    var images = grid.querySelectorAll(".blog-card .story-cover img");
+    for (var i = 0; i < images.length; i += 1) {
+      if (i < 3) {
+        images[i].loading = "eager";
+        images[i].setAttribute("fetchpriority", "high");
+      } else {
+        images[i].loading = "lazy";
+        images[i].removeAttribute("fetchpriority");
+      }
+    }
+  }
+
   function fillGrid(client, grid) {
     queryPosts(client, function (query) {
-      return query.eq("status", "published").order("published_at", { ascending: false }).limit(24);
+      return query.eq("status", "published").order("published_at", { ascending: false }).limit(GRID_LIMIT);
     })
       .then(function (result) {
+        if (!result || result.error) return;
         var posts = result.data || [];
-        if (!posts.length) return;
-        var html = "";
-        var slugs = [];
-        posts.forEach(function (post) {
-          if (!post.slug) return;
-          var href = format().storyHref(post);
-          if (grid.querySelector('a[href="' + href.replace(/"/g, "") + '"]')) return;
-          html += format().cardHtml(post);
-          slugs.push(post.slug);
+        var fmt = format();
+        var nodes = grid.querySelectorAll(".blog-card");
+        var cards = [];
+        for (var i = 0; i < nodes.length; i += 1) {
+          cards.push({
+            postId: nodes[i].getAttribute("data-post-id") || "",
+            dbId: nodes[i].getAttribute("data-db-id") || "",
+          });
+        }
+        var plan = fmt.planStoryGrid(cards, posts, { limit: GRID_LIMIT });
+        plan.updates.forEach(function (update) {
+          applyPostToCard(nodes[update.index], update.post);
         });
-        if (!html) return;
-        grid.insertAdjacentHTML("afterbegin", html);
-        document.dispatchEvent(new CustomEvent("bloomly:stories-updated"));
-        fillHearts(client, slugs);
+        var removed = 0;
+        plan.remove.slice().sort(function (a, b) { return b - a; }).forEach(function (index) {
+          if (nodes[index]) {
+            nodes[index].remove();
+            removed += 1;
+          }
+        });
+        if (plan.inserts.length) {
+          var html = plan.inserts.map(function (post, index) {
+            return fmt.cardHtml(post, { eager: index < 3 });
+          }).join("");
+          grid.insertAdjacentHTML("afterbegin", html);
+        }
+        markCoverLoading(grid);
+        if (plan.inserts.length || removed) {
+          document.dispatchEvent(new CustomEvent("bloomly:stories-updated"));
+        }
+        fillHearts(client, posts.map(function (post) { return post.slug; }).filter(Boolean));
       })
       .catch(function () {});
   }
@@ -137,4 +222,10 @@
   } else {
     boot();
   }
+
+  window.addEventListener("storage", function (event) {
+    if (event.key !== "bloomly:stories-revision" || !liveClient) return;
+    var grid = document.getElementById("blogGrid");
+    if (grid) fillGrid(liveClient, grid);
+  });
 })();

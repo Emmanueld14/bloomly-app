@@ -246,20 +246,47 @@
         `;
     }
 
-    function updateReadingProgress() {
+    function initReadingProgress() {
         const bar = document.querySelector('[data-reading-progress]');
         const article = document.getElementById('articleBody');
         if (!bar || !article) return;
-        const rect = article.getBoundingClientRect();
-        const scrollable = Math.max(1, rect.height - window.innerHeight + 160);
-        const progress = Math.min(1, Math.max(0, (0 - rect.top + 120) / scrollable));
-        bar.style.transform = `scaleX(${progress})`;
-    }
+        const metrics = { nav: 0, start: 0, scrollable: 1 };
 
-    function initReadingProgress() {
-        updateReadingProgress();
-        window.addEventListener('scroll', updateReadingProgress, { passive: true });
-        window.addEventListener('resize', updateReadingProgress);
+        function measure() {
+            const nav = document.getElementById('navbar');
+            const navH = nav ? nav.offsetHeight : 0;
+            bar.style.top = `${navH}px`;
+            bar.style.zIndex = '990';
+            metrics.nav = navH;
+            metrics.start = article.getBoundingClientRect().top + window.scrollY;
+            metrics.scrollable = Math.max(1, article.offsetHeight - (window.innerHeight - navH));
+        }
+
+        function paint() {
+            const scrolled = window.scrollY + metrics.nav - metrics.start;
+            const progress = Math.min(1, Math.max(0, scrolled / metrics.scrollable));
+            bar.style.transform = `scaleX(${progress})`;
+        }
+
+        let ticking = false;
+        measure();
+        paint();
+        window.addEventListener('scroll', () => {
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(() => {
+                ticking = false;
+                paint();
+            });
+        }, { passive: true });
+        window.addEventListener('resize', () => {
+            measure();
+            paint();
+        });
+        window.addEventListener('load', () => {
+            measure();
+            paint();
+        });
     }
 
     function renderShareSection(postTitle) {

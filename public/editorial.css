@@ -410,6 +410,7 @@ a:hover {
 }
 
 .story-hero-photo figcaption,
+.story-photo-caption,
 .story-reader .story-photo-caption,
 .article-content .article-body .story-inline-photo figcaption,
 .story-reader .article-body .story-inline-photo figcaption {
@@ -424,6 +425,13 @@ a:hover {
 .story-reader .article-body .story-inline-photo {
     margin: 2rem auto;
     max-width: 100%;
+}
+
+.article-content .article-body .story-inline-photo img,
+.story-reader .article-body .story-inline-photo img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    height: auto;
 }
 
 .article-content #articleBody img,
