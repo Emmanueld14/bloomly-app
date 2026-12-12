@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { buildNewStoryEmail, unsubscribeLink } from "../_shared/email.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,6 +18,8 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
 const RESEND_BATCH_URL = "https://api.resend.com/emails/batch";
 const BATCH_SIZE = 50;
+const STORY_COLUMNS =
+  "id, title, author, slug, summary, excerpt, url, category, read_time_minutes, cover_image_url, cover_image_caption, cover_image_credit";
 
 type PostRecord = {
   id: number;
@@ -24,7 +27,18 @@ type PostRecord = {
   author: string | null;
   slug: string;
   summary: string | null;
+  excerpt?: string | null;
   url: string;
+  category?: string | null;
+  read_time_minutes?: number | null;
+  cover_image_url?: string | null;
+  cover_image_caption?: string | null;
+  cover_image_credit?: string | null;
+};
+
+type Subscriber = {
+  email: string;
+  unsubscribe_token: string | null;
 };
 
 function jsonResponse(body: unknown, status = 200) {
@@ -46,51 +60,36 @@ function slugify(value: string) {
     .trim();
 }
 
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+function storyMail(post: PostRecord, token: string) {
+  const link = unsubscribeLink(token, SUPABASE_URL);
+  return {
+    link,
+    mail: buildNewStoryEmail({
+      title: post.title,
+      slug: post.slug,
+      url: post.url,
+      excerpt: post.excerpt,
+      summary: post.summary,
+      category: post.category,
+      read_time_minutes: post.read_time_minutes,
+      cover_image_url: post.cover_image_url,
+      caption: post.cover_image_caption,
+      credit: post.cover_image_credit,
+      unsubscribeUrl: link,
+    }),
+  };
 }
 
-function buildEmailSubject(post: PostRecord) {
-  return `New post by ${post.author || "Bloomly Team"}: ${post.title}`;
-}
-
-function buildEmailHtml(post: PostRecord) {
-  const summary = post.summary ? escapeHtml(post.summary) : "Read the latest post.";
-  const author = escapeHtml(post.author || "Bloomly Team");
-  return `
-    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1f1f1f;">
-      <h2 style="margin: 0 0 12px;">${escapeHtml(post.title)}</h2>
-      <p style="margin: 0 0 8px; color: #5f6f8a; font-size: 13px;">By ${author}</p>
-      <p style="margin: 0 0 16px;">${summary}</p>
-      <a href="${post.url}" style="display: inline-block; padding: 10px 16px; background: #5fa8ff; color: #ffffff; text-decoration: none; border-radius: 6px;">
-        Read the full post
-      </a>
-      <p style="margin-top: 16px; font-size: 12px; color: #6b6b6b;">
-        You are receiving this because you subscribed to blog updates.
-      </p>
-    </div>
-  `;
-}
-
-function buildEmailText(post: PostRecord) {
-  const summary = post.summary || "Read the latest post.";
-  return `${post.title}\nBy ${post.author || "Bloomly Team"}\n\n${summary}\n\nRead here: ${post.url}`;
-}
-
-async function fetchAllSubscribers() {
-  const emails: string[] = [];
+async function fetchActiveSubscribers() {
+  const rows: Subscriber[] = [];
   const pageSize = 1000;
   let from = 0;
 
   while (true) {
     const { data, error } = await supabase
       .from("subscribers")
-      .select("email")
+      .select("email, unsubscribe_token")
+      .is("unsubscribed_at", null)
       .range(from, from + pageSize - 1);
 
     if (error) {
@@ -101,7 +100,10 @@ async function fetchAllSubscribers() {
       break;
     }
 
-    emails.push(...data.map((row) => row.email));
+    rows.push(...data.map((row) => ({
+      email: row.email,
+      unsubscribe_token: row.unsubscribe_token ?? null,
+    })));
     if (data.length < pageSize) {
       break;
     }
@@ -109,7 +111,19 @@ async function fetchAllSubscribers() {
     from += pageSize;
   }
 
-  return emails;
+  return rows;
+}
+
+async function ensureUnsubscribeToken(subscriber: Subscriber) {
+  if (subscriber.unsubscribe_token) return subscriber.unsubscribe_token;
+  const token = crypto.randomUUID();
+  const { error } = await supabase
+    .from("subscribers")
+    .update({ unsubscribe_token: token })
+    .eq("email", subscriber.email);
+  if (error) throw error;
+  subscriber.unsubscribe_token = token;
+  return token;
 }
 
 async function fetchSentEmails(postId: number) {
@@ -157,7 +171,7 @@ async function fetchOrCreatePost(payload: Record<string, string>) {
 
   const { data: existing } = await supabase
     .from("posts")
-    .select("id, title, author, slug, summary, url")
+    .select(STORY_COLUMNS)
     .eq("slug", slug)
     .maybeSingle();
 
@@ -167,8 +181,14 @@ async function fetchOrCreatePost(payload: Record<string, string>) {
     if (summary !== (existing.summary || "")) updates.summary = summary || null;
     if (url && existing.url !== url) updates.url = url;
     if (Object.keys(updates).length) {
-      await supabase.from("posts").update(updates).eq("id", existing.id);
-      return { ...existing, ...updates } as PostRecord;
+      const { data: updated, error } = await supabase
+        .from("posts")
+        .update(updates)
+        .eq("id", existing.id)
+        .select(STORY_COLUMNS)
+        .single();
+      if (error) throw error;
+      return updated as PostRecord;
     }
     return existing as PostRecord;
   }
@@ -176,7 +196,7 @@ async function fetchOrCreatePost(payload: Record<string, string>) {
   const { data, error } = await supabase
     .from("posts")
     .insert({ title, author, summary: summary || null, url, slug })
-    .select("id, title, author, slug, summary, url")
+    .select(STORY_COLUMNS)
     .single();
 
   if (error) {
@@ -207,22 +227,28 @@ Deno.serve(async (req) => {
   }
 
   if (!RESEND_API_KEY || !RESEND_FROM_EMAIL) {
-    return jsonResponse({ error: "Resend API key or from email is missing." }, 500);
+    return jsonResponse({
+      error: "Resend API key or from email is missing.",
+      missing: [
+        ...(!RESEND_API_KEY ? ["RESEND_API_KEY"] : []),
+        ...(!RESEND_FROM_EMAIL ? ["RESEND_FROM_EMAIL"] : []),
+      ],
+    }, 500);
   }
 
   let payload: Record<string, string> = {};
   try {
     const body = await req.json();
     payload = body?.post ? body.post : body;
-  } catch (error) {
+  } catch {
     return jsonResponse({ error: "Invalid JSON payload." }, 400);
   }
 
   try {
     const post = await fetchOrCreatePost(payload);
     const sentAlready = await fetchSentEmails(post.id);
-    const subscribers = await fetchAllSubscribers();
-    const targets = subscribers.filter((email) => !sentAlready.has(email));
+    const subscribers = await fetchActiveSubscribers();
+    const targets = subscribers.filter((row) => !sentAlready.has(row.email));
 
     if (targets.length === 0) {
       return jsonResponse({
@@ -239,12 +265,20 @@ Deno.serve(async (req) => {
     let failedCount = 0;
 
     for (const batch of batches) {
-      const emailPayload = batch.map((email) => ({
-        from: RESEND_FROM_EMAIL,
-        to: [email],
-        subject: buildEmailSubject(post),
-        html: buildEmailHtml(post),
-        text: buildEmailText(post),
+      const emailPayload = await Promise.all(batch.map(async (subscriber) => {
+        const token = await ensureUnsubscribeToken(subscriber);
+        const { link, mail } = storyMail(post, token);
+        return {
+          from: RESEND_FROM_EMAIL,
+          to: [subscriber.email],
+          subject: mail.subject,
+          html: mail.html,
+          text: mail.text,
+          headers: {
+            "List-Unsubscribe": `<${link}>`,
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+          },
+        };
       }));
 
       const response = await fetch(RESEND_BATCH_URL, {
@@ -260,7 +294,11 @@ Deno.serve(async (req) => {
 
       if (!response.ok) {
         failedCount += batch.length;
-        batch.forEach((email) => logs.push({ post_id: post.id, email, status: "failed" }));
+        batch.forEach((subscriber) => logs.push({
+          post_id: post.id,
+          email: subscriber.email,
+          status: "failed",
+        }));
         await supabase.from("email_logs").insert(logs);
         continue;
       }
@@ -268,7 +306,7 @@ Deno.serve(async (req) => {
       const result = await response.json().catch(() => ({}));
       const data = Array.isArray(result?.data) ? result.data : [];
 
-      batch.forEach((email, index) => {
+      batch.forEach((subscriber, index) => {
         const entry = data[index];
         const status = entry && entry.id ? "sent" : "failed";
         if (status === "sent") {
@@ -276,7 +314,7 @@ Deno.serve(async (req) => {
         } else {
           failedCount += 1;
         }
-        logs.push({ post_id: post.id, email, status });
+        logs.push({ post_id: post.id, email: subscriber.email, status });
       });
 
       if (logs.length) {
@@ -294,7 +332,7 @@ Deno.serve(async (req) => {
       failed: failedCount,
     });
   } catch (error) {
-    console.error("notify-subscribers error", error);
+    console.error("notify-subscribers error", error instanceof Error ? error.message : "failed");
     return jsonResponse({ error: "Failed to send notifications." }, 500);
   }
 });

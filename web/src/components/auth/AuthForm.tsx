@@ -91,6 +91,16 @@ export function AuthForm({
             },
           });
           if (signUpError) throw signUpError;
+          const mailboxName = email.split("@")[0].trim().toLowerCase();
+          const metaName = String(data.user?.user_metadata?.display_name || "").trim();
+          const givenName = metaName && metaName.toLowerCase() !== mailboxName ? metaName : "";
+          try {
+            await supabase.functions.invoke("send-account-welcome", {
+              body: { email, name: givenName },
+            });
+          } catch (mailError) {
+            console.warn("Welcome email was not sent.", mailError);
+          }
           if (data.session) {
             syncSessionToLocalStorage(data.session);
             router.replace(await resolveDestination());
