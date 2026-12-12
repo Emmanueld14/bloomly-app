@@ -11,6 +11,12 @@
 /public/blog-fast.css
   Cache-Control: public, max-age=604800, immutable
 
+/public/blog-page.css
+  Cache-Control: public, max-age=604800, immutable
+
+/public/covers/*
+  Cache-Control: public, max-age=604800, immutable
+
 /public/blog-shell.js
   Cache-Control: public, max-age=604800, immutable
 
