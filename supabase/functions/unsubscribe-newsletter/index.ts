@@ -38,6 +38,36 @@ function page(title: string, message: string, status = 200) {
   });
 }
 
+async function clearStoryEmailFlag(
+  supabase: ReturnType<typeof createClient>,
+  email: string,
+) {
+  const wanted = email.trim().toLowerCase();
+  if (!wanted) return "";
+  const ids: string[] = [];
+  const pageSize = 1000;
+  let from = 0;
+  while (true) {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id, email")
+      .range(from, from + pageSize - 1);
+    if (error) return error.message;
+    if (!data || data.length === 0) break;
+    for (const row of data) {
+      if (String(row.email || "").trim().toLowerCase() === wanted) ids.push(row.id);
+    }
+    if (data.length < pageSize) break;
+    from += pageSize;
+  }
+  if (!ids.length) return "";
+  const { error } = await supabase
+    .from("profiles")
+    .update({ email_notifications: false })
+    .in("id", ids);
+  return error ? error.message : "";
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "GET" && req.method !== "POST") {
     return page("Unsubscribe", "This link cannot be used that way.", 405);
@@ -57,7 +87,7 @@ Deno.serve(async (req) => {
     .from("subscribers")
     .update({ unsubscribed_at: new Date().toISOString() })
     .eq("unsubscribe_token", token)
-    .select("id")
+    .select("id, email")
     .maybeSingle();
 
   if (error) {
@@ -66,6 +96,12 @@ Deno.serve(async (req) => {
   }
   if (!data) {
     return page("Unsubscribe", "This unsubscribe link is not valid.", 404);
+  }
+
+  const flagError = await clearStoryEmailFlag(supabase, data.email || "");
+  if (flagError) {
+    console.error("Unsubscribe flag failed", flagError);
+    return page("Unsubscribe", "We could not update your subscription. Please try the link again.", 500);
   }
 
   return page(

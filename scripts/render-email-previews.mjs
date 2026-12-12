@@ -67,7 +67,12 @@ const story = email.buildNewStoryEmail({
 });
 
 assert(story.html.includes("Bloomly"), "wordmark missing");
+assert(story.html.includes("Hi Friend,"), "missing name should greet Friend");
+assert(story.text.includes("Hi Friend,"), "plain text should greet Friend");
 assert(story.html.includes("New Story on Bloomly"), "story label missing");
+assert(story.html.includes("1190"), "crisis number missing from the story footer");
+assert(story.html.includes("https://www.one2onekenya.org/help/call"), "One2One link missing from the story footer");
+assert(story.text.includes("1190"), "plain text missing the crisis number");
 assert(story.html.includes('width="100%"'), "cover width missing");
 assert(story.html.includes("border-radius:12px"), "cover corners missing");
 assert(story.html.includes('alt="Rain on the window"'), "cover alt missing");
@@ -89,6 +94,18 @@ assert(!unsubscribeUrl.includes("#"), "unsubscribe contains a hash");
 assert(story.text.includes(unsubscribeUrl), "plain text missing unsubscribe url");
 assert(story.text.includes("https://bloomly.co.ke/blog/deep-waters/"), "plain text missing story url");
 assert(!story.html.includes('href="#"'), "story has a placeholder link");
+
+const namedStory = email.buildNewStoryEmail({
+  title: "A quiet page",
+  slug: "quiet-page",
+  excerpt: "One sentence only.",
+  name: "Amina Wanjiku",
+  email: "amina@example.com",
+  unsubscribeUrl,
+});
+assert(namedStory.html.includes("Hi Amina,"), "story greeting should use the first name");
+assert(!namedStory.html.includes("Hi Amina Wanjiku,"), "story greeting should not use the full name");
+assert(namedStory.text.includes("Hi Amina,"), "plain text should use the first name");
 
 const noCredit = email.buildNewStoryEmail({
   title: "A quiet page",

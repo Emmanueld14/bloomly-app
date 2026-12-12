@@ -53,6 +53,7 @@ type StudioPost = {
   cover_image_url?: string | null;
   cover_image_caption?: string | null;
   cover_image_credit?: string | null;
+  notified_at?: string | null;
 };
 
 type Tab = "submissions" | "stories" | "comments";
@@ -77,6 +78,8 @@ type StoryForm = {
   slug: string;
   publishedAt: string | null;
   email: string;
+  notifyReaders: boolean;
+  notifiedAt: string | null;
 };
 
 function blankForm(author = ""): StoryForm {
@@ -100,7 +103,15 @@ function blankForm(author = ""): StoryForm {
     slug: "",
     publishedAt: null,
     email: "",
+    notifyReaders: true,
+    notifiedAt: null,
   };
+}
+
+function defaultNotify(post?: { notified_at?: string | null; status?: string | null; published?: boolean | null } | null) {
+  if (!post || post.notified_at) return false;
+  if (post.status === "published" || post.published === true) return false;
+  return true;
 }
 
 function fromPost(post: StudioPost, submissionId?: string | null): StoryForm {
@@ -124,6 +135,8 @@ function fromPost(post: StudioPost, submissionId?: string | null): StoryForm {
     slug: post.slug || "",
     publishedAt: post.published_at,
     email: "",
+    notifyReaders: defaultNotify(post),
+    notifiedAt: post.notified_at || null,
   };
 }
 
@@ -229,20 +242,30 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
   useEffect(() => {
     const hash = window.location.hash.replace("#", "");
     if (hash === "stories" || hash === "comments" || hash === "submissions") setTab(hash);
+    try {
+      const text = sessionStorage.getItem("bloomly-studio-mail");
+      if (!text) return;
+      sessionStorage.removeItem("bloomly-studio-mail");
+      setNotice(text);
+    } catch {
+      /* session storage can be blocked */
+    }
   }, []);
 
   const loadDesk = useCallback(async () => {
     const probe = await supabase.from("posts").select("featured, cover_theme, author_anonymous").limit(1);
     const captionProbe = await supabase.from("posts").select("cover_image_caption").limit(1);
     const creditProbe = await supabase.from("posts").select("cover_image_credit").limit(1);
+    const notifyProbe = await supabase.from("posts").select("notified_at").limit(1);
     const hasColumns = !probe.error;
     const hasCaption = !captionProbe.error;
     const hasCredit = !creditProbe.error;
+    const hasNotified = !notifyProbe.error;
     setColumns(hasColumns);
     setCaptionColumn(hasCaption);
     setCreditColumn(hasCredit);
     const [postRes, submissionRes, commentRes] = await Promise.all([
-      supabase.from("posts").select(studioPostSelect({ columns: hasColumns, caption: hasCaption, credit: hasCredit })).order("updated_at", { ascending: false }).limit(200),
+      supabase.from("posts").select(studioPostSelect({ columns: hasColumns, caption: hasCaption, credit: hasCredit, notified: hasNotified })).order("updated_at", { ascending: false }).limit(200),
       supabase.from("story_submissions").select("id, title, body, is_anonymous, author_name, email, status, created_at").eq("status", "pending").order("created_at", { ascending: false }).limit(100),
       supabase.from("comments").select("id, post_id, nick, text, timestamp, user_id, status").in("status", ["pending", "hidden"]).order("timestamp", { ascending: false }).limit(200),
     ]);
@@ -270,9 +293,11 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
       const probe = await supabase.from("posts").select("featured, cover_theme, author_anonymous").limit(1);
       const captionProbe = await supabase.from("posts").select("cover_image_caption").limit(1);
       const creditProbe = await supabase.from("posts").select("cover_image_credit").limit(1);
+      const notifyProbe = await supabase.from("posts").select("notified_at").limit(1);
       const hasColumns = !probe.error;
       const hasCaption = !captionProbe.error;
       const hasCredit = !creditProbe.error;
+      const hasNotified = !notifyProbe.error;
       if (!cancelled) {
         setColumns(hasColumns);
         setCaptionColumn(hasCaption);
@@ -280,7 +305,7 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
       }
       const id = params.get("id");
       const submissionId = params.get("submission");
-      const columnList = studioPostSelect({ columns: hasColumns, caption: hasCaption, credit: hasCredit });
+      const columnList = studioPostSelect({ columns: hasColumns, caption: hasCaption, credit: hasCredit, notified: hasNotified });
       const postQuery = id
         ? supabase.from("posts").select(columnList).eq("id", id).maybeSingle()
         : Promise.resolve({ data: null, error: null });
@@ -400,6 +425,22 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
     if (!creditColumn) delete body.cover_image_credit;
     const saved = await writePost(supabase, body, form.id, columns);
     touchStories();
+    if (intent === "publish" && form.notifyReaders && !form.notifiedAt) {
+      let message = "Story email skipped. The notifier did not answer.";
+      try {
+        const { data } = await supabase.functions.invoke("notify-subscribers", {
+          body: { post_id: saved.id, notify: true },
+        });
+        if (data && typeof data.message === "string") message = data.message;
+      } catch {
+        message = "Story email skipped. The notifier did not answer.";
+      }
+      try {
+        sessionStorage.setItem("bloomly-studio-mail", message);
+      } catch {
+        /* the desk notice is optional */
+      }
+    }
     if (form.submissionId && intent === "publish") {
       const { error } = await supabase
         .from("story_submissions")
@@ -811,6 +852,16 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
                 <span>Feature on Homepage</span>
                 <i />
               </button>
+              <button
+                type="button"
+                className="studio-check"
+                aria-pressed={form.notifyReaders}
+                onClick={() => setForm((prev) => ({ ...prev, notifyReaders: !prev.notifyReaders }))}
+              >
+                <span>Notify registered readers by email</span>
+                <i />
+              </button>
+              {form.notifiedAt ? <p className="studio-email">Readers were emailed for this story.</p> : null}
               <label className="studio-field">
                 <span>Category</span>
                 <select
