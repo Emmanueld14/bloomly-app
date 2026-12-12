@@ -8615,6 +8615,7 @@ body {
     gap: 1rem;
     width: 100%;
     max-width: 300px;
+    height: 100%;
     padding: 1.6rem 1.35rem 1.5rem;
     border-radius: calc(var(--radius-xl) + 6px);
     background:
@@ -8655,10 +8656,8 @@ body {
 .team-page .team-grid-card:hover {
     transform: translateY(-6px);
     box-shadow:
-        0 0 0 1px rgba(var(--color-pink-rgb), 0.16),
-        0 0 34px rgba(var(--color-pink-rgb), 0.24),
-        0 0 64px rgba(var(--color-blue-rgb), 0.18),
-        0 24px 48px rgba(var(--color-black-rgb), 0.12);
+        0 18px 40px rgba(var(--color-black-rgb), 0.1),
+        inset 0 1px 0 rgba(var(--color-white-rgb), 0.95);
 }
 
 .team-page .team-grid-media {
@@ -8707,18 +8706,33 @@ body {
     overflow: visible;
 }
 
+.team-page .team-grid-photo-frame {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+}
+
 .team-page .team-grid-photo {
     width: 100%;
     height: 100%;
     border-radius: 50%;
     object-fit: cover;
-    /* Bias slightly so Manuel's face sits in the middle of the circle */
-    object-position: 58% 42%;
+    object-position: center center;
     display: block;
     image-rendering: auto;
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
-    transform: translateZ(0);
+}
+
+.team-page .team-grid-photo.team-grid-photo--manuel {
+    border-radius: 0;
+    object-fit: cover;
+    object-position: center 25%;
+    transform: rotate(-4.5deg) scale(1.08);
+    transform-origin: center center;
 }
 
 .team-page .team-grid-photo--placeholder {
@@ -8735,6 +8749,7 @@ body {
 
 .team-page .team-grid-country {
     position: absolute;
+    z-index: 2;
     left: -2px;
     bottom: 12px;
     width: 40px;
@@ -8788,7 +8803,7 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    margin-top: 0.2rem;
+    margin-top: auto;
     padding: 0.58rem 1.15rem;
     border-radius: var(--radius-full);
     border: 1px solid rgba(var(--color-blue-rgb), 0.22);
@@ -8820,6 +8835,13 @@ body {
     height: 15px;
 }
 
+.team-page button.team-grid-profile {
+    font-family: inherit;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
 .team-page .team-grid-linkedin:hover,
 .team-page .team-grid-linkedin:focus-visible,
 .team-page .team-grid-profile:hover,
@@ -8829,6 +8851,121 @@ body {
     border-color: rgba(var(--color-blue-rgb), 0.38);
     box-shadow: 0 10px 22px rgba(var(--color-blue-rgb), 0.18);
     color: var(--color-heading);
+}
+
+.team-page .team-grid-profile:focus-visible {
+    outline: 2px solid #0F766E;
+    outline-offset: 3px;
+}
+
+.team-profile-popover {
+    position: fixed;
+    z-index: 900;
+    width: min(18.75rem, calc(100vw - 1.5rem));
+    max-height: calc(100vh - 5.5rem);
+    max-height: calc(100dvh - 5.5rem);
+    overflow: auto;
+    margin: 0;
+    padding: 0.9rem 0.95rem 1rem;
+    border: 1px solid #E6E2D8;
+    border-radius: 16px;
+    background: #FAF9F6;
+    color: #1C1917;
+    box-shadow: 0 16px 40px rgba(28, 25, 23, 0.12);
+    text-align: left;
+}
+
+.team-profile-popover[hidden] {
+    display: none !important;
+}
+
+.team-profile-popover.is-open {
+    animation: teamProfilePopoverIn 220ms ease-out;
+}
+
+.team-profile-popover:focus {
+    outline: 2px solid #0F766E;
+    outline-offset: 2px;
+}
+
+.team-profile-popover-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.team-profile-popover-name {
+    margin: 0;
+    font-size: 1.2rem;
+    line-height: 1.2;
+}
+
+.team-profile-popover-close {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    margin: -0.15rem -0.15rem 0 0;
+    border: 1px solid #E6E2D8;
+    border-radius: 999px;
+    background: #fff;
+    color: #1C1917;
+    font: inherit;
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.team-profile-popover-close:hover,
+.team-profile-popover-close:focus-visible,
+.team-profile-popover-links a:focus-visible {
+    outline: 2px solid #0F766E;
+    outline-offset: 2px;
+}
+
+.team-profile-popover-role {
+    margin: 0.35rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0F766E;
+}
+
+.team-profile-popover-summary {
+    margin: 0.55rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #57534E;
+}
+
+.team-profile-popover-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
+    margin-top: 0.75rem;
+}
+
+.team-profile-popover-links a {
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+@keyframes teamProfilePopoverIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .team-profile-popover.is-open {
+        animation: none;
+    }
 }
 
 .bloomly-team-header {

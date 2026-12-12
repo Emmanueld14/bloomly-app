@@ -86,22 +86,23 @@
 /appointments/ /index.html 302
 /appointments/* /index.html 302
 
-# Members routing
-/members /members/ 301
-/members/ /members/index.html 200
+# Team profiles now open on /about/. Do not match /profile-setup.
+/members /about/ 301
+/members/ /about/ 301
+/members/* /about/ 301
 
 # Team profile routing - legacy routes
 /team /about/ 301
 /team/ /about/ 301
-/team/* /members/?id=:splat 301
+/team/* /about/ 301
 
 # Profile routing (legacy)
-/profile /members/ 301
-/profile/ /members/ 301
-/profile/* /members/?id=:splat 301
+/profile /about/ 301
+/profile/ /about/ 301
+/profile/* /about/ 301
 
 # People profile routing (legacy)
-/people /members/ 301
-/people/ /members/ 301
-/people/* /members/?id=:splat 301
+/people /about/ 301
+/people/ /about/ 301
+/people/* /about/ 301
 
