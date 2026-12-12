@@ -2338,7 +2338,27 @@ But I can start by being honest about my own story.`,
         popover.setAttribute('aria-modal', 'false');
         popover.tabIndex = -1;
         popover.hidden = true;
-        document.body.appendChild(popover);
+
+        const narrowQuery = window.matchMedia('(max-width: 899px)');
+
+        function teamPeopleFrame(grid) {
+            if (!grid) return null;
+            const parent = grid.parentElement;
+            if (parent && parent.classList.contains('team-page-people')) return parent;
+            const frame = document.createElement('div');
+            frame.className = 'team-page-people';
+            grid.parentNode.insertBefore(frame, grid);
+            frame.appendChild(grid);
+            return frame;
+        }
+
+        triggers.forEach((trigger) => {
+            const grid = trigger.closest('[data-team-grid]');
+            if (grid) teamPeopleFrame(grid);
+        });
+
+        const firstFrame = document.querySelector('.team-page-people');
+        (firstFrame || document.body).appendChild(popover);
 
         let activeTrigger = null;
 
@@ -2346,41 +2366,86 @@ But I can start by being honest about my own story.`,
             return Array.from(popover.querySelectorAll('button, a[href]')).filter((el) => !el.disabled);
         }
 
+        function clearPlacement() {
+            popover.style.marginTop = '';
+            popover.style.maxHeight = '';
+            popover.style.top = '';
+            popover.style.left = '';
+            document.querySelectorAll('.team-page-people').forEach((frame) => {
+                frame.classList.remove('is-popover-left', 'is-popover-right');
+            });
+        }
+
         function placePopover(anchor) {
-            const margin = 12;
-            const nav = document.querySelector('.navbar');
-            const navBottom = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
-            const minTop = Math.max(margin, navBottom + 8);
             const card = anchor.closest('.team-grid-card, .bloomly-team-item') || anchor;
-            const rect = card.getBoundingClientRect();
-            const width = popover.offsetWidth;
-            const height = popover.offsetHeight;
+            const grid = card.closest('[data-team-grid]');
+            const frame = teamPeopleFrame(grid);
+            const wasHidden = popover.hidden;
 
-            let top = rect.bottom + 10;
-            let originY = 'top';
-            if (top + height > window.innerHeight - margin) {
-                const above = rect.top - height - 10;
-                if (above >= minTop) {
-                    top = above;
-                    originY = 'bottom';
-                }
+            popover.hidden = true;
+            clearPlacement();
+            if (frame) frame.appendChild(popover);
+
+            if (!frame || !grid || narrowQuery.matches) {
+                if (card.parentNode) card.after(popover);
+                const nav = document.querySelector('.navbar');
+                const minTop = Math.max(16, nav ? nav.getBoundingClientRect().bottom + 8 : 16);
+                const available = Math.max(180, window.innerHeight - minTop - 16);
+                popover.style.maxHeight = `${Math.floor(available)}px`;
+                popover.hidden = wasHidden;
+                return;
             }
-            const maxTop = Math.max(minTop, window.innerHeight - height - margin);
-            top = Math.min(Math.max(top, minTop), maxTop);
 
-            let left = rect.left + (rect.width - width) / 2;
-            const maxLeft = window.innerWidth - width - margin;
-            left = Math.min(Math.max(left, margin), Math.max(margin, maxLeft));
+            const beforeGrid = grid.getBoundingClientRect();
+            const beforeCard = card.getBoundingClientRect();
+            const side = (beforeCard.left + beforeCard.width / 2) < (beforeGrid.left + beforeGrid.width / 2) - 4
+                ? 'left'
+                : 'right';
+            frame.classList.add(side === 'left' ? 'is-popover-left' : 'is-popover-right');
+            frame.appendChild(popover);
+            popover.hidden = false;
 
-            popover.style.top = `${Math.round(top)}px`;
-            popover.style.left = `${Math.round(left)}px`;
-            popover.style.transformOrigin = `center ${originY}`;
+            const gridRect = grid.getBoundingClientRect();
+            const cardRect = card.getBoundingClientRect();
+            const offset = Math.max(0, Math.round(cardRect.top - gridRect.top));
+            popover.style.marginTop = `${offset}px`;
+            if (wasHidden) popover.hidden = true;
+        }
+
+        function keepPopoverInView() {
+            const nav = document.querySelector('.navbar');
+            const minTop = Math.max(16, nav ? nav.getBoundingClientRect().bottom + 8 : 16);
+            const margin = 12;
+            if (narrowQuery.matches) {
+                const available = Math.max(180, window.innerHeight - minTop - margin);
+                popover.style.maxHeight = `${Math.floor(available)}px`;
+            }
+            const rect = popover.getBoundingClientRect();
+            const overflowBottom = rect.bottom - (window.innerHeight - margin);
+            let delta = 0;
+            if (overflowBottom > 1) delta = overflowBottom;
+            if (rect.top - delta < minTop - 1) delta = rect.top - minTop;
+            const overflowLeft = margin - rect.left;
+            const overflowRight = rect.right - (window.innerWidth - margin);
+            let deltaX = 0;
+            if (overflowLeft > 1) deltaX = -overflowLeft;
+            else if (overflowRight > 1) deltaX = overflowRight;
+            if (Math.abs(delta) > 1 || Math.abs(deltaX) > 1) {
+                const root = document.documentElement;
+                const previous = root.style.scrollBehavior;
+                root.style.scrollBehavior = 'auto';
+                window.scrollTo(window.scrollX + deltaX, window.scrollY + delta);
+                root.style.scrollBehavior = previous;
+            }
         }
 
         function closePopover(restoreFocus) {
             if (popover.hidden && !activeTrigger) return;
             popover.hidden = true;
             popover.classList.remove('is-open');
+            clearPlacement();
+            const frame = document.querySelector('.team-page-people');
+            if (frame) frame.appendChild(popover);
             if (activeTrigger) {
                 activeTrigger.setAttribute('aria-expanded', 'false');
                 if (restoreFocus) activeTrigger.focus();
@@ -2450,14 +2515,13 @@ But I can start by being honest about my own story.`,
             closeButton.addEventListener('click', () => closePopover(true));
             trigger.setAttribute('aria-expanded', 'true');
 
-            popover.hidden = false;
             popover.classList.remove('is-open');
-            popover.style.visibility = 'hidden';
             placePopover(trigger);
-            popover.style.visibility = '';
+            popover.hidden = false;
             void popover.offsetWidth;
             popover.classList.add('is-open');
             popover.focus({ preventScroll: true });
+            keepPopoverInView();
         }
 
         triggers.forEach((trigger) => {
@@ -2505,11 +2569,9 @@ But I can start by being honest about my own story.`,
             }
         });
 
-        const reposition = () => {
+        window.addEventListener('resize', () => {
             if (!popover.hidden && activeTrigger) placePopover(activeTrigger);
-        };
-        window.addEventListener('resize', reposition);
-        window.addEventListener('scroll', reposition, true);
+        });
     }
 
     // ========== Team Profile Page ==========
