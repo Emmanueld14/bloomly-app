@@ -65,6 +65,13 @@
 /content/blog/legacy.json
   Cache-Control: public, max-age=300
 
+# Homepage — revalidate so a featured or published story is not stuck on a static snapshot
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Team page — short cache while iterating
 /about/*
   Cache-Control: public, max-age=60, must-revalidate
