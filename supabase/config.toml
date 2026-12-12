@@ -9,6 +9,12 @@ verify_jwt = false
 [functions.notify-subscribers]
 verify_jwt = false
 
+[functions.send-account-welcome]
+verify_jwt = false
+
+[functions.unsubscribe-newsletter]
+verify_jwt = false
+
 [functions.appointments-settings]
 verify_jwt = false
 
