@@ -468,9 +468,6 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
             <a className="studio-text-link" href="https://bloomly.co.ke/" target="_blank" rel="noopener noreferrer">
               View live site
             </a>
-            <Link className="studio-text-link" href="/admin/posts/">
-              Desk
-            </Link>
             <button type="button" className="studio-text-link" onClick={() => void signOut()}>
               Sign out
             </button>
