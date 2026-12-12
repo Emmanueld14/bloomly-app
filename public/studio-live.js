@@ -25,12 +25,13 @@
       if (homeCards.length) fillHome(client, homeCards);
       if (grid) fillGrid(client, grid);
     }).catch(function () {
-      /* The static page stays as designed when the studio feed is unreachable. */
+      started = false;
     });
   }
 
   function selectPosts(flags) {
-    var columns = "id, title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, url, status, published, cover_image_url, updated_at";
+    var columns = "id, title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, url, status, published, published_at, cover_image_url, updated_at";
+    if (!flags || flags.featured !== false) columns += ", featured";
     if (!flags || flags.caption !== false) columns += ", cover_image_caption";
     if (!flags || flags.credit !== false) columns += ", cover_image_credit";
     return columns;
@@ -40,16 +41,19 @@
     function run(flags) {
       return build(client.from("posts").select(selectPosts(flags))).then(function (result) {
         var message = (result.error && result.error.message) || "";
+        if (flags.featured !== false && /featured/.test(message) && /column|schema cache/i.test(message)) {
+          return run({ featured: false, caption: flags.caption, credit: flags.credit });
+        }
         if (flags.caption !== false && /cover_image_caption/.test(message)) {
-          return run({ caption: false, credit: flags.credit });
+          return run({ featured: flags.featured, caption: false, credit: flags.credit });
         }
         if (flags.credit !== false && /cover_image_credit/.test(message)) {
-          return run({ caption: flags.caption, credit: false });
+          return run({ featured: flags.featured, caption: flags.caption, credit: false });
         }
         return result;
       });
     }
-    return run({ caption: true, credit: true });
+    return run({ featured: true, caption: true, credit: true });
   }
 
   function cardSlug(card) {
@@ -65,41 +69,77 @@
     return card.getAttribute("data-post-id") || "";
   }
 
+  function markUsed(used, post) {
+    var keys = format().storyMatchKeys(post);
+    keys.slugs.forEach(function (slug) { used[slug] = true; });
+    if (keys.id) used["id:" + keys.id] = true;
+  }
+
+  function alreadyUsed(used, post) {
+    var keys = format().storyMatchKeys(post);
+    if (keys.id && used["id:" + keys.id]) return true;
+    return keys.slugs.some(function (slug) { return used[slug]; });
+  }
+
+  function livePost(post) {
+    return !!(post && post.slug && post.published !== false);
+  }
+
+  function fillHero(nodeList, posts) {
+    var fmt = format();
+    var featured = [];
+    var rest = [];
+    for (var i = 0; i < posts.length; i += 1) {
+      if (!livePost(posts[i])) continue;
+      if (fmt.isFeatured(posts[i])) featured.push(posts[i]);
+      else rest.push(posts[i]);
+    }
+    var used = {};
+    var slot = 0;
+    var featuredSlots = Math.min(featured.length, nodeList.length, 3);
+    for (var f = 0; f < featured.length && slot < featuredSlots; f += 1) {
+      if (alreadyUsed(used, featured[f])) continue;
+      applyPostToCard(nodeList[slot], featured[f], slot === 0 ? 1400 : 960);
+      markUsed(used, featured[f]);
+      slot += 1;
+    }
+    for (var s = slot; s < nodeList.length && s < 3; s += 1) {
+      var slug = String(cardSlug(nodeList[s]) || "").toLowerCase();
+      var match = null;
+      for (var p = 0; p < posts.length; p += 1) {
+        if (!livePost(posts[p])) continue;
+        var keys = fmt.storyMatchKeys(posts[p]);
+        if (slug && keys.slugs.indexOf(slug) !== -1) {
+          match = posts[p];
+          break;
+        }
+      }
+      if (match && !alreadyUsed(used, match)) {
+        applyPostToCard(nodeList[s], match, 960);
+        markUsed(used, match);
+        continue;
+      }
+      var fallback = null;
+      var pool = featured.length ? rest : [];
+      for (var r = 0; r < pool.length; r += 1) {
+        if (alreadyUsed(used, pool[r])) continue;
+        fallback = pool[r];
+        break;
+      }
+      if (fallback) {
+        applyPostToCard(nodeList[s], fallback, 960);
+        markUsed(used, fallback);
+      }
+    }
+  }
+
   function fillHome(client, nodeList) {
     queryPosts(client, function (query) {
       return query.eq("status", "published").order("published_at", { ascending: false }).limit(GRID_LIMIT);
     })
       .then(function (result) {
         if (!result || result.error || !result.data) return;
-        var posts = result.data;
-        var fmt = format();
-        var cards = [];
-        for (var i = 0; i < nodeList.length; i += 1) {
-          cards.push({ postId: cardSlug(nodeList[i]), dbId: nodeList[i].getAttribute("data-db-id") || "" });
-        }
-        var plan = fmt.planStoryGrid(cards, posts, { limit: GRID_LIMIT });
-        plan.updates.forEach(function (update) {
-          applyPostToCard(nodeList[update.index], update.post, 1400);
-        });
-        var featured = null;
-        for (var p = 0; p < posts.length; p += 1) {
-          if (fmt.isFeatured(posts[p])) {
-            featured = posts[p];
-            break;
-          }
-        }
-        if (featured && nodeList[0]) {
-          var keys = fmt.storyMatchKeys(featured);
-          var leadSlug = String(cardSlug(nodeList[0]) || "").toLowerCase();
-          if (keys.slugs.indexOf(leadSlug) === -1) {
-            applyPostToCard(nodeList[0], featured, 1400);
-            var leadHref = canonicalCardHref(nodeList[0], featured);
-            for (var s = 1; s < nodeList.length; s += 1) {
-              var side = nodeList[s].querySelector("h3 a");
-              if (side && side.getAttribute("href") === leadHref) nodeList[s].style.display = "none";
-            }
-          }
-        }
+        fillHero(nodeList, result.data);
         var images = document.querySelectorAll(".home-feature-grid .story-cover img");
         for (var n = 0; n < images.length; n += 1) {
           if (n < 3) {
@@ -115,12 +155,7 @@
     format().paintCover(image, post, width || 960);
   }
 
-  function canonicalCardHref(card, post) {
-    var links = card.querySelectorAll("a");
-    for (var i = 0; i < links.length; i += 1) {
-      var href = links[i].getAttribute("href") || "";
-      if (href.indexOf("/blog/") === 0) return href;
-    }
+  function currentHref(post) {
     return format().storyHref(post);
   }
 
@@ -157,15 +192,45 @@
 
   function applyPostToCard(card, post, width) {
     if (!card || !post) return;
+    var fmt = format();
     if (post.id != null) card.setAttribute("data-db-id", String(post.id));
-    var href = canonicalCardHref(card, post);
+    if (post.slug) card.setAttribute("data-post-id", post.slug);
+    var href = currentHref(post);
     var links = card.querySelectorAll("a.story-cover, h3 a");
     for (var i = 0; i < links.length; i += 1) links[i].setAttribute("href", href);
     var image = card.querySelector(".story-cover img");
     if (image) applyCoverImage(image, post, width || 960);
     var heart = card.querySelector("[data-heart-for]");
     if (heart && post.slug) heart.setAttribute("data-heart-for", post.slug);
+    var category = fmt.categoryFor(post);
+    if (category && category.slug) card.setAttribute("data-category", category.slug);
+    var tag = card.querySelector(".tag-clay");
+    if (tag && category) tag.textContent = category.label;
+    var title = card.querySelector("h3 a");
+    if (title) title.textContent = post.title || "Untitled";
+    var blurb = String(post.excerpt || post.summary || "").trim();
+    var excerpt = card.querySelector("p.excerpt");
+    if (excerpt) {
+      if (blurb) excerpt.textContent = blurb;
+      else excerpt.remove();
+    } else if (blurb) {
+      var body = card.querySelector(".story-card-body, .blog-card-content");
+      var foot = card.querySelector(".story-card-foot");
+      var paragraph = document.createElement("p");
+      paragraph.className = card.classList.contains("blog-card") ? "excerpt blog-card-excerpt" : "excerpt";
+      paragraph.textContent = blurb;
+      if (body && foot && foot.parentNode === body) body.insertBefore(paragraph, foot);
+      else if (body) body.appendChild(paragraph);
+    }
+    var time = card.querySelector(".story-time");
+    if (time) {
+      var minutes = post.read_time_minutes || fmt.readingMinutes((post.content || "") + " " + blurb);
+      time.textContent = minutes + " min read";
+    }
+    var author = card.querySelector(".story-author");
+    if (author) author.textContent = fmt.authorFor(post);
     syncCardCaption(card, post);
+    card.style.display = "";
   }
 
   function markCoverLoading(grid) {
@@ -193,7 +258,7 @@
         var cards = [];
         for (var i = 0; i < nodes.length; i += 1) {
           cards.push({
-            postId: nodes[i].getAttribute("data-post-id") || "",
+            postId: nodes[i].getAttribute("data-post-id") || cardSlug(nodes[i]),
             dbId: nodes[i].getAttribute("data-db-id") || "",
           });
         }
@@ -208,17 +273,39 @@
             removed += 1;
           }
         });
-        if (plan.inserts.length) {
-          var html = plan.inserts.map(function (post, index) {
+        function domClaims(post) {
+          var keys = fmt.storyMatchKeys(post);
+          var current = grid.querySelectorAll(".blog-card");
+          for (var n = 0; n < current.length; n += 1) {
+            var postId = String(current[n].getAttribute("data-post-id") || cardSlug(current[n]) || "").trim().toLowerCase();
+            var dbId = current[n].getAttribute("data-db-id") || "";
+            if (keys.id && dbId && dbId === keys.id) return true;
+            if (postId && keys.slugs.indexOf(postId) !== -1) return true;
+          }
+          return false;
+        }
+        var queued = {};
+        var fresh = [];
+        plan.inserts.forEach(function (post) {
+          if (!post || !post.slug || domClaims(post)) return;
+          var keys = fmt.storyMatchKeys(post);
+          if (keys.slugs.some(function (slug) { return queued[slug]; })) return;
+          if (keys.id && queued["id:" + keys.id]) return;
+          keys.slugs.forEach(function (slug) { queued[slug] = true; });
+          if (keys.id) queued["id:" + keys.id] = true;
+          fresh.push(post);
+        });
+        if (fresh.length) {
+          var html = fresh.map(function (post, index) {
             return fmt.cardHtml(post, { eager: index < 3 });
           }).join("");
           grid.insertAdjacentHTML("afterbegin", html);
         }
         markCoverLoading(grid);
-        if (plan.inserts.length || removed) {
+        if (fresh.length || removed) {
           document.dispatchEvent(new CustomEvent("bloomly:stories-updated"));
         }
-        fillHearts(client, plan.inserts.map(function (post) { return post.slug; }).filter(Boolean));
+        fillHearts(client, fresh.map(function (post) { return post.slug; }).filter(Boolean));
       })
       .catch(function () {});
   }
@@ -246,6 +333,12 @@
   } else {
     boot();
   }
+  var tries = 0;
+  var timer = window.setInterval(function () {
+    tries += 1;
+    boot();
+    if (liveClient || tries > 80) window.clearInterval(timer);
+  }, 50);
 
   window.addEventListener("storage", function (event) {
     if (event.key !== "bloomly:stories-revision" || !liveClient) return;

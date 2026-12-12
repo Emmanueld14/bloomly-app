@@ -234,6 +234,24 @@ a:hover {
     display: flex;
     align-items: center;
     gap: 0.85rem;
+    min-height: 1.75rem;
+}
+
+html.bloomly-auth-pending .nav-auth,
+html.bloomly-auth-in .nav-auth {
+    min-width: var(--bloomly-auth-slot, 7.5rem);
+}
+
+html.bloomly-auth-admin.bloomly-auth-pending .nav-auth,
+html.bloomly-auth-admin.bloomly-auth-in .nav-auth {
+    min-width: var(--bloomly-auth-slot, 11.75rem);
+}
+
+.nav-auth-pending {
+    display: block;
+    width: var(--bloomly-auth-slot, 11.75rem);
+    height: 1.75rem;
+    flex: 0 0 auto;
 }
 
 .nav-auth > [data-bloomly-auth-item],

@@ -215,6 +215,9 @@
         if (searchInput && searchQuery) searchInput.value = searchQuery;
 
         document.addEventListener('bloomly:stories-updated', () => {
+            if (activeCategory === 'all' && !searchQuery) {
+                visibleCount = Math.max(visibleCount, allCards().length);
+            }
             render();
         });
 
@@ -323,7 +326,7 @@
         if (window.BloomlyFormat) return Promise.resolve();
         return new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = '/public/studio-format.js?v=20261212story5';
+            script.src = '/public/studio-format.js?v=20261212live1';
             script.onload = () => resolve();
             script.onerror = () => reject(new Error('format'));
             document.head.appendChild(script);
@@ -399,7 +402,7 @@
         }
         if (document.querySelector('script[data-bloomly-auth-nav]')) return;
         const script = document.createElement('script');
-        script.src = '/public/auth-nav.js?v=20261211editorial';
+        script.src = '/public/auth-nav.js?v=20261212auth1';
         script.defer = true;
         script.setAttribute('data-bloomly-auth-nav', 'true');
         document.head.appendChild(script);

@@ -349,6 +349,14 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
     };
   }, [loadDesk, mode, params, supabase]);
 
+  function touchStories() {
+    try {
+      localStorage.setItem("bloomly:stories-revision", String(Date.now()));
+    } catch {
+      /* A private window can block storage. The next public load still fetches with no-store. */
+    }
+  }
+
   async function clearOtherFeatured(keepId: number | null) {
     const { data } = await supabase.from("posts").select("id, tags").contains("tags", ["featured"]);
     for (const row of data || []) {
@@ -416,6 +424,7 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
     if (!captionColumn) delete body.cover_image_caption;
     if (!creditColumn) delete body.cover_image_credit;
     const saved = await writePost(supabase, body, form.id, columns);
+    touchStories();
     if (intent === "publish" && form.notifyReaders && !form.notifiedAt) {
       let message = "Story email skipped. The notifier did not answer.";
       try {
@@ -657,6 +666,7 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
                                         : "Marked for the homepage. It appears there once the story is published."
                                       : "Removed from the homepage hero."
                                   );
+                                  touchStories();
                                   await loadDesk();
                                 })();
                               }}
@@ -1015,11 +1025,7 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
                           setErrors({ stories: deleteError.message });
                           return;
                         }
-                        try {
-                          localStorage.setItem("bloomly:stories-revision", String(Date.now()));
-                        } catch {
-                          /* A private window can block storage. The next /blog/ load still reconciles. */
-                        }
+                        touchStories();
                         setNotice("Story deleted.");
                         await loadDesk();
                         return;

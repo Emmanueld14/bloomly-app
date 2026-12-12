@@ -254,9 +254,13 @@
   }
 
   function storyHref(post) {
+    var slug = String((post && post.slug) || "").trim();
     var url = String((post && post.url) || "");
-    if (url.indexOf("/blog/") === 0) return url.charAt(url.length - 1) === "/" ? url : url + "/";
-    var slug = (post && post.slug) || "";
+    var blog = url.match(/\/blog\/([^/?#]+)/);
+    if (blog && slug && decodeURIComponent(blog[1]).replace(/\/+$/, "").toLowerCase() === slug.toLowerCase()) {
+      return url.charAt(url.length - 1) === "/" ? url : url + "/";
+    }
+    if (!slug) return "/blog/";
     return "/story/?slug=" + encodeURIComponent(slug);
   }
 
