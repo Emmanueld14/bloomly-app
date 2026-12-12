@@ -72,6 +72,21 @@
 /get-involved /get-involved/index.html 200
 /get-involved/ /get-involved/index.html 200
 
+# Programmes spelling and unfinished programme pages
+/programmes /programs/ 301
+/programmes/ /programs/ 301
+/programmes/* /programs/ 301
+/programs/academic-growth /programs/ 302
+/programs/academic-growth/ /programs/ 302
+/programs/leadership-development /programs/ 302
+/programs/leadership-development/ /programs/ 302
+/programs/mental-wellness-circle /programs/ 302
+/programs/mental-wellness-circle/ /programs/ 302
+/programs/peer-support /programs/ 302
+/programs/peer-support/ /programs/ 302
+/programs/university-prep /programs/ 302
+/programs/university-prep/ /programs/ 302
+
 # Resources routing
 /resources /resources/index.html 200
 /resources/ /resources/index.html 200
