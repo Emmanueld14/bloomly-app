@@ -141,9 +141,30 @@
   }
 
   function coverLine(post) {
-    var caption = String((post && post.cover_image_caption) || "").trim();
-    if (caption) return caption;
-    return String((post && (post.summary || post.excerpt)) || "").trim();
+    return String((post && post.cover_image_caption) || "").trim();
+  }
+
+  function coverCredit(post) {
+    return String((post && post.cover_image_credit) || "").trim();
+  }
+
+  function bareImageUrl(url) {
+    return String(url || "").split("?")[0];
+  }
+
+  function paintCover(image, post, width) {
+    if (!image || !post) return;
+    var choice = coverChoice(post, width || 960);
+    var current = image.getAttribute("src") || "";
+    if (choice.custom && bareImageUrl(current) === bareImageUrl(choice.url)) {
+      image.removeAttribute("srcset");
+      return;
+    }
+    var next = versionedCoverUrl(choice.url, current, post.updated_at);
+    if (choice.custom && next.indexOf("images.unsplash.com/") !== -1) return;
+    image.src = next;
+    if (!choice.custom && choice.srcset) image.setAttribute("srcset", choice.srcset);
+    else image.removeAttribute("srcset");
   }
 
   function coverChoice(post, width) {
@@ -403,12 +424,12 @@
     var minutes = post.read_time_minutes || readingMinutes((post.content || "") + " " + (post.excerpt || post.summary || ""));
     var href = storyHref(post);
     var slug = escapeHtml(post.slug || "");
-    var line = coverLine(post);
-    var captionHtml = line ? '<figcaption class="story-photo-caption">' + escapeHtml(line) + "</figcaption>" : "";
+    var caption = coverLine(post);
+    var credit = coverCredit(post);
+    var captionHtml = caption ? '<figcaption class="story-photo-caption">' + escapeHtml(caption) + "</figcaption>" : "";
+    var creditHtml = credit ? '<figcaption class="story-photo-credit">' + escapeHtml(credit) + "</figcaption>" : "";
     var blurb = String((post && (post.excerpt || post.summary)) || "").trim();
-    var excerptHtml = blurb && blurb !== line
-      ? '<p class="excerpt blog-card-excerpt">' + escapeHtml(blurb) + "</p>"
-      : "";
+    var excerptHtml = blurb ? '<p class="excerpt blog-card-excerpt">' + escapeHtml(blurb) + "</p>" : "";
     var dbId = post && post.id != null && String(post.id) !== "" ? ' data-db-id="' + escapeHtml(String(post.id)) + '"' : "";
     var imageOpts = { width: 960, sizes: "(max-width: 800px) 100vw, 33vw" };
     if (opts.eager) imageOpts.eager = true;
@@ -416,6 +437,7 @@
       '<article class="blog-card" data-post-id="' + slug + '"' + dbId + ' data-category="' + escapeHtml(category.slug) + '">' +
         '<a class="story-cover" href="' + escapeHtml(href) + '" tabindex="-1">' + coverImgHtml(post, imageOpts) + "</a>" +
         captionHtml +
+        creditHtml +
         '<div class="blog-card-content">' +
           '<div class="story-card-top">' +
             '<span class="tag-clay">' + escapeHtml(category.label) + "</span>" +
@@ -449,6 +471,8 @@
     fallbackPhoto: fallbackPhoto,
     photoById: photoById,
     coverLine: coverLine,
+    coverCredit: coverCredit,
+    paintCover: paintCover,
     coverChoice: coverChoice,
     coverImgHtml: coverImgHtml,
     storyMatchKeys: storyMatchKeys,

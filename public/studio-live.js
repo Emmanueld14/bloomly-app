@@ -29,19 +29,27 @@
     });
   }
 
-  function selectPosts(withCaption) {
+  function selectPosts(flags) {
     var columns = "id, title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, url, status, published, cover_image_url, updated_at";
-    return withCaption ? columns + ", cover_image_caption" : columns;
+    if (!flags || flags.caption !== false) columns += ", cover_image_caption";
+    if (!flags || flags.credit !== false) columns += ", cover_image_credit";
+    return columns;
   }
 
   function queryPosts(client, build) {
-    function run(withCaption) {
-      return build(client.from("posts").select(selectPosts(withCaption))).then(function (result) {
-        if (withCaption && result.error && /cover_image_caption/.test(result.error.message || "")) return run(false);
+    function run(flags) {
+      return build(client.from("posts").select(selectPosts(flags))).then(function (result) {
+        var message = (result.error && result.error.message) || "";
+        if (flags.caption !== false && /cover_image_caption/.test(message)) {
+          return run({ caption: false, credit: flags.credit });
+        }
+        if (flags.credit !== false && /cover_image_credit/.test(message)) {
+          return run({ caption: flags.caption, credit: false });
+        }
         return result;
       });
     }
-    return run(true);
+    return run({ caption: true, credit: true });
   }
 
   function cardSlug(card) {
@@ -104,12 +112,7 @@
   }
 
   function applyCoverImage(image, post, width) {
-    var fmt = format();
-    var choice = fmt.coverChoice(post, width || 960);
-    var next = fmt.versionedCoverUrl(choice.url, image.getAttribute("src") || "", post.updated_at);
-    image.src = next;
-    if (choice.srcset && next.indexOf("images.unsplash.com/") !== -1) image.setAttribute("srcset", choice.srcset);
-    else image.removeAttribute("srcset");
+    format().paintCover(image, post, width || 960);
   }
 
   function canonicalCardHref(card, post) {
@@ -121,30 +124,33 @@
     return format().storyHref(post);
   }
 
-  function syncCardCaption(card, post) {
-    var text = format().coverLine(post);
+  function syncFigcaption(card, className, text) {
     var existing = null;
     for (var i = 0; i < card.children.length; i += 1) {
       var child = card.children[i];
-      if (child.tagName === "FIGCAPTION" && child.classList.contains("story-photo-caption")) {
+      if (child.tagName === "FIGCAPTION" && child.classList.contains(className)) {
         existing = child;
         break;
       }
     }
     if (!text) {
       if (existing) existing.remove();
-    } else {
-      if (!existing) {
-        existing = document.createElement("figcaption");
-        existing.className = "story-photo-caption";
-        var content = card.querySelector(".blog-card-content, .story-card-body");
-        if (content) card.insertBefore(existing, content);
-        else card.appendChild(existing);
-      }
-      existing.textContent = text;
+      return;
     }
-    var excerpt = card.querySelector(".excerpt");
-    if (excerpt) excerpt.hidden = !!(text && excerpt.textContent.trim() === text);
+    if (!existing) {
+      existing = document.createElement("figcaption");
+      existing.className = className;
+      var content = card.querySelector(".blog-card-content, .story-card-body");
+      if (content) card.insertBefore(existing, content);
+      else card.appendChild(existing);
+    }
+    existing.textContent = text;
+  }
+
+  function syncCardCaption(card, post) {
+    var fmt = format();
+    syncFigcaption(card, "story-photo-caption", fmt.coverLine(post));
+    syncFigcaption(card, "story-photo-credit", fmt.coverCredit(post));
   }
 
   function applyPostToCard(card, post, width) {

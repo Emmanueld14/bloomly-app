@@ -1185,7 +1185,8 @@ a:hover {
 }
 
 .story-hero-photo figcaption,
-.story-photo-caption {
+.story-photo-caption,
+.story-photo-credit {
     margin-top: 0.5rem;
     color: var(--color-gray-600, #78716c);
     font-size: 0.85rem;

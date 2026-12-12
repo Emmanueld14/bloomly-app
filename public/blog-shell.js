@@ -342,37 +342,43 @@
                 const client = results[0];
                 const fmt = window.BloomlyFormat;
                 if (!client || !fmt) return null;
-                function load(withCaption) {
+                function load(flags) {
                     let columns = 'id, slug, title, excerpt, summary, category, category_slug, tags, cover_image_url, updated_at, status';
-                    if (withCaption) columns += ', cover_image_caption';
+                    if (flags.caption !== false) columns += ', cover_image_caption';
+                    if (flags.credit !== false) columns += ', cover_image_credit';
                     return client.from('posts').select(columns).eq('status', 'published').in('slug', [slug, slug + '-']).then((result) => {
-                        if (withCaption && result.error && /cover_image_caption/.test(result.error.message || '')) return load(false);
+                        const message = (result.error && result.error.message) || '';
+                        if (flags.caption !== false && /cover_image_caption/.test(message)) return load({ caption: false, credit: flags.credit });
+                        if (flags.credit !== false && /cover_image_credit/.test(message)) return load({ caption: flags.caption, credit: false });
                         return result;
                     });
                 }
-                return load(true);
+                return load({ caption: true, credit: true });
             }).then((result) => {
                 if (!result || result.error || !result.data || !result.data.length) return;
                 const exact = result.data.filter((row) => String(row.slug || '').toLowerCase() === slug);
                 const post = exact[0] || result.data[0];
                 const fmt = window.BloomlyFormat;
-                const choice = fmt.coverChoice(post, 1600);
-                const next = fmt.versionedCoverUrl(choice.url, image.getAttribute('src') || '', post.updated_at);
-                image.src = next;
-                if (choice.srcset && next.indexOf('images.unsplash.com/') !== -1) image.setAttribute('srcset', choice.srcset);
-                else image.removeAttribute('srcset');
-                const caption = fmt.coverLine ? fmt.coverLine(post) : String(post.cover_image_caption || post.summary || post.excerpt || '').trim();
-                let cap = figure.querySelector('figcaption');
-                if (!caption) {
-                    if (cap) cap.remove();
-                    return;
+                if (fmt.paintCover) fmt.paintCover(image, post, 1600);
+                function placeLine(className, text) {
+                    let node = null;
+                    const lines = figure.querySelectorAll('figcaption');
+                    for (let i = 0; i < lines.length; i += 1) {
+                        if (lines[i].classList.contains(className)) node = lines[i];
+                    }
+                    if (!text) {
+                        if (node) node.remove();
+                        return;
+                    }
+                    if (!node) {
+                        node = document.createElement('figcaption');
+                        node.className = className;
+                        figure.appendChild(node);
+                    }
+                    node.textContent = text;
                 }
-                if (!cap) {
-                    cap = document.createElement('figcaption');
-                    cap.className = 'story-photo-caption';
-                    figure.appendChild(cap);
-                }
-                cap.textContent = caption;
+                placeLine('story-photo-caption', fmt.coverLine ? fmt.coverLine(post) : String(post.cover_image_caption || '').trim());
+                placeLine('story-photo-credit', fmt.coverCredit ? fmt.coverCredit(post) : String(post.cover_image_credit || '').trim());
             }).catch(() => {});
         };
 
