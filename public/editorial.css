@@ -443,6 +443,20 @@ a:hover {
     text-align: center;
 }
 
+.reading-progress {
+    top: var(--bloomly-nav-offset, 5.375rem);
+    z-index: 1001;
+}
+
+.form-message.is-success {
+    margin-top: 0.85rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.9rem;
+    background: #E7F3F1;
+    color: #115E59;
+    line-height: 1.5;
+}
+
 .article-content .article-body .story-inline-photo,
 .story-reader .article-body .story-inline-photo {
     margin: 2rem auto;
@@ -1233,9 +1247,65 @@ select:focus-visible,
         justify-content: space-between;
     }
 
+    .nav-share {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
     .mobile-menu-toggle {
         display: flex;
         margin-left: auto;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .blog-category-pill {
+        min-height: 44px;
+        padding: 0.55rem 1rem;
+    }
+
+    .story-card h3 a,
+    .blog-card h3 a,
+    .home-feature-grid h3 a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .post-breadcrumb a,
+    .article-breadcrumb a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .programs-soon-links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .team-profile-popover-close {
+        width: 44px;
+        height: 44px;
+    }
+
+    .team-grid-profile {
+        min-height: 44px;
+        padding: 0.7rem 1.15rem;
+    }
+
+    .footer-section a:not(.footer-helpline) {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        margin-bottom: 0;
+    }
+
+    .intake-form button[type="submit"] {
+        min-height: 44px;
     }
 
     .home-feature-grid,
@@ -1339,4 +1409,41 @@ select:focus-visible,
 
 .programs-soon-links a:hover {
     color: #115E59;
+}
+
+.not-found-page {
+    background: #FAF9F6;
+}
+
+.not-found-section {
+    padding: 8.5rem 0 4.5rem;
+}
+
+.not-found-kicker {
+    color: #78716C;
+    letter-spacing: 0.14em;
+    font-weight: 600;
+}
+
+.not-found-section h1 {
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 500;
+    color: #1C1917;
+}
+
+.not-found-copy {
+    color: #57534E;
+}
+
+.not-found-actions .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.not-found-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
 }

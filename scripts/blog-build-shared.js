@@ -117,6 +117,7 @@ function loadSupabasePosts() {
                 summary: post.metadata.summary || '',
                 emoji: post.metadata.emoji || '💜',
                 author: post.metadata.author || 'Manuel Muhunami',
+                coverImage: post.metadata.coverImage || post.metadata.featuredImage || '',
                 published: true,
                 source: post.metadata.source || 'supabase',
             },
@@ -153,6 +154,7 @@ function loadPublishedPosts() {
                         summary: metadata.summary || '',
                         emoji: metadata.emoji || '💜',
                         author: metadata.author || 'Manuel Muhunami',
+                        coverImage: metadata.coverImage || metadata.featuredImage || '',
                         published: true,
                         source: 'markdown',
                     },
@@ -354,6 +356,47 @@ function applyFastBlogScripts(html) {
         );
 }
 
+function shareBlurb(value) {
+    const clean = String(value || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return 'A story on Bloomly for young people in Kenya.';
+    if (clean.length <= 160) return clean;
+    const cut = clean.slice(0, 157);
+    const space = cut.lastIndexOf(' ');
+    return (space > 80 ? cut.slice(0, space) : cut).replace(/[.,;:]+$/, '') + '…';
+}
+
+function buildShareMetaHtml({ title, description, image, url, type, alt }) {
+    const safeTitle = escapeHtml(title);
+    const safeDescription = escapeHtml(shareBlurb(description));
+    const picture = String(image || '').trim();
+    const safeImage = escapeHtml(/^https?:\/\//i.test(picture) ? picture : 'https://bloomly.co.ke/og-image.png');
+    const safeUrl = escapeHtml(url);
+    const safeType = escapeHtml(type || 'website');
+    const safeAlt = escapeHtml(alt || title);
+    return `<!-- bloomly:share-meta:start -->
+    <meta name="description" content="${safeDescription}">
+    <meta property="og:title" content="${safeTitle}">
+    <meta property="og:description" content="${safeDescription}">
+    <meta property="og:type" content="${safeType}">
+    <meta property="og:url" content="${safeUrl}">
+    <meta property="og:image" content="${safeImage}">
+    <meta property="og:image:alt" content="${safeAlt}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${safeTitle}">
+    <meta name="twitter:description" content="${safeDescription}">
+    <meta name="twitter:image" content="${safeImage}">
+    <!-- bloomly:share-meta:end -->`;
+}
+
+function existingStoryCover(slug) {
+    const file = path.join(root, 'blog', slug, 'index.html');
+    if (!fs.existsSync(file)) return '';
+    const html = fs.readFileSync(file, 'utf8');
+    const match = html.match(/property="og:image" content="([^"]+)"/);
+    if (!match || match[1].endsWith('/og-image.png')) return '';
+    return match[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+}
+
 function buildShareSectionHtml(title, canonicalUrl) {
     const encodedTitle = encodeURIComponent(title);
     const encodedUrl = encodeURIComponent(canonicalUrl);
@@ -400,6 +443,9 @@ module.exports = {
     BLOG_CSS_VERSION,
     applyFastBlogHead,
     applyFastBlogScripts,
+    buildShareMetaHtml,
+    existingStoryCover,
+    shareBlurb,
     buildShareSectionHtml,
     buildRelatedPostsHtml,
 };

@@ -61,9 +61,18 @@
         });
     }
 
+    function syncNavOffset() {
+        if (!navbar) return;
+        const height = Math.round(navbar.getBoundingClientRect().height);
+        if (height > 0) {
+            document.documentElement.style.setProperty('--bloomly-nav-offset', height + 'px');
+        }
+    }
+
     function handleNavbarScroll() {
         if (!navbar) return;
         navbar.classList.toggle('scrolled', window.scrollY > 20);
+        syncNavOffset();
     }
 
     function closeMobileMenu() {
@@ -104,7 +113,9 @@
     function init() {
         setActiveNavLink();
         handleNavbarScroll();
+        syncNavOffset();
         ensureAuthNav();
+        window.addEventListener('resize', syncNavOffset);
 
         if (navLinks && !navLinks.getAttribute('aria-label')) {
             navLinks.setAttribute('aria-label', 'Primary');

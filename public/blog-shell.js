@@ -266,6 +266,7 @@
 
         function measure() {
             const navH = headerOffset();
+            document.documentElement.style.setProperty('--bloomly-nav-offset', navH + 'px');
             track.style.top = navH + 'px';
             track.style.zIndex = '990';
             bar.style.top = '';

@@ -50,7 +50,7 @@ async function fetchPublishedPosts(url, key) {
     const query = new URL(`${url.replace(/\/$/, '')}/rest/v1/posts`);
     query.searchParams.set(
         'select',
-        'slug,title,created_at,updated_at,category,category_slug,excerpt,summary,emoji,content,content_html,takeaways,read_time_minutes,content_type,published,status'
+        'slug,title,created_at,updated_at,category,category_slug,excerpt,summary,emoji,content,content_html,takeaways,read_time_minutes,content_type,published,status,cover_image_url'
     );
     query.searchParams.set('or', '(published.eq.true,status.eq.published)');
     query.searchParams.set('order', 'created_at.desc');
@@ -99,6 +99,7 @@ function mapBlogPost(row) {
             summary: summary.slice(0, 220),
             emoji: row.emoji || '💜',
             author: 'Manuel Muhunami',
+            coverImage: /^https?:\/\//i.test(String(row.cover_image_url || '')) ? String(row.cover_image_url).trim() : '',
             published: true,
             source: 'supabase',
         },

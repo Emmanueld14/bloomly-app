@@ -13,6 +13,9 @@ const {
     normalizeAuthorName,
     applyFastBlogHead,
     applyFastBlogScripts,
+    buildShareMetaHtml,
+    existingStoryCover,
+    shareBlurb,
     buildShareSectionHtml,
     buildRelatedPostsHtml,
 } = require('./blog-build-shared');
@@ -33,11 +36,23 @@ function buildPostPage(post, template, allPosts) {
     const readTime = estimateReadTime(post.body);
     const canonical = `https://bloomly.co.ke/blog/${slug}/`;
     const related = buildRelatedPostsHtml(slug, category, allPosts);
+    const shareMeta = buildShareMetaHtml({
+        title: `${title} - Bloomly Blog`,
+        description: shareBlurb(post.metadata.summary),
+        image: post.metadata.coverImage || existingStoryCover(slug),
+        url: canonical,
+        type: 'article',
+        alt: title,
+    });
 
     let html = template
         .replace(
             '<link rel="canonical" href="https://bloomly.co.ke/blog/">',
             `<link rel="canonical" href="${canonical}">`
+        )
+        .replace(
+            /<meta property="og:image" content="https:\/\/bloomly\.co\.ke\/og-image\.png">\s*<meta property="og:image:width" content="1200">\s*<meta property="og:image:height" content="630">\s*<meta property="og:image:alt" content="[^"]*">/,
+            shareMeta
         )
         .replace(
             '<title>Loading... - Bloomly Blog</title>',
@@ -121,4 +136,4 @@ function main() {
     console.log(`✅ Generated ${created} static blog post page(s) under /blog/{slug}/`);
 }
 
-main();
+if (require.main === module) main();
