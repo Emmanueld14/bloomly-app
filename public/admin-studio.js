@@ -105,7 +105,7 @@
           author: "Manuel Muhunami",
           tags: ["cover:sage"],
           read_time_minutes: 1,
-          url: "/story/?slug=notes-from-a-quieter-week",
+          url: "/story/notes-from-a-quieter-week",
           published_at: null,
           updated_at: "2026-12-09T07:00:00.000Z",
           created_at: "2026-12-09T07:00:00.000Z",
@@ -914,7 +914,7 @@
       : uniqueSlug(F().slugify(record.title), keepId);
     slugJob.then(function (slug) {
       record.slug = slug;
-      record.url = story.url && story.url.indexOf("/blog/") === 0 ? story.url : "/story/?slug=" + encodeURIComponent(slug);
+      record.url = story.url && story.url.indexOf("/blog/") === 0 ? story.url : "/story/" + encodeURIComponent(slug);
       var featuredJob = record.featured || story.featured ? clearOtherFeatured(keepId) : Promise.resolve();
       if (intent !== "publish") record.featured = story.featured;
       var shouldMail = intent === "publish" && story.notifyReaders && !story.notified_at;

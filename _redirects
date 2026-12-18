@@ -46,6 +46,10 @@
 /blog/index.html /blog/index.html 200
 /blog/:slug /blog/:slug/ 301
 
+# Story reader. One shell for /story/deep-waters. Do not rewrite /story/index.html onto itself.
+/story/:slug /story/index.html 200
+/story/:slug/ /story/index.html 200
+
 # Legacy blog-post path (no slug)
 /blog-post /blog-post/index.html 200
 /blog-post/ /blog-post/index.html 200

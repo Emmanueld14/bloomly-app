@@ -417,7 +417,7 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
       cover_image_caption: form.caption.trim() || null,
       cover_image_credit: form.credit.trim() || null,
       published_at: status === "published" ? form.publishedAt || new Date().toISOString() : form.publishedAt,
-      url: form.url.startsWith("/blog/") ? form.url : `/story/?slug=${encodeURIComponent(slug)}`,
+      url: form.url.startsWith("/blog/") ? form.url : `/story/${encodeURIComponent(slug)}`,
       updated_at: new Date().toISOString(),
     };
     const body: Record<string, unknown> = { ...payload };

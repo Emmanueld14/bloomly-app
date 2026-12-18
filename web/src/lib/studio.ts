@@ -120,9 +120,14 @@ export function studioAuthor(post: { author_anonymous?: boolean | null; author?:
 }
 
 export function studioHref(post: { url?: string | null; slug?: string | null }) {
+  const slug = (post.slug || "").trim();
   const url = post.url || "";
-  if (url.startsWith("/blog/")) return url.endsWith("/") ? url : `${url}/`;
-  return `/story/?slug=${encodeURIComponent(post.slug || "")}`;
+  const blog = url.match(/\/blog\/([^/?#]+)/);
+  if (blog && slug && decodeURIComponent(blog[1]).replace(/\/+$/, "").toLowerCase() === slug.toLowerCase()) {
+    return url.endsWith("/") ? url : `${url}/`;
+  }
+  if (!slug) return "/blog/";
+  return `/story/${encodeURIComponent(slug)}`;
 }
 
 export function studioWithTags(

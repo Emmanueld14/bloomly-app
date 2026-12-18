@@ -17,6 +17,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://bloomly.co.ke/blog/">
     <link rel="canonical" href="https://bloomly.co.ke/blog/">
+    <link rel="alternate" type="application/rss+xml" href="/rss.xml">
     <meta property="og:image" content="https://bloomly.co.ke/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Bloomly Blog | Mental Health Stories &amp; Guides for Kenyan Youth">
@@ -28,7 +29,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <title>Bloomly Blog | Mental Health Stories & Guides for Kenyan Youth</title>
     <link rel="stylesheet" href="/public/blog-page.css?v=20261212story5">
-    <link rel="stylesheet" href="/public/editorial.css?v=20261212slot">
+    <link rel="stylesheet" href="/public/editorial.css?v=20261218reader">
 </head>
 <body>
     <!-- Navigation -->
@@ -88,14 +89,14 @@
                 <div class="blog-grid" id="blogGrid" data-static-blog-grid="true" data-static-ids="compound-rejection,deep-waters,circles,vive-tu-vida,not-lonely-just-learning,the-beauty-of-imperfection,built-different-and-proud-of-it,when-effort-turned-into-exhaustion,its-okay-to-reflect,is-it-really-the-phone-or-is-it-something-deeper,i-dont-know-anymore,do-you-still-feel-too-attached,feel-like-giving-up-you-arent-alone,new-year-new-me">
                     <!-- bloomly:blog-posts:start -->
                     <article class="blog-card" data-post-id="compound-rejection" data-db-id="25" data-category="reflections">
-                        <a class="story-cover" href="/story/?slug=compound-rejection" aria-hidden="true" tabindex="-1"><img src="https://xmhyjttyarskimsxcfhl.supabase.co/storage/v1/object/public/blog-images/covers/1797085167176-rx3r85.jpg" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="eager" fetchpriority="high" decoding="async" width="1600" height="1000"></a>
+                        <a class="story-cover" href="/story/compound-rejection" aria-hidden="true" tabindex="-1"><img src="https://xmhyjttyarskimsxcfhl.supabase.co/storage/v1/object/public/blog-images/covers/1797085167176-rx3r85.jpg" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="eager" fetchpriority="high" decoding="async" width="1600" height="1000"></a>
                         <figcaption class="story-photo-meta">Turmoil &amp; Confusion · Anirudh, Unsplash</figcaption>
                         <div class="blog-card-content">
                             <div class="story-card-top">
                                 <span class="tag-clay">Reflections</span>
                                 <span class="story-time">1 min read</span>
                             </div>
-                            <h3><a href="/story/?slug=compound-rejection">Compound Rejection</a></h3>
+                            <h3><a href="/story/compound-rejection">Compound Rejection</a></h3>
                             <p class="excerpt blog-card-excerpt">It hits different when everything stalls at once—watching someone else get the future you prayed for.</p>
                             <div class="story-card-foot">
                                 <span class="story-author">Manuel Muhunami</span>
@@ -104,14 +105,14 @@
                         </div>
                     </article>
                     <article class="blog-card" data-post-id="deep-waters" data-db-id="23" data-category="reflections">
-                        <a class="story-cover" href="/story/?slug=deep-waters" aria-hidden="true" tabindex="-1"><img src="/public/covers/deep-waters.jpg" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="eager" fetchpriority="high" decoding="async" width="1600" height="1000"></a>
+                        <a class="story-cover" href="/story/deep-waters" aria-hidden="true" tabindex="-1"><img src="/public/covers/deep-waters.jpg" sizes="(max-width: 800px) 100vw, 33vw" alt="" loading="eager" fetchpriority="high" decoding="async" width="1600" height="1000"></a>
                         <figcaption class="story-photo-meta">Deep ocean water surface · Jonas Allert, Unsplash</figcaption>
                         <div class="blog-card-content">
                             <div class="story-card-top">
                                 <span class="tag-clay">Reflections</span>
                                 <span class="story-time">1 min read</span>
                             </div>
-                            <h3><a href="/story/?slug=deep-waters">Deep Waters</a></h3>
+                            <h3><a href="/story/deep-waters">Deep Waters</a></h3>
                             <p class="excerpt blog-card-excerpt">A reflective piece comparing emotions to deep waters, exploring emotional control, self-awareness, and the gradual process of understanding and managing one’s inner strug</p>
                             <div class="story-card-foot">
                                 <span class="story-author">Manuel Muhunami</span>
@@ -360,6 +361,16 @@
                 <div class="footer-section footer-brand">
                     <h4>Bloomly</h4>
                     <p>A calm editorial home for Kenyan teens and youth — honest stories, careful programmes, and a community that reads before it publishes.</p>
+                    <form class="newsletter-form" data-newsletter-form novalidate>
+                        <label class="newsletter-label">
+                            Email
+                            <div class="newsletter-input">
+                                <input type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+                                <button type="submit" class="btn btn-primary">Subscribe</button>
+                            </div>
+                        </label>
+                        <span class="form-message" data-newsletter-message aria-live="polite"></span>
+                    </form>
                 </div>
                 <div class="footer-section">
                     <h4>Explore</h4>
@@ -386,8 +397,9 @@
         </div>
     </footer>
 
-    <script src="/public/blog-shell.js?v=20261212live1" defer></script>
-    <script src="/public/studio-format.js?v=20261212live1" defer></script>
-    <script src="/public/studio-live.js?v=20261212grid1" defer></script>
+    <script src="/public/blog-shell.js?v=20261218reader" defer></script>
+    <script src="/public/studio-format.js?v=20261218reader" defer></script>
+    <script src="/public/studio-live.js?v=20261218reader" defer></script>
+    <script src="/public/newsletter-form.js?v=20261218reader" defer></script>
 </body>
 </html>

@@ -66,6 +66,8 @@
     var href = link ? link.getAttribute("href") || "" : "";
     var blog = href.match(/\/blog\/([^/?#]+)/);
     if (blog) return decodeURIComponent(blog[1]);
+    var pathStory = href.match(/\/story\/([^/?#]+)/);
+    if (pathStory && pathStory[1] !== "index.html") return decodeURIComponent(pathStory[1]);
     var story = href.match(/[?&]slug=([^&]+)/);
     if (story) return decodeURIComponent(story[1]);
     return card.getAttribute("data-post-id") || "";
@@ -226,11 +228,21 @@
     }
     var time = card.querySelector(".story-time");
     if (time) {
-      var minutes = post.read_time_minutes || fmt.readingMinutes((post.content || "") + " " + blurb);
+      var minutes = fmt.displayMinutes ? fmt.displayMinutes(post) : (post.read_time_minutes || fmt.readingMinutes((post.content || "") + " " + blurb));
       time.textContent = minutes + " min read";
     }
     var author = card.querySelector(".story-author");
-    if (author) author.textContent = fmt.authorFor(post);
+    if (author) {
+      var name = fmt.authorFor(post);
+      if (author.tagName !== "A") {
+        var link = document.createElement("a");
+        link.className = "story-author";
+        author.replaceWith(link);
+        author = link;
+      }
+      author.textContent = name;
+      author.href = "/blog/?author=" + encodeURIComponent(name);
+    }
     syncCardCaption(card, post);
     card.style.display = "";
   }
@@ -306,7 +318,7 @@
         markCoverLoading(grid);
         rememberGridPrefix(grid, posts);
         document.documentElement.classList.remove("bloomly-stories-pending");
-        if (fresh.length || removed) {
+        if (fresh.length || removed || plan.updates.length) {
           document.dispatchEvent(new CustomEvent("bloomly:stories-updated"));
         }
         fillHearts(client, fresh.map(function (post) { return post.slug; }).filter(Boolean));

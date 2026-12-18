@@ -223,10 +223,15 @@
     postEl.dataset.interactionsBound = postId;
 
     const panel = ensurePanel(postEl, postId);
+    const resonated = Boolean(postEl.querySelector(".story-reader"));
+    const idleLabel = resonated ? "This resonated" : "Like";
+    const activeLabel = resonated ? "Resonated" : "Liked";
     const client = await auth.getClient();
     const state = auth.getState();
     const h = helpers();
     const likeButton = panel.querySelector("[data-like-button]");
+    const idleText = likeButton && likeButton.querySelector(".like-text");
+    if (idleText) idleText.textContent = idleLabel;
     const likeCountEl = panel.querySelector("[data-like-count]");
     const authHint = panel.querySelector("[data-auth-hint]");
     const form = panel.querySelector("[data-comment-form]");
@@ -290,7 +295,7 @@
       likeCountEl.textContent = `${likeCount} like${likeCount === 1 ? "" : "s"}`;
       likeButton.classList.toggle("liked", liked);
       likeButton.setAttribute("aria-pressed", liked ? "true" : "false");
-      likeButton.querySelector(".like-text").textContent = liked ? "Liked" : "Like";
+      likeButton.querySelector(".like-text").textContent = liked ? activeLabel : idleLabel;
       if (animate) {
         popElement(likeButton);
         popElement(likeCountEl);
