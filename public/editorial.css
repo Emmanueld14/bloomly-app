@@ -516,6 +516,64 @@ html.bloomly-auth-admin.bloomly-auth-in .nav-auth {
     text-align: center;
 }
 
+.story-reader .article-body {
+    max-width: 65ch;
+    line-height: 1.7;
+}
+
+.story-next {
+    padding: 0 0 2.5rem;
+}
+
+.story-next h2,
+.story-signup h2 {
+    font-family: Newsreader, Georgia, serif;
+    font-weight: 500;
+    color: #1c1917;
+    font-size: 1.75rem;
+    margin: 0 0 0.85rem;
+}
+
+.story-signup {
+    padding: 0 0 2.5rem;
+}
+
+.footer .newsletter-form,
+.story-signup .newsletter-form {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 0.9rem;
+    max-width: 28rem;
+}
+
+.footer .newsletter-label,
+.story-signup .newsletter-label {
+    display: grid;
+    gap: 0.35rem;
+    color: #44403c;
+    font-size: 0.92rem;
+}
+
+.footer .newsletter-input,
+.story-signup .newsletter-input {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.footer .newsletter-input input,
+.story-signup .newsletter-input input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #E6E2D8;
+    border-radius: 999px;
+    background: #fff;
+    color: #1c1917;
+    font: inherit;
+}
+
 .reading-progress {
     top: var(--bloomly-nav-offset, 5.375rem);
     z-index: 1001;

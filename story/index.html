@@ -19,9 +19,10 @@
   <meta name="twitter:description" content="A story on Bloomly for young people in Kenya.">
   <meta name="twitter:image" content="https://bloomly.co.ke/og-image.png">
   <!-- bloomly:share-meta:end -->
+  <link rel="alternate" type="application/rss+xml" href="/rss.xml">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css?v=20261211photos4">
-  <link rel="stylesheet" href="/public/editorial.css?v=20261212slot">
+  <link rel="stylesheet" href="/public/editorial.css?v=20261218reader">
   <style>
     .story-reader { padding: 0.5rem 0 3.5rem; }
     .story-reader .container { max-width: 44rem; }
@@ -107,6 +108,21 @@
         </div>
       </article>
     </div>
+    <section class="story-next" id="story-next" hidden></section>
+    <section class="story-signup">
+      <div class="container">
+        <form class="newsletter-form" data-newsletter-form novalidate>
+          <label class="newsletter-label">
+            Email
+            <div class="newsletter-input">
+              <input type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+              <button type="submit" class="btn btn-primary">Subscribe</button>
+            </div>
+          </label>
+          <span class="form-message" data-newsletter-message aria-live="polite"></span>
+        </form>
+      </div>
+    </section>
   </main>
   <footer class="footer">
     <div class="container">
@@ -114,6 +130,16 @@
         <div class="footer-section footer-brand">
           <h4>Bloomly</h4>
           <p>A calm editorial home for Kenyan teens and youth — honest stories, careful programmes, and a community that reads before it publishes.</p>
+          <form class="newsletter-form" data-newsletter-form novalidate>
+            <label class="newsletter-label">
+              Email
+              <div class="newsletter-input">
+                <input type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+                <button type="submit" class="btn btn-primary">Subscribe</button>
+              </div>
+            </label>
+            <span class="form-message" data-newsletter-message aria-live="polite"></span>
+          </form>
         </div>
         <div class="footer-section">
           <h4>Explore</h4>
@@ -138,8 +164,9 @@
     </div>
   </footer>
   <script src="/public/page-shell.js?v=20261212live1" defer></script>
-  <script src="/public/studio-format.js?v=20261212live1" defer></script>
-  <script src="/public/story-reader.js?v=20261212prelaunch" defer></script>
-  <script src="/public/blog-interactions.js?v=20261211photos4" defer></script>
+  <script src="/public/studio-format.js?v=20261218reader" defer></script>
+  <script src="/public/story-reader.js?v=20261218reader" defer></script>
+  <script src="/public/blog-interactions.js?v=20261218reader" defer></script>
+  <script src="/public/newsletter-form.js?v=20261218reader" defer></script>
 </body>
 </html>

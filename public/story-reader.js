@@ -1,11 +1,34 @@
 /**
- * Renders one published studio story at /story/?slug=
- * Drafts stay hidden: the public posts policy only returns published rows.
+ * Renders one published studio story at /story/:slug
+ * ?slug= still opens the same page. Drafts stay hidden.
  */
 (function () {
   "use strict";
 
   var started = false;
+
+  function slugFromLocation() {
+    var path = location.pathname.replace(/\/+$/, "");
+    var parts = path.split("/").filter(Boolean);
+    if (parts[0] === "story" && parts[1] && parts[1] !== "index.html") {
+      try {
+        return decodeURIComponent(parts[1]);
+      } catch (err) {
+        return parts[1];
+      }
+    }
+    return new URLSearchParams(location.search).get("slug") || "";
+  }
+
+  function preferCleanPath(slug) {
+    if (!slug) return;
+    var params = new URLSearchParams(location.search);
+    if (!params.get("slug")) return;
+    var path = location.pathname.replace(/\/+$/, "");
+    var parts = path.split("/").filter(Boolean);
+    if (parts[0] === "story" && parts[1] && parts[1] !== "index.html") return;
+    history.replaceState(null, "", "/story/" + encodeURIComponent(slug) + location.hash);
+  }
 
   function boot() {
     if (started) return;
@@ -13,7 +36,8 @@
     var mount = document.getElementById("story-mount");
     if (!fmt || !mount || !window.BloomlyAuth) return;
     started = true;
-    var slug = new URLSearchParams(location.search).get("slug") || "";
+    var slug = slugFromLocation();
+    preferCleanPath(slug);
     if (!slug) {
       mount.innerHTML = '<p class="story-reader-missing">Choose a story from <a href="/blog/">Stories</a>.</p>';
       return;
@@ -34,7 +58,7 @@
     }
     window.BloomlyAuth.getClient().then(function (client) {
       function load(flags) {
-        var columns = "title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, status, published, cover_image_url";
+        var columns = "title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, status, published, cover_image_url, published_at, seo_title, meta_description";
         if (flags.caption !== false) columns += ", cover_image_caption";
         if (flags.credit !== false) columns += ", cover_image_credit";
         return client.from("posts").select(columns).eq("slug", slug).maybeSingle().then(function (result) {
@@ -79,20 +103,50 @@
   }
 
   function shareDescription(post) {
-    var text = String(post.excerpt || post.summary || "").replace(/\s+/g, " ").trim();
+    var custom = String(post.meta_description || "").trim();
+    var text = custom || String(post.excerpt || post.summary || "").replace(/\s+/g, " ").trim();
     if (!text) text = "A story on Bloomly.";
+    if (custom) return text;
     if (text.length <= 160) return text;
     var cut = text.slice(0, 157);
     var space = cut.lastIndexOf(" ");
     return (space > 80 ? cut.slice(0, space) : cut).replace(/[.,;:]+$/, "") + "…";
   }
 
+  function applyJsonLd(post, description, image, pageUrl) {
+    var headline = String(post.seo_title || "").trim() || post.title || "Story";
+    var data = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: headline,
+      description: description,
+      image: image,
+      mainEntityOfPage: pageUrl,
+    };
+    var authorName = window.BloomlyFormat && window.BloomlyFormat.authorFor
+      ? window.BloomlyFormat.authorFor(post)
+      : String(post.author || "").trim();
+    if (authorName && authorName !== "Anonymous") {
+      data.author = { "@type": "Person", name: authorName };
+    }
+    if (post.published_at) data.datePublished = post.published_at;
+    var script = document.getElementById("bloomly-article-jsonld");
+    if (!script) {
+      script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.id = "bloomly-article-jsonld";
+      document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(data);
+  }
+
   function applyShareMeta(post) {
-    var title = (post.title || "Story") + " · Bloomly";
+    var seo = String(post.seo_title || "").trim();
+    var title = seo || (post.title || "Story") + " · Bloomly";
     var description = shareDescription(post);
     var image = String(post.cover_image_url || "").trim();
     if (!/^https?:\/\//i.test(image)) image = "https://bloomly.co.ke/og-image.png";
-    var url = "https://bloomly.co.ke/story/?slug=" + encodeURIComponent(post.slug || "");
+    var url = "https://bloomly.co.ke/story/" + encodeURIComponent(post.slug || "");
     document.title = title;
     setCanonical(url);
     setMeta("name", "description", description);
@@ -106,6 +160,7 @@
     setMeta("name", "twitter:title", title);
     setMeta("name", "twitter:description", description);
     setMeta("name", "twitter:image", image);
+    applyJsonLd(post, description, image, url);
   }
 
   function bindReadingProgress() {
@@ -159,25 +214,59 @@
     });
   }
 
+  function pickNext(posts, slug) {
+    var list = (posts || []).filter(function (item) {
+      return item && item.slug && item.status === "published" && item.published !== false;
+    });
+    if (list.length < 2) return null;
+    var index = -1;
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i].slug === slug) {
+        index = i;
+        break;
+      }
+    }
+    if (index === -1) return list[0].slug === slug ? list[1] : list[0];
+    if (index < list.length - 1) return list[index + 1];
+    return list[0];
+  }
+
+  function showNext(fmt, post) {
+    var mount = document.getElementById("story-next");
+    if (!mount || !window.BloomlyAuth) return;
+    var columns = "id, title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, url, status, published, published_at, cover_image_url, cover_image_caption, cover_image_credit";
+    window.BloomlyAuth.getClient().then(function (client) {
+      return client.from("posts").select(columns).eq("status", "published").order("published_at", { ascending: false }).limit(50);
+    }).then(function (result) {
+      if (!result || result.error || !result.data) return;
+      var next = pickNext(result.data, post.slug);
+      if (!next) return;
+      mount.hidden = false;
+      mount.innerHTML = '<div class="container"><h2>Next story</h2>' + fmt.cardHtml(next) + "</div>";
+    }).catch(function () {});
+  }
+
   function render(fmt, mount, post) {
-    var minutes = post.read_time_minutes || fmt.readingMinutes((post.content || "") + " " + (post.excerpt || ""));
+    var minutes = fmt.displayMinutes ? fmt.displayMinutes(post) : fmt.readingMinutes((post.content || "") + " " + (post.excerpt || ""));
     var category = fmt.categoryFor(post);
     applyShareMeta(post);
     var article = document.getElementById("story-post");
     if (article) article.setAttribute("data-post-id", post.slug || "");
     var meta = fmt.coverMeta ? fmt.coverMeta(post) : "";
     var blurb = String(post.excerpt || post.summary || "").trim();
+    var authorName = fmt.authorFor(post);
     var photo = '<figure class="story-hero-photo">' + fmt.coverImgHtml(post, { width: 1600, w: 1600, h: 900, eager: true, sizes: "(max-width: 800px) 100vw, 44rem" }) +
       (meta ? '<figcaption class="story-photo-meta">' + fmt.escapeHtml(meta) + "</figcaption>" : "") +
       "</figure>";
     mount.innerHTML =
       "<h1>" + fmt.escapeHtml(post.title || "Untitled") + "</h1>" +
-      '<p class="story-reader-meta"><span class="tag-clay">' + fmt.escapeHtml(category.label) + "</span><span>" + minutes + " min read</span><span>" + fmt.escapeHtml(fmt.authorFor(post)) + "</span></p>" +
+      '<p class="story-reader-meta"><span class="tag-clay">' + fmt.escapeHtml(category.label) + "</span><span>" + minutes + " min read</span><a class=\"story-author\" href=\"/blog/?author=" + encodeURIComponent(authorName) + "\">" + fmt.escapeHtml(authorName) + "</a></p>" +
       photo +
       (blurb ? "<p class=\"story-reader-excerpt\">" + fmt.escapeHtml(blurb) + "</p>" : "") +
       '<div class="article-body">' + fmt.renderMarkdown(post.content || "") + "</div>";
     document.dispatchEvent(new CustomEvent("bloomly:story-ready"));
     bindReadingProgress();
+    showNext(fmt, post);
   }
 
   document.addEventListener("bloomly:auth", boot);

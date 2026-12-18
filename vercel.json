@@ -133,6 +133,14 @@
       "destination": "/blog/:slug/"
     },
     {
+      "source": "/story/:slug",
+      "destination": "/story/index.html"
+    },
+    {
+      "source": "/story/:slug/",
+      "destination": "/story/index.html"
+    },
+    {
       "source": "/about",
       "destination": "/about/"
     },

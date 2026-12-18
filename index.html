@@ -23,7 +23,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css?v=20261212soon">
-    <link rel="stylesheet" href="/public/editorial.css?v=20261212slot">
+    <link rel="stylesheet" href="/public/editorial.css?v=20261218reader">
 </head>
 <body class="home-page">
     <nav class="navbar" id="navbar">
@@ -195,6 +195,16 @@
                 <div class="footer-section footer-brand">
                     <h4>Bloomly</h4>
                     <p>A calm editorial home for Kenyan teens and youth — honest stories, careful programmes, and a community that reads before it publishes.</p>
+                    <form class="newsletter-form" data-newsletter-form novalidate>
+                        <label class="newsletter-label">
+                            Email
+                            <div class="newsletter-input">
+                                <input type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+                                <button type="submit" class="btn btn-primary">Subscribe</button>
+                            </div>
+                        </label>
+                        <span class="form-message" data-newsletter-message aria-live="polite"></span>
+                    </form>
                 </div>
                 <div class="footer-section">
                     <h4>Explore</h4>
@@ -222,7 +232,8 @@
     </footer>
 
     <script src="/public/page-shell.js?v=20261212live1" defer></script>
-    <script src="/public/studio-format.js?v=20261212live1" defer></script>
-    <script src="/public/studio-live.js?v=20261212grid1" defer></script>
+    <script src="/public/studio-format.js?v=20261218reader" defer></script>
+    <script src="/public/studio-live.js?v=20261218reader" defer></script>
+    <script src="/public/newsletter-form.js?v=20261218reader" defer></script>
 </body>
 </html>

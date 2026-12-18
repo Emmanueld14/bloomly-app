@@ -128,10 +128,33 @@
     }).join(", ");
   }
 
-  function sizedUrl(url, width) {
-    if (url.indexOf("images.unsplash.com/") === -1) return url;
-    if (/[?&]w=\d+/.test(url)) return url.replace(/([?&]w=)\d+/, "$1" + width);
-    return url + (url.indexOf("?") === -1 ? "?" : "&") + "auto=format&fit=crop&w=" + width + "&q=70";
+  function withUnsplashParams(url) {
+    var value = String(url || "");
+    if (value.indexOf("images.unsplash.com/") === -1) return value;
+    var hash = "";
+    var hashAt = value.indexOf("#");
+    if (hashAt !== -1) {
+      hash = value.slice(hashAt);
+      value = value.slice(0, hashAt);
+    }
+    var queryAt = value.indexOf("?");
+    var base = queryAt === -1 ? value : value.slice(0, queryAt);
+    var query = queryAt === -1 ? "" : value.slice(queryAt + 1);
+    var parts = query ? query.split("&").filter(function (part) { return part; }) : [];
+    function has(key) {
+      for (var i = 0; i < parts.length; i += 1) {
+        if (parts[i].split("=")[0] === key) return true;
+      }
+      return false;
+    }
+    if (!has("w")) parts.push("w=1200");
+    if (!has("q")) parts.push("q=80");
+    if (!has("auto")) parts.push("auto=format");
+    return base + "?" + parts.join("&") + hash;
+  }
+
+  function sizedUrl(url) {
+    return withUnsplashParams(url);
   }
 
   function srcsetFor(url) {
@@ -253,6 +276,17 @@
     return name || "Manuel Muhunami";
   }
 
+  function displayMinutes(post) {
+    var stored = Number(post && post.read_time_minutes);
+    var text = String((post && post.content) || "") + " " + String((post && (post.excerpt || post.summary)) || "");
+    if (stored > 1) return stored;
+    return readingMinutes(text);
+  }
+
+  function authorHref(name) {
+    return "/blog/?author=" + encodeURIComponent(name);
+  }
+
   function storyHref(post) {
     var slug = String((post && post.slug) || "").trim();
     var url = String((post && post.url) || "");
@@ -261,7 +295,7 @@
       return url.charAt(url.length - 1) === "/" ? url : url + "/";
     }
     if (!slug) return "/blog/";
-    return "/story/?slug=" + encodeURIComponent(slug);
+    return "/story/" + encodeURIComponent(slug);
   }
 
   function withTags(existing, options) {
@@ -316,7 +350,7 @@
   function imageHtml(raw) {
     var match = String(raw || "").match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
     if (!match) return "";
-    var url = safeImageUrl(match[2]);
+    var url = withUnsplashParams(safeImageUrl(match[2]));
     if (!url) return "";
     var caption = match[3] || match[1] || "";
     var figure = '<figure class="story-inline-photo"><img src="' + escapeHtml(url) + '" alt="' + escapeHtml(match[1] || "") + '" loading="lazy" decoding="async" width="1600" height="900">';
@@ -458,7 +492,7 @@
   function cardHtml(post, options) {
     var opts = options || {};
     var category = categoryFor(post);
-    var minutes = post.read_time_minutes || readingMinutes((post.content || "") + " " + (post.excerpt || post.summary || ""));
+    var minutes = displayMinutes(post);
     var href = storyHref(post);
     var slug = escapeHtml(post.slug || "");
     var meta = coverMeta(post);
@@ -480,7 +514,7 @@
           '<h3><a href="' + escapeHtml(href) + '">' + escapeHtml(post.title || "Untitled") + "</a></h3>" +
           excerptHtml +
           '<div class="story-card-foot">' +
-            '<span class="story-author">' + escapeHtml(authorFor(post)) + "</span>" +
+            '<a class="story-author" href="' + escapeHtml(authorHref(authorFor(post))) + '">' + escapeHtml(authorFor(post)) + "</a>" +
             '<span class="story-heart" data-heart-for="' + slug + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>' +
           "</div>" +
         "</div>" +
@@ -494,6 +528,7 @@
     escapeHtml: escapeHtml,
     wordCount: wordCount,
     readingMinutes: readingMinutes,
+    displayMinutes: displayMinutes,
     slugify: slugify,
     tagsOf: tagsOf,
     isFeatured: isFeatured,
