@@ -4,9 +4,11 @@
  */
 
 const CREAM = "#FAF8F5";
+const STORY_PAGE = "#FBFBF8";
 const WHITE = "#FFFFFF";
 const BORDER = "#E8E4DC";
 const FOREST = "#1C4E41";
+const TEAL = "#0F766E";
 const INK = "#1C1917";
 const MUTED = "#6F6A62";
 const FONT_BODY = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
@@ -64,6 +66,28 @@ export function storyPageUrl(story) {
   return safeHttpUrl(story && story.url);
 }
 
+export function storyReaderUrl(story) {
+  const slug = String((story && story.slug) || "").trim();
+  if (!slug) return "";
+  return `https://bloomly.co.ke/story/${encodeURIComponent(slug)}`;
+}
+
+function storyTags(story) {
+  return Array.isArray(story && story.tags) ? story.tags : [];
+}
+
+function storyIsAnonymous(story) {
+  if (story && story.author_anonymous === true) return true;
+  if (storyTags(story).indexOf("anonymous") !== -1) return true;
+  return /^anonymous$/i.test(String((story && story.author) || "").trim());
+}
+
+export function storyAuthorName(story) {
+  if (storyIsAnonymous(story)) return "Anonymous";
+  const name = String((story && story.author) || "").trim();
+  return name || "Manuel Muhunami";
+}
+
 export function storyExcerpt(value) {
   const clean = String(value || "").replace(/\s+/g, " ").trim();
   if (!clean) {
@@ -93,22 +117,25 @@ export function unsubscribeLink(token, supabaseUrl) {
   return url.href;
 }
 
-function wordmark() {
-  return `<p style="margin:0 0 20px;font-family:${FONT_HEAD};font-size:28px;line-height:1;letter-spacing:-0.02em;color:${FOREST};">Bloomly</p>`;
+function wordmark(color) {
+  const ink = color || FOREST;
+  return `<p style="margin:0 0 20px;font-family:${FONT_HEAD};font-size:28px;line-height:1;letter-spacing:-0.02em;color:${ink};">Bloomly</p>`;
 }
 
-function button(href, label) {
+function button(href, label, color) {
   const url = safeHttpUrl(href);
+  const bg = color || FOREST;
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0">
     <tr>
-      <td align="center" bgcolor="${FOREST}" style="border-radius:999px;background:${FOREST};">
+      <td align="center" bgcolor="${bg}" style="border-radius:999px;background:${bg};">
         <a href="${escapeHtml(url)}" style="display:inline-block;padding:14px 28px;font-family:${FONT_BODY};font-size:16px;line-height:1.2;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">${escapeHtml(label)}</a>
       </td>
     </tr>
   </table>`;
 }
 
-function renderLayout({ preheader, cardHtml, footerHtml }) {
+function renderLayout({ preheader, cardHtml, footerHtml, pageColor }) {
+  const page = pageColor || CREAM;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -118,9 +145,9 @@ function renderLayout({ preheader, cardHtml, footerHtml }) {
   <meta name="x-apple-disable-message-reformatting">
   <title>Bloomly</title>
 </head>
-<body style="margin:0;padding:0;background:${CREAM};">
-  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${CREAM};">${escapeHtml(preheader || "")}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${CREAM}" style="background:${CREAM};">
+<body style="margin:0;padding:0;background:${page};">
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${page};">${escapeHtml(preheader || "")}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${page}" style="background:${page};">
     <tr>
       <td align="center" style="padding:32px 16px;">
         <table role="presentation" width="580" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:580px;background:${WHITE};border:1px solid ${BORDER};border-radius:16px;">
@@ -187,7 +214,7 @@ ${button(STORIES_URL, "Explore Stories")}
 
 export function buildNewStoryEmail(story) {
   const title = String((story && story.title) || "A new story").trim() || "A new story";
-  const pageUrl = storyPageUrl(story);
+  const pageUrl = storyReaderUrl(story) || storyPageUrl(story);
   if (!pageUrl) {
     throw new Error("New story email needs a story slug or https URL.");
   }
@@ -208,6 +235,7 @@ export function buildNewStoryEmail(story) {
   const alt = String(
     (story && (story.coverAlt || story.caption || story.cover_image_caption)) || title,
   ).trim() || title;
+  const authorName = storyAuthorName(story);
   const category = String((story && story.category) || "").trim();
   const minutes = Number(story && (story.readingMinutes || story.read_time_minutes));
   const showMinutes = Number.isFinite(minutes) && minutes >= 1;
@@ -219,7 +247,7 @@ export function buildNewStoryEmail(story) {
     ? `<p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:${MUTED};">${escapeHtml(captionLine)}</p>`
     : "";
   const pill = category
-    ? `<span style="display:inline-block;padding:4px 10px;border:1px solid ${BORDER};border-radius:999px;background:${CREAM};font-family:${FONT_BODY};font-size:12px;line-height:1.4;color:${FOREST};">${escapeHtml(category)}</span>`
+    ? `<span style="display:inline-block;padding:4px 10px;border:1px solid ${BORDER};border-radius:999px;background:${STORY_PAGE};font-family:${FONT_BODY};font-size:12px;line-height:1.4;color:${TEAL};">${escapeHtml(category)}</span>`
     : "";
   const time = showMinutes
     ? `<span style="display:inline-block;padding-left:${category ? "8px" : "0"};font-family:${FONT_BODY};font-size:13px;line-height:1.4;color:${MUTED};">${Math.round(minutes)} min read</span>`
@@ -228,17 +256,18 @@ export function buildNewStoryEmail(story) {
     ? `<p style="margin:18px 0 0;">${pill}${time}</p>`
     : "";
 
-  const cardHtml = `${wordmark()}
+  const cardHtml = `${wordmark(TEAL)}
 <p style="margin:0 0 16px;">Hi ${escapeHtml(who)},</p>
 <p style="margin:0 0 16px;font-family:${FONT_BODY};font-size:12px;line-height:1.4;letter-spacing:0.08em;text-transform:uppercase;color:${MUTED};">New Story on Bloomly</p>
 ${imageHtml}
 ${captionHtml}
 ${meta}
 <h1 style="margin:14px 0 12px;font-family:${FONT_HEAD};font-size:28px;line-height:1.3;font-weight:normal;color:${INK};">${escapeHtml(title)}</h1>
+<p style="margin:0 0 16px;font-family:${FONT_BODY};font-size:15px;line-height:1.6;color:${MUTED};">${escapeHtml(authorName)}</p>
 <p style="margin:0 0 24px;">${escapeHtml(excerpt)}</p>
-${button(pageUrl, "Read the full story")}`;
+${button(pageUrl, "Read the full story", TEAL)}`;
 
-  const footerHtml = `<p style="margin:0 0 8px;">You received this because you subscribed to stories from Bloomly.</p>
+  const footerHtml = `<p style="margin:0 0 8px;">With warmth, Bloomly</p>
 <p style="margin:0 0 8px;"><a href="${escapeHtml(unsubscribeUrl)}" style="color:${MUTED};text-decoration:underline;">Unsubscribe</a></p>
 ${crisisFooter()}`;
 
@@ -252,12 +281,13 @@ ${crisisFooter()}`;
     [category, showMinutes ? `${Math.round(minutes)} min read` : ""].filter(Boolean).join(" · "),
     "",
     title,
+    authorName,
     "",
     excerpt,
     "",
     `Read the full story: ${pageUrl}`,
     "",
-    "You received this because you subscribed to stories from Bloomly.",
+    "With warmth, Bloomly",
     `Unsubscribe: ${unsubscribeUrl}`,
     "",
     "Bloomly is not an emergency service. If you are in crisis in Kenya, call 1190 or visit One2One Kenya: " + CRISIS_URL,
@@ -269,6 +299,7 @@ ${crisisFooter()}`;
       preheader: excerpt,
       cardHtml,
       footerHtml,
+      pageColor: STORY_PAGE,
     }),
     text,
   };
