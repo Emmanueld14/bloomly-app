@@ -72,7 +72,6 @@
     function handleNavbarScroll() {
         if (!navbar) return;
         navbar.classList.toggle('scrolled', window.scrollY > 20);
-        syncNavOffset();
     }
 
     function closeMobileMenu() {
@@ -115,7 +114,16 @@
         handleNavbarScroll();
         syncNavOffset();
         ensureAuthNav();
-        window.addEventListener('resize', syncNavOffset);
+        let navMeasureQueued = false;
+        function scheduleNavMeasure() {
+            if (navMeasureQueued) return;
+            navMeasureQueued = true;
+            window.requestAnimationFrame(() => {
+                navMeasureQueued = false;
+                syncNavOffset();
+            });
+        }
+        window.addEventListener('resize', scheduleNavMeasure);
 
         if (navLinks && !navLinks.getAttribute('aria-label')) {
             navLinks.setAttribute('aria-label', 'Primary');

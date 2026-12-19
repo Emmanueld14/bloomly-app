@@ -20,12 +20,14 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
 const RESEND_BATCH_URL = "https://api.resend.com/emails/batch";
 const STORY_COLUMNS =
-  "id, title, author, slug, summary, excerpt, url, category, read_time_minutes, cover_image_url, cover_image_caption, cover_image_credit, published, status, notified_at";
+  "id, title, author, author_anonymous, tags, slug, summary, excerpt, url, category, read_time_minutes, cover_image_url, cover_image_caption, cover_image_credit, published, status, notified_at";
 
 type PostRecord = {
   id: number;
   title: string;
   author: string | null;
+  author_anonymous?: boolean | null;
+  tags?: string[] | null;
   slug: string;
   summary: string | null;
   excerpt?: string | null;
@@ -339,6 +341,9 @@ Deno.serve(async (req) => {
               excerpt: post.excerpt,
               summary: post.summary,
               category: post.category,
+              author: post.author,
+              author_anonymous: post.author_anonymous,
+              tags: post.tags,
               read_time_minutes: post.read_time_minutes,
               cover_image_url: post.cover_image_url,
               caption: post.cover_image_caption,

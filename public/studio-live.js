@@ -32,7 +32,7 @@
   }
 
   function selectPosts(flags) {
-    var columns = "id, title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, url, status, published, published_at, cover_image_url, updated_at";
+    var columns = "id, title, slug, excerpt, summary, category, category_slug, tags, author, read_time_minutes, url, status, published, published_at, created_at, updated_at, cover_image_url";
     if (!flags || flags.featured !== false) columns += ", featured";
     if (!flags || flags.caption !== false) columns += ", cover_image_caption";
     if (!flags || flags.credit !== false) columns += ", cover_image_credit";
@@ -146,9 +146,12 @@
         fillHero(nodeList, result.data);
         var images = document.querySelectorAll(".home-feature-grid .story-cover img");
         for (var n = 0; n < images.length; n += 1) {
-          if (n < 3) {
+          if (n === 0) {
             images[n].loading = "eager";
-            if (n === 0) images[n].setAttribute("fetchpriority", "high");
+            images[n].setAttribute("fetchpriority", "high");
+          } else {
+            images[n].loading = "lazy";
+            images[n].removeAttribute("fetchpriority");
           }
         }
       })
@@ -228,7 +231,9 @@
     }
     var time = card.querySelector(".story-time");
     if (time) {
-      var minutes = fmt.displayMinutes ? fmt.displayMinutes(post) : (post.read_time_minutes || fmt.readingMinutes((post.content || "") + " " + blurb));
+      var minutes = fmt.displayMinutes
+        ? fmt.displayMinutes(post, { card: true })
+        : (Number(post.read_time_minutes) > 1 ? Number(post.read_time_minutes) : fmt.readingMinutes(blurb));
       time.textContent = minutes + " min read";
     }
     var author = card.querySelector(".story-author");
@@ -249,15 +254,9 @@
 
   function markCoverLoading(grid) {
     var images = grid.querySelectorAll(".blog-card .story-cover img");
-    for (var i = 0; i < images.length; i += 1) {
-      if (i < 3) {
-        images[i].loading = "eager";
-        images[i].setAttribute("fetchpriority", "high");
-      } else {
-        images[i].loading = "lazy";
-        images[i].removeAttribute("fetchpriority");
-      }
-    }
+    if (!images.length) return;
+    images[0].loading = "eager";
+    images[0].setAttribute("fetchpriority", "high");
   }
 
   function fillGrid(client, grid) {
@@ -311,7 +310,7 @@
         });
         if (fresh.length) {
           var html = fresh.map(function (post, index) {
-            return fmt.cardHtml(post, { eager: index < 3 });
+            return fmt.cardHtml(post, { eager: index === 0 });
           }).join("");
           grid.insertAdjacentHTML("afterbegin", html);
         }
@@ -347,7 +346,7 @@
       if (keys.id) seen["id:" + keys.id] = true;
       prefix.push({
         slug: String(post.slug),
-        html: fmt.cardHtml(post, { eager: prefix.length < 3 }),
+        html: fmt.cardHtml(post, { eager: prefix.length === 0 }),
       });
     });
     try {

@@ -103,7 +103,6 @@ a:hover {
     background: rgba(250, 249, 246, 0.94);
     border-bottom: 1px solid #E6E2D8;
     box-shadow: none;
-    backdrop-filter: blur(14px);
 }
 
 .navbar-content {

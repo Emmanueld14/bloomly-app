@@ -83,7 +83,13 @@ assert(story.html.includes("It&#39;s okay to reflect"), "serif title missing");
 assert(story.html.includes("The room was quiet enough to hear the kettle."), "first sentence missing");
 assert(story.html.includes("That was enough for the morning."), "third sentence missing");
 assert(!story.html.includes("This fourth sentence should not appear."), "excerpt ran past three sentences");
-assert(story.html.includes('href="https://bloomly.co.ke/blog/deep-waters/"'), "story url missing");
+assert(story.html.includes('href="https://bloomly.co.ke/story/deep-waters"'), "story url missing");
+assert(story.html.includes("#FBFBF8"), "story page background missing");
+assert(story.html.includes("#0F766E"), "story accent missing");
+assert(!story.html.includes("#1F6E6C"), "story mail should use the CSS accent");
+assert(story.html.includes("With warmth, Bloomly"), "sign-off missing");
+assert(story.html.includes("Manuel Muhunami"), "missing author should use the site byline");
+assert(story.html.includes("max-width:580px"), "story card width missing");
 assert(story.html.includes(">Read the full story<"), "story button label missing");
 assert(
   story.html.includes(`href="${unsubscribeUrl.replace(/&/g, "&amp;")}"`),
@@ -92,7 +98,10 @@ assert(
 assert(/^https:\/\/xmhyjttyarskimsxcfhl\.supabase\.co\/functions\/v1\/unsubscribe-newsletter\?token=3f1c0a2e-7b64-4d2a-9c11-6e5a8b0d4f21&apikey=/.test(unsubscribeUrl), "unsubscribe is not a real token link");
 assert(!unsubscribeUrl.includes("#"), "unsubscribe contains a hash");
 assert(story.text.includes(unsubscribeUrl), "plain text missing unsubscribe url");
-assert(story.text.includes("https://bloomly.co.ke/blog/deep-waters/"), "plain text missing story url");
+assert(story.text.includes("https://bloomly.co.ke/story/deep-waters"), "plain text missing story url");
+assert(story.text.includes("With warmth, Bloomly"), "plain text missing the sign-off");
+assert(welcome.html.includes("#FAF8F5"), "welcome page background should stay");
+assert(!welcome.html.includes("#FBFBF8"), "welcome should keep its own page color");
 assert(!story.html.includes('href="#"'), "story has a placeholder link");
 
 const namedStory = email.buildNewStoryEmail({
@@ -104,6 +113,7 @@ const namedStory = email.buildNewStoryEmail({
   unsubscribeUrl,
 });
 assert(namedStory.html.includes("Hi Amina,"), "story greeting should use the first name");
+assert(namedStory.html.includes("Manuel Muhunami"), "story byline should use the site name when author is empty");
 assert(!namedStory.html.includes("Hi Amina Wanjiku,"), "story greeting should not use the full name");
 assert(namedStory.text.includes("Hi Amina,"), "plain text should use the first name");
 
@@ -128,6 +138,17 @@ const noCaption = email.buildNewStoryEmail({
   unsubscribeUrl,
 });
 assert(!noCaption.html.includes("Secret credit"), "credit should hide when caption is empty");
+
+const anonymous = email.buildNewStoryEmail({
+  title: "A quiet page",
+  slug: "quiet-page",
+  excerpt: "One sentence only.",
+  author: "Someone",
+  author_anonymous: true,
+  unsubscribeUrl,
+});
+assert(anonymous.html.includes("Anonymous"), "anonymous stories keep that byline");
+assert(!anonymous.html.includes("Someone"), "anonymous stories do not show the stored name");
 assert(!noCaption.html.includes("<img"), "image should hide when no cover url");
 
 const outDir = join(repoRoot, "email", "previews");

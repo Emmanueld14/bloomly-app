@@ -196,21 +196,28 @@
     }
 
     var ticking = false;
-    function onScroll() {
+    var needsMeasure = false;
+    function schedule(measureToo) {
+      if (measureToo) needsMeasure = true;
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(function () {
         ticking = false;
+        if (needsMeasure) {
+          needsMeasure = false;
+          measure();
+        }
         paint();
       });
     }
 
     measure();
     paint();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", function () {
+      schedule(false);
+    }, { passive: true });
     window.addEventListener("resize", function () {
-      measure();
-      paint();
+      schedule(true);
     });
   }
 
@@ -234,9 +241,30 @@
   function showNext(fmt, post) {
     var mount = document.getElementById("story-next");
     if (!mount || !window.BloomlyAuth) return;
-    var columns = "id, title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, url, status, published, published_at, cover_image_url, cover_image_caption, cover_image_credit";
+    function columns(flags) {
+      var list = "id, title, slug, excerpt, summary, category, category_slug, tags, author, read_time_minutes, url, status, published, published_at, created_at, updated_at, cover_image_url";
+      if (!flags || flags.featured !== false) list += ", featured";
+      if (!flags || flags.caption !== false) list += ", cover_image_caption";
+      if (!flags || flags.credit !== false) list += ", cover_image_credit";
+      return list;
+    }
+    function run(client, flags) {
+      return client.from("posts").select(columns(flags)).eq("status", "published").order("published_at", { ascending: false }).limit(50).then(function (result) {
+        var message = (result.error && result.error.message) || "";
+        if (flags.featured !== false && /featured/.test(message) && /column|schema cache/i.test(message)) {
+          return run(client, { featured: false, caption: flags.caption, credit: flags.credit });
+        }
+        if (flags.caption !== false && /cover_image_caption/.test(message)) {
+          return run(client, { featured: flags.featured, caption: false, credit: flags.credit });
+        }
+        if (flags.credit !== false && /cover_image_credit/.test(message)) {
+          return run(client, { featured: flags.featured, caption: flags.caption, credit: false });
+        }
+        return result;
+      });
+    }
     window.BloomlyAuth.getClient().then(function (client) {
-      return client.from("posts").select(columns).eq("status", "published").order("published_at", { ascending: false }).limit(50);
+      return run(client, { featured: true, caption: true, credit: true });
     }).then(function (result) {
       if (!result || result.error || !result.data) return;
       var next = pickNext(result.data, post.slug);
@@ -255,7 +283,7 @@
     var meta = fmt.coverMeta ? fmt.coverMeta(post) : "";
     var blurb = String(post.excerpt || post.summary || "").trim();
     var authorName = fmt.authorFor(post);
-    var photo = '<figure class="story-hero-photo">' + fmt.coverImgHtml(post, { width: 1600, w: 1600, h: 900, eager: true, sizes: "(max-width: 800px) 100vw, 44rem" }) +
+    var photo = '<figure class="story-hero-photo">' + fmt.coverImgHtml(post, { hero: true, w: 1600, h: 900, eager: true, sizes: "(max-width: 800px) 100vw, 44rem" }) +
       (meta ? '<figcaption class="story-photo-meta">' + fmt.escapeHtml(meta) + "</figcaption>" : "") +
       "</figure>";
     mount.innerHTML =

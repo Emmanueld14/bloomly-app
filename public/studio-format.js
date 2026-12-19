@@ -128,6 +128,66 @@
     }).join(", ");
   }
 
+  function photoRequest(unsplashId, spec) {
+    var query = "auto=format&w=" + spec.w + "&q=" + spec.q;
+    if (spec.fit) query = "auto=format&fit=crop&w=" + spec.w + "&q=" + spec.q;
+    return "https://images.unsplash.com/" + unsplashId + "?" + query;
+  }
+
+  function cardSrcset(unsplashId) {
+    return [640, 800].map(function (width) {
+      return photoRequest(unsplashId, { w: width, q: 75, fit: true }) + " " + width + "w";
+    }).join(", ");
+  }
+
+  function replaceParam(parts, key, value) {
+    var next = [];
+    var found = false;
+    for (var i = 0; i < parts.length; i += 1) {
+      if (parts[i].split("=")[0] === key) {
+        if (!found) next.push(key + "=" + value);
+        found = true;
+      } else if (parts[i]) {
+        next.push(parts[i]);
+      }
+    }
+    if (!found) next.push(key + "=" + value);
+    return next;
+  }
+
+  function rewriteUnsplash(url, spec) {
+    var value = String(url || "");
+    if (value.indexOf("images.unsplash.com/") === -1) return value;
+    var hash = "";
+    var hashAt = value.indexOf("#");
+    if (hashAt !== -1) {
+      hash = value.slice(hashAt);
+      value = value.slice(0, hashAt);
+    }
+    var queryAt = value.indexOf("?");
+    var base = queryAt === -1 ? value : value.slice(0, queryAt);
+    var query = queryAt === -1 ? "" : value.slice(queryAt + 1);
+    var parts = query ? query.split("&").filter(function (part) { return part; }) : [];
+    parts = replaceParam(parts, "auto", "format");
+    parts = replaceParam(parts, "w", String(spec.w));
+    parts = replaceParam(parts, "q", String(spec.q));
+    if (spec.fit) parts = replaceParam(parts, "fit", "crop");
+    return base + "?" + parts.join("&") + hash;
+  }
+
+  function unsplashIdFromUrl(url) {
+    var match = String(url || "").match(/images\.unsplash\.com\/(photo-[^?]+)/);
+    return match ? match[1] : "";
+  }
+
+  function requestMode(widthOrOpts) {
+    if (typeof widthOrOpts === "number") return { legacy: true, width: widthOrOpts };
+    var opts = widthOrOpts || {};
+    if (opts.hero) return { hero: true, w: 1200, q: 80, fit: false };
+    if (opts.card) return { card: true, w: 800, q: 75, fit: true };
+    return { legacy: true, width: opts.width || 960 };
+  }
+
   function withUnsplashParams(url) {
     var value = String(url || "");
     if (value.indexOf("images.unsplash.com/") === -1) return value;
@@ -184,7 +244,7 @@
 
   function paintCover(image, post, width) {
     if (!image || !post) return;
-    var choice = coverChoice(post, width || 960);
+    var choice = coverChoice(post, { card: true });
     var current = image.getAttribute("src") || "";
     if (choice.custom && bareImageUrl(current) === bareImageUrl(choice.url)) {
       image.removeAttribute("srcset");
@@ -222,21 +282,52 @@
     return "";
   }
 
-  function coverChoice(post, width) {
+  function coverChoice(post, widthOrOpts) {
+    var mode = requestMode(widthOrOpts);
     var custom = String((post && post.cover_image_url) || "").trim();
     var caption = String((post && post.cover_image_caption) || "").trim();
     if (custom) {
       var display = displayCover(post);
+      var url = display;
+      var srcset = "";
+      if (!display) {
+        if (mode.card || mode.hero) {
+          url = rewriteUnsplash(custom, mode);
+          var photoId = mode.card ? unsplashIdFromUrl(custom) : "";
+          srcset = photoId ? cardSrcset(photoId) : "";
+        } else {
+          url = sizedUrl(custom);
+          srcset = srcsetFor(custom);
+        }
+      }
       return {
-        url: display || sizedUrl(custom, width || 960),
-        srcset: display ? "" : srcsetFor(custom),
+        url: url,
+        srcset: srcset,
         caption: caption,
         custom: true,
       };
     }
     var photo = fallbackPhoto(post || {});
+    if (mode.hero) {
+      return {
+        url: photoRequest(photo.unsplash, mode),
+        srcset: "",
+        caption: caption,
+        custom: false,
+        label: photo.label,
+      };
+    }
+    if (mode.card) {
+      return {
+        url: photoRequest(photo.unsplash, mode),
+        srcset: cardSrcset(photo.unsplash),
+        caption: caption,
+        custom: false,
+        label: photo.label,
+      };
+    }
     return {
-      url: photoSrc(photo.unsplash, width || 960),
+      url: photoSrc(photo.unsplash, mode.width || 960),
       srcset: unsplashSrcset(photo.unsplash),
       caption: caption,
       custom: false,
@@ -246,7 +337,8 @@
 
   function coverImgHtml(post, options) {
     var opts = options || {};
-    var choice = coverChoice(post, opts.width || 960);
+    var mode = opts.hero ? { hero: true } : (opts.card ? { card: true } : (opts.width || 960));
+    var choice = coverChoice(post, mode);
     var sizes = opts.sizes || "(max-width: 800px) 100vw, 33vw";
     var loading = opts.eager ? "eager" : "lazy";
     var srcset = choice.srcset ? ' srcset="' + escapeHtml(choice.srcset) + '" sizes="' + sizes + '"' : "";
@@ -276,10 +368,11 @@
     return name || "Manuel Muhunami";
   }
 
-  function displayMinutes(post) {
+  function displayMinutes(post, options) {
     var stored = Number(post && post.read_time_minutes);
-    var text = String((post && post.content) || "") + " " + String((post && (post.excerpt || post.summary)) || "");
     if (stored > 1) return stored;
+    var body = options && options.card ? "" : String((post && post.content) || "");
+    var text = body + " " + String((post && (post.excerpt || post.summary)) || "");
     return readingMinutes(text);
   }
 
@@ -492,7 +585,7 @@
   function cardHtml(post, options) {
     var opts = options || {};
     var category = categoryFor(post);
-    var minutes = displayMinutes(post);
+    var minutes = displayMinutes(post, { card: true });
     var href = storyHref(post);
     var slug = escapeHtml(post.slug || "");
     var meta = coverMeta(post);
@@ -500,7 +593,7 @@
     var blurb = String((post && (post.excerpt || post.summary)) || "").trim();
     var excerptHtml = blurb ? '<p class="excerpt blog-card-excerpt">' + escapeHtml(blurb) + "</p>" : "";
     var dbId = post && post.id != null && String(post.id) !== "" ? ' data-db-id="' + escapeHtml(String(post.id)) + '"' : "";
-    var imageOpts = { width: 960, sizes: "(max-width: 800px) 100vw, 33vw" };
+    var imageOpts = { card: true, sizes: "(max-width: 800px) 100vw, 33vw" };
     if (opts.eager) imageOpts.eager = true;
     return (
       '<article class="blog-card" data-post-id="' + slug + '"' + dbId + ' data-category="' + escapeHtml(category.slug) + '">' +

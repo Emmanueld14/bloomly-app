@@ -314,31 +314,37 @@
         }
 
         let ticking = false;
-        function onScroll() {
+        let needsMeasure = false;
+        function schedule(measureToo) {
+            if (measureToo) needsMeasure = true;
             if (ticking) return;
             ticking = true;
             window.requestAnimationFrame(() => {
                 ticking = false;
+                if (needsMeasure) {
+                    needsMeasure = false;
+                    measure();
+                }
                 paint();
             });
+        }
+        function onScroll() {
+            schedule(false);
         }
 
         measure();
         paint();
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', () => {
-            measure();
-            paint();
+            schedule(true);
         });
         window.addEventListener('load', () => {
-            measure();
-            paint();
+            schedule(true);
         });
         const nav = document.getElementById('navbar');
         if (nav && typeof ResizeObserver === 'function') {
             const observer = new ResizeObserver(() => {
-                measure();
-                paint();
+                schedule(true);
             });
             observer.observe(nav);
         }
