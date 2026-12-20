@@ -13,6 +13,9 @@ const INK = "#1C1917";
 const MUTED = "#6F6A62";
 const FONT_BODY = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 const FONT_HEAD = "Georgia, 'Times New Roman', serif";
+const LOGO_URL = "https://bloomly.co.ke/public/images/bloomly-logo-wordmark.png";
+const CLAY_BG = "#FEF3C7";
+const CLAY_INK = "#B45309";
 
 export const STORIES_URL = "https://bloomly.co.ke/blog/";
 export const SHARE_URL = "https://bloomly.co.ke/share/";
@@ -117,9 +120,15 @@ export function unsubscribeLink(token, supabaseUrl) {
   return url.href;
 }
 
-function wordmark(color) {
-  const ink = color || FOREST;
-  return `<p style="margin:0 0 20px;font-family:${FONT_HEAD};font-size:28px;line-height:1;letter-spacing:-0.02em;color:${ink};">Bloomly</p>`;
+function brandHeader() {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;">
+    <tr>
+      <td style="padding:4px 0 16px;border-bottom:3px solid ${TEAL};">
+        <img src="${LOGO_URL}" alt="Bloomly" width="156" height="52" style="display:block;width:156px;height:auto;border:0;outline:none;text-decoration:none;">
+        <p style="margin:12px 0 0;font-family:${FONT_BODY};font-size:11px;line-height:1.4;letter-spacing:0.12em;text-transform:uppercase;color:${MUTED};">Stories for young people in Kenya</p>
+      </td>
+    </tr>
+  </table>`;
 }
 
 function button(href, label, color) {
@@ -178,14 +187,17 @@ function crisisFooter() {
 
 export function buildWelcomeEmail({ name, email } = {}) {
   const who = greetingName(name, email);
-  const cardHtml = `${wordmark()}
+  const cardHtml = `${brandHeader()}
+<p style="margin:0 0 8px;font-family:${FONT_BODY};font-size:12px;line-height:1.4;letter-spacing:0.08em;text-transform:uppercase;color:${TEAL};">You&#39;re registered</p>
 <h1 style="margin:0 0 12px;font-family:${FONT_HEAD};font-size:28px;line-height:1.3;font-weight:normal;color:${INK};">Hi ${escapeHtml(who)},</h1>
 <p style="margin:0 0 16px;font-family:${FONT_HEAD};font-size:20px;line-height:1.45;color:${INK};">Welcome to Bloomly, a place to grow without performing.</p>
-<p style="margin:0 0 24px;">You&#39;ll find honest reflections, study and life guides, and a calm space for young people in Kenya, with no algorithms or pressure.</p>
-${button(STORIES_URL, "Explore Stories")}
+<p style="margin:0 0 16px;">You&#39;ll find honest reflections, study and life guides, and a calm space for young people in Kenya, with no algorithms or pressure.</p>
+<p style="margin:0 0 24px;">When a new story is published, you&#39;ll get a note here.</p>
+${button(STORIES_URL, "Explore Stories", TEAL)}
 <p style="margin:16px 0 0;font-size:15px;line-height:1.5;">
-  <a href="${SHARE_URL}" style="color:${FOREST};text-decoration:underline;">Share a story</a>
-</p>`;
+  <a href="${SHARE_URL}" style="color:${TEAL};text-decoration:underline;">Share a story</a>
+</p>
+<p style="margin:28px 0 0;font-family:${FONT_HEAD};font-size:16px;line-height:1.5;color:${INK};">With warmth, Bloomly</p>`;
   const text = [
     `Hi ${who},`,
     "",
@@ -193,8 +205,12 @@ ${button(STORIES_URL, "Explore Stories")}
     "",
     "You'll find honest reflections, study and life guides, and a calm space for young people in Kenya, with no algorithms or pressure.",
     "",
+    "When a new story is published, you'll get a note here.",
+    "",
     `Explore Stories: ${STORIES_URL}`,
     `Share a story: ${SHARE_URL}`,
+    "",
+    "With warmth, Bloomly",
     "",
     "Your email stays with Bloomly. We use it for your account, and we don't sell it or use it to pressure you.",
     "",
@@ -207,6 +223,7 @@ ${button(STORIES_URL, "Explore Stories")}
       preheader: "A place to grow without performing.",
       cardHtml,
       footerHtml: crisisFooter(),
+      pageColor: STORY_PAGE,
     }),
     text,
   };
@@ -247,7 +264,7 @@ export function buildNewStoryEmail(story) {
     ? `<p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:${MUTED};">${escapeHtml(captionLine)}</p>`
     : "";
   const pill = category
-    ? `<span style="display:inline-block;padding:4px 10px;border:1px solid ${BORDER};border-radius:999px;background:${STORY_PAGE};font-family:${FONT_BODY};font-size:12px;line-height:1.4;color:${TEAL};">${escapeHtml(category)}</span>`
+    ? `<span style="display:inline-block;padding:4px 10px;border-radius:999px;background:${CLAY_BG};font-family:${FONT_BODY};font-size:12px;line-height:1.4;font-weight:600;color:${CLAY_INK};">${escapeHtml(category)}</span>`
     : "";
   const time = showMinutes
     ? `<span style="display:inline-block;padding-left:${category ? "8px" : "0"};font-family:${FONT_BODY};font-size:13px;line-height:1.4;color:${MUTED};">${Math.round(minutes)} min read</span>`
@@ -256,7 +273,7 @@ export function buildNewStoryEmail(story) {
     ? `<p style="margin:18px 0 0;">${pill}${time}</p>`
     : "";
 
-  const cardHtml = `${wordmark(TEAL)}
+  const cardHtml = `${brandHeader()}
 <p style="margin:0 0 16px;">Hi ${escapeHtml(who)},</p>
 <p style="margin:0 0 16px;font-family:${FONT_BODY};font-size:12px;line-height:1.4;letter-spacing:0.08em;text-transform:uppercase;color:${MUTED};">New Story on Bloomly</p>
 ${imageHtml}

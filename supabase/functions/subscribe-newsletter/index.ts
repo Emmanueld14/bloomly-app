@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { buildWelcomeEmail } from "../_shared/email.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,32 +27,6 @@ function jsonResponse(body: unknown, status = 200) {
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function buildWelcomeEmail(email: string) {
-  const safeEmail = escapeHtml(email);
-  return {
-    subject: "You're subscribed to Bloomly updates",
-    html: `
-      <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1f1f1f;">
-        <h2 style="margin: 0 0 12px;">Welcome to Bloomly</h2>
-        <p style="margin: 0 0 12px;">Thanks for subscribing. You'll receive new blog posts and updates.</p>
-        <p style="margin: 0 0 12px; font-size: 12px; color: #6b6b6b;">
-          This email was sent to ${safeEmail}.
-        </p>
-      </div>
-    `,
-    text: "Welcome to Bloomly! Thanks for subscribing. You'll receive new blog posts and updates.",
-  };
 }
 
 Deno.serve(async (req) => {
@@ -102,7 +77,7 @@ Deno.serve(async (req) => {
     let emailStatus = "skipped";
 
     if (CAN_SEND_WELCOME) {
-      const welcome = buildWelcomeEmail(email);
+      const welcome = buildWelcomeEmail({ name, email });
 
       try {
         const resendResponse = await fetch("https://api.resend.com/emails", {

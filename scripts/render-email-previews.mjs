@@ -46,7 +46,11 @@ assert(welcome.html.includes("https://www.one2onekenya.org/help/call"), "One2One
 assert(welcome.html.includes("max-width:580px"), "layout max width missing");
 assert(welcome.html.includes("Georgia"), "serif heading font missing");
 assert(welcome.html.includes("-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, sans-serif") || welcome.html.includes("-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"), "body font stack missing");
-assert(welcome.html.includes("#FAF8F5") && welcome.html.includes("#FFFFFF") && welcome.html.includes("#E8E4DC") && welcome.html.includes("#1C4E41"), "brand colors missing");
+assert(welcome.html.includes("#FBFBF8") && welcome.html.includes("#FFFFFF") && welcome.html.includes("#E8E4DC") && welcome.html.includes("#0F766E"), "brand colors missing");
+assert(welcome.html.includes("https://bloomly.co.ke/public/images/bloomly-logo-wordmark.png"), "welcome logo missing");
+assert(welcome.html.includes("You&#39;re registered"), "registration label missing");
+assert(welcome.html.includes("With warmth, Bloomly"), "welcome sign-off missing");
+assert(welcome.text.includes("With warmth, Bloomly"), "welcome plain text missing the sign-off");
 assert(!welcome.html.includes('href="#"'), "welcome has a placeholder link");
 assert(welcome.text.includes("https://bloomly.co.ke/blog/"), "welcome text missing stories url");
 assert(welcome.text.includes("https://bloomly.co.ke/share/"), "welcome text missing share url");
@@ -100,8 +104,8 @@ assert(!unsubscribeUrl.includes("#"), "unsubscribe contains a hash");
 assert(story.text.includes(unsubscribeUrl), "plain text missing unsubscribe url");
 assert(story.text.includes("https://bloomly.co.ke/story/deep-waters"), "plain text missing story url");
 assert(story.text.includes("With warmth, Bloomly"), "plain text missing the sign-off");
-assert(welcome.html.includes("#FAF8F5"), "welcome page background should stay");
-assert(!welcome.html.includes("#FBFBF8"), "welcome should keep its own page color");
+assert(welcome.html.includes("#FBFBF8"), "welcome page background missing");
+assert(story.html.includes("#FEF3C7"), "story category chip missing");
 assert(!story.html.includes('href="#"'), "story has a placeholder link");
 
 const namedStory = email.buildNewStoryEmail({
@@ -149,7 +153,7 @@ const anonymous = email.buildNewStoryEmail({
 });
 assert(anonymous.html.includes("Anonymous"), "anonymous stories keep that byline");
 assert(!anonymous.html.includes("Someone"), "anonymous stories do not show the stored name");
-assert(!noCaption.html.includes("<img"), "image should hide when no cover url");
+assert(!noCaption.html.includes("border-radius:12px"), "cover image should hide when no cover url");
 
 const outDir = join(repoRoot, "email", "previews");
 await mkdir(outDir, { recursive: true });
