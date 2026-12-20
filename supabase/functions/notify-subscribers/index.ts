@@ -85,6 +85,81 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function providerError(detail: string) {
+  return detail.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]").slice(0, 300);
+}
+
+async function recordMail(
+  postId: number,
+  emails: string[],
+  status: string,
+  errorMessage = "",
+) {
+  if (!emails.length) return;
+  const { error } = await supabase.from("email_logs").insert(
+    emails.map((email) => ({
+      post_id: postId,
+      email,
+      status,
+      error_message: errorMessage.slice(0, 500),
+    })),
+  );
+  if (error) console.error("email_logs insert failed");
+}
+
+async function postStoryBatch(messages: Record<string, unknown>[]) {
+  const response = await fetch(RESEND_BATCH_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(messages),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    return { ok: false as const, status: response.status, safe: providerError(detail) };
+  }
+  const payloadJson = await response.json().catch(() => ({}));
+  const data = Array.isArray(payloadJson?.data) ? payloadJson.data : [];
+  return { ok: true as const, data };
+}
+
+async function deliverMessages(
+  postId: number,
+  messages: Record<string, unknown>[],
+  emails: string[],
+): Promise<{ sent: number; failed: number }> {
+  const result = await postStoryBatch(messages);
+  if (!result.ok) {
+    if (result.status === 422 && messages.length > 1) {
+      await sleep(250);
+      const mid = Math.ceil(messages.length / 2);
+      const left = await deliverMessages(postId, messages.slice(0, mid), emails.slice(0, mid));
+      const right = await deliverMessages(postId, messages.slice(mid), emails.slice(mid));
+      return { sent: left.sent + right.sent, failed: left.failed + right.failed };
+    }
+    console.error("Resend batch failed", result.status, result.safe);
+    await recordMail(postId, emails, "failed", `${result.status} ${result.safe}`);
+    return { sent: 0, failed: emails.length };
+  }
+
+  let sent = 0;
+  let failed = 0;
+  const logs: { post_id: number; email: string; status: string }[] = [];
+  emails.forEach((email, index) => {
+    const ok = Boolean(result.data[index] && result.data[index].id);
+    if (ok) sent += 1;
+    else failed += 1;
+    logs.push({ post_id: postId, email, status: ok ? "sent" : "failed" });
+  });
+  if (logs.length) {
+    const { error } = await supabase.from("email_logs").insert(logs);
+    if (error) console.error("email_logs insert failed");
+  }
+  return { sent, failed };
+}
+
 async function authorize(req: Request) {
   if (keysMatch(req.headers.get("x-admin-key") || "", ADMIN_PUBLISH_KEY)) {
     return true;
@@ -208,14 +283,6 @@ async function ensureSubscriberToken(subscribers: SubscriberRow[], email: string
 
   subscribers.push(data as SubscriberRow);
   return data as SubscriberRow;
-}
-
-async function logEmails(postId: number, emails: string[], status: string) {
-  if (!emails.length) return;
-  const { error } = await supabase.from("email_logs").insert(
-    emails.map((email) => ({ post_id: postId, email, status })),
-  );
-  if (error) console.error("email_logs insert failed");
 }
 
 function publicBody(result: {
@@ -367,47 +434,8 @@ Deno.serve(async (req) => {
           }
 
           if (!messages.length) return { sent: 0, failed };
-
-          const response = await fetch(RESEND_BATCH_URL, {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${RESEND_API_KEY}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(messages),
-          });
-
-          if (!response.ok) {
-            const detail = await response.text().catch(() => "");
-            const safe = detail.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]").slice(0, 300);
-            console.error("Resend batch failed", response.status, safe);
-            const { error } = await supabase.from("email_logs").insert(
-              addressed.map((email) => ({
-                post_id: post.id,
-                email,
-                status: "failed",
-                error_message: `${response.status} ${safe}`.slice(0, 500),
-              })),
-            );
-            if (error) console.error("email_logs insert failed");
-            return { sent: 0, failed: failed + addressed.length };
-          }
-
-          const payloadJson = await response.json().catch(() => ({}));
-          const data = Array.isArray(payloadJson?.data) ? payloadJson.data : [];
-          let sent = 0;
-          const logs: { post_id: number; email: string; status: string }[] = [];
-          addressed.forEach((email, index) => {
-            const ok = Boolean(data[index] && data[index].id);
-            if (ok) sent += 1;
-            else failed += 1;
-            logs.push({ post_id: post.id, email, status: ok ? "sent" : "failed" });
-          });
-          if (logs.length) {
-            const { error } = await supabase.from("email_logs").insert(logs);
-            if (error) console.error("email_logs insert failed");
-          }
-          return { sent, failed };
+          const result = await deliverMessages(post.id, messages, addressed);
+          return { sent: result.sent, failed: failed + result.failed };
         },
         pause: () => sleep(250),
       },
