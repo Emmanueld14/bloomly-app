@@ -4,13 +4,41 @@
  * Stories already painted in the static grid are updated in place.
  * A story that is not in that grid is saved so the next view can paint it
  * before the cards are shown, and it is never inserted a second time.
+ * The homepage hero stays hidden until the featured story's cover is the
+ * image in the card, so a previous cover is never shown and then swapped.
  */
 (function () {
   "use strict";
 
   var started = false;
   var liveClient = null;
+  var heroSettled = false;
+  var heroClosed = false;
   var GRID_LIMIT = 24;
+
+  function settleHero() {
+    if (heroSettled) return;
+    heroSettled = true;
+    document.documentElement.classList.remove("bloomly-hero-pending");
+  }
+
+  function imageReady(image) {
+    if (image.complete && image.naturalWidth > 0) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var done = function () { resolve(); };
+      image.addEventListener("load", done, { once: true });
+      image.addEventListener("error", done, { once: true });
+      window.setTimeout(done, 5000);
+    });
+  }
+
+  function coversReady(root) {
+    if (!root) return Promise.resolve();
+    var images = root.querySelectorAll(".story-cover img");
+    var jobs = [];
+    for (var i = 0; i < images.length; i += 1) jobs.push(imageReady(images[i]));
+    return Promise.all(jobs);
+  }
 
   function format() {
     return window.BloomlyFormat;
@@ -138,11 +166,23 @@
   }
 
   function fillHome(client, nodeList) {
+    var grid = document.querySelector(".home-feature-grid");
     queryPosts(client, function (query) {
       return query.eq("status", "published").order("published_at", { ascending: false }).limit(GRID_LIMIT);
     })
       .then(function (result) {
-        if (!result || result.error || !result.data) return;
+        if (heroClosed) return;
+        if (!result || result.error || !result.data) {
+          settleHero();
+          return;
+        }
+        if (grid && document.documentElement.classList.contains("bloomly-hero-pending")) {
+          var stale = grid.querySelectorAll(".story-cover img");
+          for (var cleared = 0; cleared < stale.length; cleared += 1) {
+            stale[cleared].removeAttribute("src");
+            stale[cleared].removeAttribute("srcset");
+          }
+        }
         fillHero(nodeList, result.data);
         var images = document.querySelectorAll(".home-feature-grid .story-cover img");
         for (var n = 0; n < images.length; n += 1) {
@@ -154,8 +194,15 @@
             images[n].removeAttribute("fetchpriority");
           }
         }
+        if (grid) {
+          try { localStorage.setItem("bloomly:home-hero", grid.innerHTML); } catch (err) {}
+        }
+        return coversReady(grid);
       })
-      .catch(function () {});
+      .then(function () {
+        if (!heroClosed) settleHero();
+      })
+      .catch(function () { settleHero(); });
   }
 
   function applyCoverImage(image, post, width) {
@@ -383,6 +430,11 @@
     boot();
     if (liveClient || tries > 80) window.clearInterval(timer);
   }, 50);
+  window.setTimeout(function () {
+    if (heroSettled) return;
+    heroClosed = true;
+    settleHero();
+  }, 15000);
 
   window.addEventListener("storage", function (event) {
     if (event.key !== "bloomly:stories-revision" || !liveClient) return;

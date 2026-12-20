@@ -2,7 +2,9 @@
  * Share tags for /story/:slug, with ?slug= as a fallback.
  * Uses the public anon key, so only rows the public policy already exposes
  * (published stories) can appear in a card. No photographer credit is added.
+ * The same response includes the article, so the body is in the first HTML.
  */
+import { followingStories, paintStoryDocument } from "./story-page.js";
 
 const SITE = "https://bloomly.co.ke";
 const FALLBACK_IMAGE = SITE + "/og-image.png";
@@ -120,16 +122,15 @@ function upsertJsonLd(html, json) {
   return html.replace("</head>", `    ${tag}\n</head>`);
 }
 
-async function fetchPublishedStory(slug) {
-  const clean = String(slug || "").trim();
-  if (!SLUG_RE.test(clean)) return null;
-  const slugs = clean.endsWith("-") ? [clean] : [clean, clean + "-"];
+const STORY_COLUMNS = "title,slug,excerpt,summary,content,category,category_slug,author,author_anonymous,tags,read_time_minutes,cover_image_url,cover_image_caption,cover_image_credit,status,published,published_at,seo_title,meta_description";
+const CARD_COLUMNS = "title,slug,excerpt,summary,category,category_slug,author,tags,read_time_minutes,cover_image_url,status,published,published_at";
+
+async function fetchPosts(select, extra) {
   const query = new URL(SUPABASE_URL + "/rest/v1/posts");
-  query.searchParams.set(
-    "select",
-    "title,slug,excerpt,summary,cover_image_url,status,published,author,author_anonymous,tags,published_at,seo_title,meta_description"
-  );
-  query.searchParams.set("slug", "in.(" + slugs.join(",") + ")");
+  query.searchParams.set("select", select);
+  Object.keys(extra || {}).forEach((key) => {
+    query.searchParams.set(key, extra[key]);
+  });
   const response = await fetch(query, {
     headers: {
       apikey: SUPABASE_ANON_KEY,
@@ -139,9 +140,26 @@ async function fetchPublishedStory(slug) {
   });
   if (!response.ok) return null;
   const rows = await response.json();
-  if (!Array.isArray(rows)) return null;
+  return Array.isArray(rows) ? rows : null;
+}
+
+async function fetchPublishedStory(slug) {
+  const clean = String(slug || "").trim();
+  if (!SLUG_RE.test(clean)) return null;
+  const slugs = clean.endsWith("-") ? [clean] : [clean, clean + "-"];
+  const filter = { slug: "in.(" + slugs.join(",") + ")", status: "eq.published" };
+  let rows = await fetchPosts(STORY_COLUMNS, filter);
+  if (!rows) rows = await fetchPosts(STORY_COLUMNS.replace(",cover_image_caption,cover_image_credit", ""), filter);
+  if (!rows) return null;
   const published = rows.filter((row) => row && row.status === "published" && row.published !== false);
   return published.find((row) => row.slug === clean) || published[0] || null;
+}
+
+async function fetchStoryPool() {
+  const filter = { status: "eq.published", order: "published_at.desc", limit: "12" };
+  let rows = await fetchPosts(CARD_COLUMNS, filter);
+  if (!rows) return [];
+  return rows.filter((row) => row && row.status === "published" && row.published !== false);
 }
 
 function storyMetaFromPost(post) {
@@ -172,16 +190,22 @@ export async function injectStoryShareMeta(html, pageUrl) {
     alt: "Bloomly",
   };
   let post = null;
+  let following = [];
   if (slug) {
     try {
-      post = await fetchPublishedStory(slug);
-      if (post) meta = storyMetaFromPost(post);
+      const [story, pool] = await Promise.all([fetchPublishedStory(slug), fetchStoryPool()]);
+      post = story;
+      if (post) {
+        meta = storyMetaFromPost(post);
+        following = followingStories(pool, post.slug, 3);
+      }
     } catch {
-      /* keep the fallback card */
+      /* keep the shell; the reader can still fill it */
     }
   }
   let next = replaceShareMeta(html, metaBlock(meta));
   next = upsertJsonLd(next, post ? articleJsonLd(post, meta) : "");
   next = next.replace(/<title>[^<]*<\/title>/, "<title>" + escapeAttr(meta.title) + "</title>");
+  if (post && post.content) next = paintStoryDocument(next, post, following);
   return next;
 }

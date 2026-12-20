@@ -22,7 +22,7 @@
   <link rel="alternate" type="application/rss+xml" href="/rss.xml">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css?v=20261211photos4">
-  <link rel="stylesheet" href="/public/editorial.css?v=20261219lag">
+  <link rel="stylesheet" href="/public/editorial.css?v=20261220paint">
   <style>
     .story-reader { padding: 0.5rem 0 3.5rem; }
     .story-reader .container { max-width: 44rem; }
@@ -69,6 +69,9 @@
     .story-reader .article-body ul { margin: 0.4rem 0 1rem; padding-left: 1.25rem; }
     .story-reader .article-body li { margin: 0.35rem 0; color: #44403c; font-size: 1.08rem; }
     .story-reader-missing { padding: 3rem 0 4rem; color: #57534e; }
+    body:not(:has(#story-mount .article-body)) .story-signup { display: none; }
+    #story-mount:not(:has(.article-body)) { min-height: 70vh; }
+    .story-next-link img { width: 4.5rem; height: 3rem; max-width: 4.5rem; object-fit: cover; }
   </style>
 </head>
 <body>
@@ -104,11 +107,15 @@
     <div class="post" id="story-post" data-post-id="">
       <article class="story-reader">
         <div class="container" id="story-mount">
+          <!-- bloomly:story-body:start -->
           <p class="story-reader-missing">Opening this story…</p>
+          <!-- bloomly:story-body:end -->
         </div>
       </article>
     </div>
+    <!-- bloomly:story-next:start -->
     <section class="story-next" id="story-next" hidden></section>
+    <!-- bloomly:story-next:end -->
     <section class="story-signup">
       <div class="container">
         <form class="newsletter-form" data-newsletter-form novalidate>
@@ -165,7 +172,7 @@
   </footer>
   <script src="/public/page-shell.js?v=20261219lag" defer></script>
   <script src="/public/studio-format.js?v=20261219lag" defer></script>
-  <script src="/public/story-reader.js?v=20261219lag" defer></script>
+  <script src="/public/story-reader.js?v=20261220paint" defer></script>
   <script src="/public/blog-interactions.js?v=20261218reader" defer></script>
   <script src="/public/newsletter-form.js?v=20261218reader" defer></script>
 </body>

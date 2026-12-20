@@ -35,9 +35,18 @@
     var fmt = window.BloomlyFormat;
     var mount = document.getElementById("story-mount");
     if (!fmt || !mount || !window.BloomlyAuth) return;
-    started = true;
     var slug = slugFromLocation();
     preferCleanPath(slug);
+    if (slug && mount.getAttribute("data-rendered-slug") === slug && mount.querySelector(".article-body")) {
+      started = true;
+      var painted = document.getElementById("story-post");
+      if (painted) painted.setAttribute("data-post-id", slug);
+      document.dispatchEvent(new CustomEvent("bloomly:story-ready"));
+      bindReadingProgress();
+      if (!document.querySelector(".story-next-list")) showNext(fmt, { slug: slug });
+      return;
+    }
+    started = true;
     if (!slug) {
       mount.innerHTML = '<p class="story-reader-missing">Choose a story from <a href="/blog/">Stories</a>.</p>';
       return;
@@ -221,11 +230,19 @@
     });
   }
 
-  function pickNext(posts, slug) {
+  function storyCoverUrl(post) {
+    var value = String((post && post.cover_image_url) || "").trim();
+    if (/^https:\/\//i.test(value)) return value;
+    if (value.indexOf("/") === 0 && value.indexOf("//") !== 0) return value;
+    return "";
+  }
+
+  function followingStories(posts, slug, count) {
+    var limit = count || 3;
     var list = (posts || []).filter(function (item) {
       return item && item.slug && item.status === "published" && item.published !== false;
     });
-    if (list.length < 2) return null;
+    if (list.length < 2) return [];
     var index = -1;
     for (var i = 0; i < list.length; i += 1) {
       if (list[i].slug === slug) {
@@ -233,9 +250,37 @@
         break;
       }
     }
-    if (index === -1) return list[0].slug === slug ? list[1] : list[0];
-    if (index < list.length - 1) return list[index + 1];
-    return list[0];
+    var out = [];
+    for (var step = 1; step < list.length && out.length < limit; step += 1) {
+      var item = list[(index === -1 ? step - 1 : index + step) % list.length];
+      if (!item || item.slug === slug) continue;
+      var seen = false;
+      for (var s = 0; s < out.length; s += 1) {
+        if (out[s].slug === item.slug) seen = true;
+      }
+      if (!seen) out.push(item);
+    }
+    return out;
+  }
+
+  function nextStoriesHtml(fmt, posts) {
+    if (!posts.length) return "";
+    var items = posts.map(function (post) {
+      var href = "/story/" + encodeURIComponent(post.slug || "");
+      var cover = storyCoverUrl(post);
+      var category = fmt.categoryFor(post);
+      var minutes = fmt.displayMinutes ? fmt.displayMinutes(post, { card: true }) : 1;
+      var thumb = cover
+        ? '<img src="' + fmt.escapeHtml(cover) + '" alt="" width="96" height="64" loading="lazy" decoding="async">'
+        : "";
+      return '<li><a class="story-next-link" href="' + fmt.escapeHtml(href) + '">' +
+        thumb +
+        '<span class="story-next-copy"><span class="tag-clay">' + fmt.escapeHtml(category.label) + "</span>" +
+        '<span class="story-next-title">' + fmt.escapeHtml(post.title || "Untitled") + "</span>" +
+        '<span class="story-next-meta">' + minutes + " min read</span></span></a></li>";
+    }).join("");
+    var heading = posts.length > 1 ? "Next stories" : "Next story";
+    return '<div class="container"><h2>' + heading + '</h2><ul class="story-next-list">' + items + "</ul></div>";
   }
 
   function showNext(fmt, post) {
@@ -267,10 +312,11 @@
       return run(client, { featured: true, caption: true, credit: true });
     }).then(function (result) {
       if (!result || result.error || !result.data) return;
-      var next = pickNext(result.data, post.slug);
-      if (!next) return;
+      if (mount.querySelector(".story-next-list")) return;
+      var next = followingStories(result.data, post.slug, 3);
+      if (!next.length) return;
       mount.hidden = false;
-      mount.innerHTML = '<div class="container"><h2>Next story</h2>' + fmt.cardHtml(next) + "</div>";
+      mount.innerHTML = nextStoriesHtml(fmt, next);
     }).catch(function () {});
   }
 
@@ -283,9 +329,13 @@
     var meta = fmt.coverMeta ? fmt.coverMeta(post) : "";
     var blurb = String(post.excerpt || post.summary || "").trim();
     var authorName = fmt.authorFor(post);
-    var photo = '<figure class="story-hero-photo">' + fmt.coverImgHtml(post, { hero: true, w: 1600, h: 900, eager: true, sizes: "(max-width: 800px) 100vw, 44rem" }) +
-      (meta ? '<figcaption class="story-photo-meta">' + fmt.escapeHtml(meta) + "</figcaption>" : "") +
-      "</figure>";
+    var cover = storyCoverUrl(post);
+    var photo = cover
+      ? '<figure class="story-hero-photo"><img src="' + fmt.escapeHtml(cover) + '" alt="" loading="eager" fetchpriority="high" decoding="async" width="1600" height="900">' +
+        (meta ? '<figcaption class="story-photo-meta">' + fmt.escapeHtml(meta) + "</figcaption>" : "") +
+        "</figure>"
+      : "";
+    mount.setAttribute("data-rendered-slug", post.slug || "");
     mount.innerHTML =
       "<h1>" + fmt.escapeHtml(post.title || "Untitled") + "</h1>" +
       '<p class="story-reader-meta"><span class="tag-clay">' + fmt.escapeHtml(category.label) + "</span><span>" + minutes + " min read</span><a class=\"story-author\" href=\"/blog/?author=" + encodeURIComponent(authorName) + "\">" + fmt.escapeHtml(authorName) + "</a></p>" +

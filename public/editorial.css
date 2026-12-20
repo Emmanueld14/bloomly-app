@@ -529,8 +529,65 @@ html.bloomly-auth-admin.bloomly-auth-in .nav-auth {
     font-family: Newsreader, Georgia, serif;
     font-weight: 500;
     color: #1c1917;
-    font-size: 1.75rem;
-    margin: 0 0 0.85rem;
+    font-size: 1.05rem;
+    margin: 0 0 0.65rem;
+}
+
+.story-next-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+}
+
+.story-next-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 0;
+    text-decoration: none;
+    color: inherit;
+}
+
+.story-next-link img {
+    width: 4.5rem;
+    height: 3rem;
+    max-width: 4.5rem;
+    flex: 0 0 4.5rem;
+    object-fit: cover;
+    border-radius: 0.4rem;
+    display: block;
+}
+
+.story-next-copy {
+    display: grid;
+    gap: 0.12rem;
+    min-width: 0;
+}
+
+.story-next-title {
+    font-family: Newsreader, Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1.25;
+    color: #1c1917;
+}
+
+.story-next-meta {
+    color: #78716c;
+    font-size: 0.78rem;
+}
+
+body:not(:has(#story-mount .article-body)) .story-signup {
+    display: none;
+}
+
+#story-mount:not(:has(.article-body)) {
+    min-height: 70vh;
+}
+
+html.bloomly-hero-pending .home-feature-grid {
+    visibility: hidden;
 }
 
 .story-signup {
