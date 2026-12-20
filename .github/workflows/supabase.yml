@@ -110,6 +110,7 @@ jobs:
           supabase functions deploy admin-sync-github-posts --no-verify-jwt
           supabase functions deploy admin-blog-image-upload --no-verify-jwt
           supabase functions deploy send-account-welcome --no-verify-jwt
+          supabase functions deploy subscribe-newsletter --no-verify-jwt
           supabase functions deploy unsubscribe-newsletter --no-verify-jwt
           supabase functions deploy notify-subscribers --no-verify-jwt
 
