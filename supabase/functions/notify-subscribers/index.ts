@@ -378,7 +378,18 @@ Deno.serve(async (req) => {
           });
 
           if (!response.ok) {
-            await logEmails(post.id, addressed, "failed");
+            const detail = await response.text().catch(() => "");
+            const safe = detail.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]").slice(0, 300);
+            console.error("Resend batch failed", response.status, safe);
+            const { error } = await supabase.from("email_logs").insert(
+              addressed.map((email) => ({
+                post_id: post.id,
+                email,
+                status: "failed",
+                error_message: `${response.status} ${safe}`.slice(0, 500),
+              })),
+            );
+            if (error) console.error("email_logs insert failed");
             return { sent: 0, failed: failed + addressed.length };
           }
 
