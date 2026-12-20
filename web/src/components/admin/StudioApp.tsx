@@ -515,6 +515,9 @@ export function StudioApp({ mode }: { mode: "desk" | "editor" }) {
             Bloomly Studio
           </Link>
           <div className="studio-top-actions">
+            <Link className="studio-text-link" href="/admin/mail/">
+              Registered mail
+            </Link>
             <a className="studio-text-link" href="https://bloomly.co.ke/" target="_blank" rel="noopener noreferrer">
               View live site
             </a>
