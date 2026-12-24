@@ -103,7 +103,7 @@
         }
         if (document.querySelector('script[data-bloomly-auth-nav]')) return;
         const script = document.createElement('script');
-        script.src = '/public/auth-nav.js?v=20261212auth1';
+        script.src = '/public/auth-nav.js?v=20261224ig';
         script.defer = true;
         script.setAttribute('data-bloomly-auth-nav', 'true');
         document.head.appendChild(script);

@@ -5,11 +5,14 @@ import { useEffect, useState, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/auth";
 import { displayName, initials, needsProfileSetup, profileSetupUrl } from "@/lib/profile";
+import { InstagramSignInPrompt } from "@/components/auth/InstagramSignInPrompt";
+import { isInstagramUserAgent } from "@/lib/instagram";
 
 export function SiteHeader() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [instagramPrompt, setInstagramPrompt] = useState(false);
 
   const loadUserProfile = useCallback(async () => {
     try {
@@ -112,6 +115,11 @@ export function SiteHeader() {
               <Link
                 href="/login/"
                 className="rounded-md px-3 py-1.5 font-medium transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent-2)]"
+                onClick={(event) => {
+                  if (!isInstagramUserAgent(navigator.userAgent)) return;
+                  event.preventDefault();
+                  setInstagramPrompt(true);
+                }}
               >
                 Log in
               </Link>
@@ -145,6 +153,10 @@ export function SiteHeader() {
           </nav>
         </details>
       </div>
+      <InstagramSignInPrompt
+        open={instagramPrompt}
+        onClose={() => setInstagramPrompt(false)}
+      />
     </header>
   );
 }
