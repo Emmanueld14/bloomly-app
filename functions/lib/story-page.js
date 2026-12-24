@@ -9,7 +9,19 @@ const CATEGORIES = [
   { slug: "school-study", label: "School & Study" },
   { slug: "poetry", label: "Poetry" },
   { slug: "guides", label: "Guides" },
+  { slug: "opportunities", label: "Opportunities" },
 ];
+
+function isOpportunity(post) {
+  let slug = String((post && (post.category_slug || post.category)) || "")
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  if (slug === "opportunities") return true;
+  return String((post && post.category) || "").trim().toLowerCase() === "opportunities";
+}
 
 function escapeHtml(value) {
   return String(value == null ? "" : value)
@@ -167,8 +179,10 @@ export function renderMarkdown(src) {
 
 export function followingStories(posts, slug, count) {
   const limit = count || 3;
-  const list = (posts || []).filter((item) => item && item.slug && item.status === "published" && item.published !== false);
   const current = String(slug || "");
+  const currentPost = (posts || []).find((item) => item && item.slug === current);
+  if (currentPost && isOpportunity(currentPost)) return [];
+  const list = (posts || []).filter((item) => item && item.slug && item.status === "published" && item.published !== false && !isOpportunity(item));
   if (list.length < 2 || !current) return [];
   let index = -1;
   for (let i = 0; i < list.length; i += 1) {

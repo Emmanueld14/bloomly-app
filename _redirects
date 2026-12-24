@@ -70,6 +70,10 @@
 /start /start/index.html 200
 /start/ /start/index.html 200
 
+# Opportunities for Kenyan high school students
+/opportunities /opportunities/index.html 200
+/opportunities/ /opportunities/index.html 200
+
 # Share a story and get involved
 /share /share/index.html 200
 /share/ /share/index.html 200

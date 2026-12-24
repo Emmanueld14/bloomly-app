@@ -45,7 +45,7 @@ function itemXml(post) {
 
 async function publishedStories() {
   const query = new URL(SUPABASE_URL + "/rest/v1/posts");
-  query.searchParams.set("select", "title,slug,excerpt,summary,author,published_at,status,published");
+  query.searchParams.set("select", "title,slug,excerpt,summary,author,published_at,status,published,category,category_slug");
   query.searchParams.set("status", "eq.published");
   query.searchParams.set("published", "eq.true");
   query.searchParams.set("order", "published_at.desc.nullslast");
@@ -60,7 +60,18 @@ async function publishedStories() {
   if (!response.ok) return [];
   const rows = await response.json();
   if (!Array.isArray(rows)) return [];
-  return rows.filter((row) => row && row.slug && row.status === "published" && row.published !== false);
+  return rows.filter((row) => row && row.slug && row.status === "published" && row.published !== false && !isOpportunity(row));
+}
+
+function isOpportunity(post) {
+  const slug = String((post && (post.category_slug || post.category)) || "")
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  if (slug === "opportunities") return true;
+  return String((post && post.category) || "").trim().toLowerCase() === "opportunities";
 }
 
 export async function onRequest(context) {

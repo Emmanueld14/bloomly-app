@@ -18,6 +18,7 @@
     { slug: "school-study", label: "School & Study" },
     { slug: "poetry", label: "Poetry" },
     { slug: "guides", label: "Guides" },
+    { slug: "opportunities", label: "Opportunities" },
   ];
 
   var PHOTOS = [
@@ -362,6 +363,17 @@
     return CATEGORIES[0];
   }
 
+  function isOpportunity(post) {
+    var slug = String((post && (post.category_slug || post.category)) || "")
+      .trim()
+      .toLowerCase()
+      .replace(/&/g, "and")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    if (slug === "opportunities") return true;
+    return String((post && post.category) || "").trim().toLowerCase() === "opportunities";
+  }
+
   function authorFor(post) {
     if (isAnonymous(post)) return "Anonymous";
     var name = String((post && post.author) || "").trim();
@@ -642,6 +654,7 @@
     planStoryGrid: planStoryGrid,
     versionedCoverUrl: versionedCoverUrl,
     categoryFor: categoryFor,
+    isOpportunity: isOpportunity,
     authorFor: authorFor,
     storyHref: storyHref,
     withTags: withTags,

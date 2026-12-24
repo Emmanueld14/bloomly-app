@@ -85,6 +85,8 @@
                 isActive = true;
             } else if (linkRoute === '/programs' && currentRoute.startsWith('/programs')) {
                 isActive = true;
+            } else if (linkRoute === '/opportunities' && currentRoute.startsWith('/opportunities')) {
+                isActive = true;
             } else if (linkRoute === '/resources' && currentRoute.startsWith('/resources')) {
                 isActive = true;
             } else if (linkRoute === '/blog' && isBlog) {
