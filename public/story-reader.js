@@ -240,7 +240,10 @@
   function followingStories(posts, slug, count) {
     var limit = count || 3;
     var list = (posts || []).filter(function (item) {
-      return item && item.slug && item.status === "published" && item.published !== false;
+      if (!(item && item.slug && item.status === "published" && item.published !== false)) return false;
+      var fmt = window.BloomlyFormat;
+      if (fmt && typeof fmt.isOpportunity === "function" && fmt.isOpportunity(item)) return false;
+      return true;
     });
     if (list.length < 2) return [];
     var index = -1;
@@ -344,7 +347,7 @@
       '<div class="article-body">' + fmt.renderMarkdown(post.content || "") + "</div>";
     document.dispatchEvent(new CustomEvent("bloomly:story-ready"));
     bindReadingProgress();
-    showNext(fmt, post);
+    if (!(fmt.isOpportunity && fmt.isOpportunity(post))) showNext(fmt, post);
   }
 
   document.addEventListener("bloomly:auth", boot);

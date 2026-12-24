@@ -156,10 +156,21 @@ async function fetchPublishedStory(slug) {
 }
 
 async function fetchStoryPool() {
-  const filter = { status: "eq.published", order: "published_at.desc", limit: "12" };
+  const filter = { status: "eq.published", order: "published_at.desc", limit: "24" };
   let rows = await fetchPosts(CARD_COLUMNS, filter);
   if (!rows) return [];
-  return rows.filter((row) => row && row.status === "published" && row.published !== false);
+  return rows.filter((row) => row && row.status === "published" && row.published !== false && !isOpportunity(row));
+}
+
+function isOpportunity(post) {
+  const slug = String((post && (post.category_slug || post.category)) || "")
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  if (slug === "opportunities") return true;
+  return String((post && post.category) || "").trim().toLowerCase() === "opportunities";
 }
 
 function storyMetaFromPost(post) {
@@ -197,7 +208,7 @@ export async function injectStoryShareMeta(html, pageUrl) {
       post = story;
       if (post) {
         meta = storyMetaFromPost(post);
-        following = followingStories(pool, post.slug, 3);
+        following = isOpportunity(post) ? [] : followingStories(pool, post.slug, 3);
       }
     } catch {
       /* keep the shell; the reader can still fill it */

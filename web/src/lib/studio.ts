@@ -11,6 +11,7 @@ export const STUDIO_CATEGORIES = [
   { slug: "school-study", label: "School & Study" },
   { slug: "poetry", label: "Poetry" },
   { slug: "guides", label: "Guides" },
+  { slug: "opportunities", label: "Opportunities" },
 ] as const;
 
 export type StudioCoverId = (typeof STUDIO_COVERS)[number]["id"];

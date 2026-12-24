@@ -114,7 +114,10 @@
   }
 
   function livePost(post) {
-    return !!(post && post.slug && post.published !== false);
+    if (!(post && post.slug && post.published !== false)) return false;
+    var fmt = format();
+    if (fmt && typeof fmt.isOpportunity === "function" && fmt.isOpportunity(post)) return false;
+    return true;
   }
 
   function fillHero(nodeList, posts) {
@@ -312,7 +315,7 @@
     })
       .then(function (result) {
         if (!result || result.error) return;
-        var posts = result.data || [];
+        var posts = (result.data || []).filter(function (post) { return livePost(post); });
         var fmt = format();
         var nodes = grid.querySelectorAll(".blog-card");
         var cards = [];
@@ -385,7 +388,7 @@
     var prefix = [];
     var seen = {};
     (posts || []).forEach(function (post) {
-      if (!post || !post.slug || post.published === false) return;
+      if (!livePost(post)) return;
       var keys = fmt.storyMatchKeys(post);
       if (keys.slugs.some(function (slug) { return known[slug] || seen[slug]; })) return;
       if (keys.id && seen["id:" + keys.id]) return;
