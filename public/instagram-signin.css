@@ -1,0 +1,142 @@
+/* Instagram in-app browser: sign-in prompt. Loaded only after Log in is tapped. */
+
+body.bloomly-ig-open {
+    overflow: hidden;
+}
+
+.bloomly-ig-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(28, 25, 23, 0.42);
+    backdrop-filter: blur(6px);
+}
+
+.bloomly-ig-dialog {
+    width: min(100%, 26rem);
+    margin: 0 auto 0.25rem;
+    padding: 1.35rem 1.25rem 1.2rem;
+    border: 1px solid #e6e2d8;
+    border-radius: 1.25rem;
+    background: #faf9f6;
+    color: #1c1917;
+    box-shadow:
+        0 1px 2px rgba(28, 25, 23, 0.04),
+        0 16px 40px rgba(28, 25, 23, 0.16);
+    font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+}
+
+.bloomly-ig-kicker {
+    display: inline-block;
+    margin: 0 0 0.7rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #b45309;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.bloomly-ig-dialog h2 {
+    margin: 0;
+    font-family: Newsreader, Georgia, serif;
+    font-size: 1.55rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    color: #1c1917;
+}
+
+.bloomly-ig-dialog p {
+    margin: 0.75rem 0 0;
+    color: #57534e;
+    font-size: 0.95rem;
+    line-height: 1.55;
+}
+
+.bloomly-ig-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-top: 1.15rem;
+}
+
+.bloomly-ig-dialog button.bloomly-ig-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: none;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.bloomly-ig-dialog button.bloomly-ig-btn-primary,
+.bloomly-ig-dialog button.bloomly-ig-btn-primary:hover {
+    background: #0f766e !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff;
+    border-color: #0f766e;
+}
+
+.bloomly-ig-dialog button.bloomly-ig-btn-primary:hover {
+    background: #115e59 !important;
+    border-color: #115e59;
+}
+
+.bloomly-ig-dialog button.bloomly-ig-btn-secondary {
+    background: #fff;
+    color: #1c1917;
+    -webkit-text-fill-color: #1c1917;
+    border-color: #e6e2d8;
+}
+
+.bloomly-ig-dialog button.bloomly-ig-btn-secondary:hover {
+    background: #f3f1ec;
+}
+
+.bloomly-ig-dialog button.bloomly-ig-btn-text {
+    background: transparent;
+    color: #57534e;
+    -webkit-text-fill-color: #57534e;
+    min-height: 40px;
+}
+
+.bloomly-ig-status {
+    min-height: 1.2rem;
+    margin: 0.55rem 0 0;
+    color: #0f766e;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+@media (min-width: 640px) {
+    .bloomly-ig-overlay {
+        align-items: center;
+        padding: 1.5rem;
+    }
+
+    .bloomly-ig-dialog {
+        margin: 0;
+        padding: 1.6rem 1.5rem 1.35rem;
+    }
+
+    .bloomly-ig-dialog h2 {
+        font-size: 1.75rem;
+    }
+}

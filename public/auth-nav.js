@@ -125,6 +125,67 @@
     return "/login/?next=" + encodeURIComponent(next || "/");
   }
 
+  function ensureInstagramSignIn() {
+    if (window.BloomlyInstagramSignIn) return;
+    if (document.querySelector("script[data-bloomly-ig-signin]")) return;
+    const script = document.createElement("script");
+    script.src = "/public/instagram-signin.js?v=20261224ig";
+    script.defer = true;
+    script.setAttribute("data-bloomly-ig-signin", "true");
+    document.head.appendChild(script);
+  }
+
+  function isInstagramBrowser() {
+    return /Instagram/i.test(navigator.userAgent || "");
+  }
+
+  function isLoginHref(href) {
+    if (!href) return false;
+    try {
+      const url = new URL(href, window.location.origin);
+      if (url.origin !== window.location.origin) return false;
+      const path = url.pathname.replace(/\/+$/, "") || "/";
+      return path === "/login";
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function showInstagramPrompt() {
+    if (window.BloomlyInstagramSignIn && typeof window.BloomlyInstagramSignIn.show === "function") {
+      window.BloomlyInstagramSignIn.show();
+      return;
+    }
+    ensureInstagramSignIn();
+    const script = document.querySelector("script[data-bloomly-ig-signin]");
+    if (!script) return;
+    script.addEventListener(
+      "load",
+      () => window.BloomlyInstagramSignIn?.show(),
+      { once: true }
+    );
+  }
+
+  function promptInstagramSignIn() {
+    if (!isInstagramBrowser()) return false;
+    showInstagramPrompt();
+    return true;
+  }
+
+  function onInstagramLoginClick(event) {
+    if (!isInstagramBrowser()) return;
+    if (event.defaultPrevented) return;
+    if (event.button && event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const node = event.target;
+    if (!node || typeof node.closest !== "function") return;
+    const link = node.closest("a[href]");
+    if (!link || !isLoginHref(link.getAttribute("href"))) return;
+    event.preventDefault();
+    event.stopPropagation();
+    showInstagramPrompt();
+  }
+
   function onProfileSetupPage() {
     return window.location.pathname.indexOf("/profile-setup") === 0;
   }
@@ -296,6 +357,10 @@
     const message = opts.message || "Log in to like posts and leave comments.";
     if (opts.silent) return null;
 
+    if (promptInstagramSignIn()) {
+      return null;
+    }
+
     const go = window.confirm(message + "\n\nContinue to log in?");
     if (go) {
       window.location.href = loginUrl();
@@ -349,6 +414,8 @@
 
   function init() {
     ensureProfileStyles();
+    ensureInstagramSignIn();
+    document.addEventListener("click", onInstagramLoginClick, true);
     renderNav();
     ensureHelpers()
       .then(() => refreshSession())
