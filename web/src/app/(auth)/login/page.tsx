@@ -1,14 +1,31 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AuthForm } from "@/components/auth/AuthForm";
+import { InstagramSignInPrompt } from "@/components/auth/InstagramSignInPrompt";
 import { LoadingState } from "@/components/ui/States";
+import { isInstagramUserAgent } from "@/lib/instagram";
 
 function LoginInner() {
   const params = useSearchParams();
   const nextPath = params.get("next")?.startsWith("/") ? params.get("next")! : undefined;
   const error = params.get("error");
+  const [instagram, setInstagram] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setInstagram(isInstagramUserAgent(navigator.userAgent));
+    setReady(true);
+  }, []);
+
+  if (!ready) {
+    return <LoadingState label="Loading…" />;
+  }
+
+  if (instagram) {
+    return <InstagramSignInPrompt open embedded />;
+  }
 
   return (
     <div className="w-full max-w-md">
