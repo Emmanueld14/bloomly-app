@@ -391,9 +391,10 @@
 
   function displayMinutes(post, options) {
     var stored = Number(post && post.read_time_minutes);
-    if (stored > 1) return stored;
+    if (stored > 0) return stored;
     var body = options && options.card ? "" : String((post && post.content) || "");
-    var text = body + " " + String((post && (post.excerpt || post.summary)) || "");
+    var text = (body + " " + String((post && (post.excerpt || post.summary)) || "")).trim();
+    if (!text) return 0;
     return readingMinutes(text);
   }
 
@@ -428,7 +429,7 @@
     if (!iso) return "";
     var date = new Date(iso);
     if (Number.isNaN(date.getTime())) return "";
-    return date.toLocaleDateString("en-KE", {
+    return date.toLocaleDateString("en-GB", {
       timeZone: "Africa/Nairobi",
       day: "numeric",
       month: "short",
@@ -449,9 +450,13 @@
     var category = categoryFor(post);
     var minutes = displayMinutes(post, { card: opts.card !== false });
     var when = storyDate(post);
-    var parts = ['<span class="tag-clay">' + escapeHtml(category.label) + "</span>"];
+    var parts = [];
+    if (category && category.label) {
+      parts.push('<span class="tag-clay">' + escapeHtml(category.label) + "</span>");
+    }
     if (when) parts.push('<span class="story-date">' + escapeHtml(when) + "</span>");
-    parts.push('<span class="story-time">' + minutes + " min read</span>");
+    if (minutes > 0) parts.push('<span class="story-time">' + minutes + " min read</span>");
+    if (!parts.length) return "";
     return '<p class="story-kicker">' + parts.join('<span class="story-kicker-sep" aria-hidden="true"> · </span>') + "</p>";
   }
 
@@ -651,9 +656,9 @@
     var href = storyHref(post);
     var slug = escapeHtml(post.slug || "");
     var meta = coverMeta(post);
-    var metaHtml = meta ? '<p class="story-photo-meta">' + escapeHtml(meta) + "</p>" : "";
+    var metaHtml = '<p class="story-photo-meta">' + escapeHtml(meta) + "</p>";
     var blurb = String((post && (post.excerpt || post.summary)) || "").trim();
-    var excerptHtml = blurb ? '<p class="excerpt blog-card-excerpt">' + escapeHtml(blurb) + "</p>" : "";
+    var excerptHtml = '<p class="excerpt blog-card-excerpt">' + escapeHtml(blurb) + "</p>";
     var dbId = post && post.id != null && String(post.id) !== "" ? ' data-db-id="' + escapeHtml(String(post.id)) + '"' : "";
     var search = escapeHtml(searchBlob(post));
     var imageOpts = { card: true, sizes: opts.featured ? "(max-width: 800px) 100vw, 52vw" : "(max-width: 700px) 100vw, (max-width: 1024px) 50vw, 33vw" };
@@ -684,7 +689,6 @@
   function articleHtml(post) {
     var name = authorFor(post);
     var blurb = String((post && (post.excerpt || post.summary)) || "").trim();
-    var when = storyDate(post);
     var place = locationFor(post);
     var cover = "";
     var custom = String((post && post.cover_image_url) || "").trim();
@@ -695,10 +699,10 @@
         (meta ? '<figcaption class="story-photo-meta">' + escapeHtml(meta) + "</figcaption>" : "") +
         "</figure>"
       : "";
-    var byline = '<p class="story-byline">By <a class="story-author" href="' + escapeHtml(authorHref(name)) + '">' + escapeHtml(name) + "</a>";
+    var slug = escapeHtml(String((post && post.slug) || ""));
+    var byline = '<div class="story-byline-row"><p class="story-byline">By <a class="story-author" href="' + escapeHtml(authorHref(name)) + '">' + escapeHtml(name) + "</a>";
     if (place) byline += '<span class="story-byline-sep" aria-hidden="true"> · </span><span class="story-location">' + escapeHtml(place) + "</span>";
-    if (when) byline += '<span class="story-byline-sep" aria-hidden="true"> · </span><time class="story-date" datetime="' + escapeHtml(String(post.published_at || post.created_at || "")) + '">' + escapeHtml(when) + "</time>";
-    byline += "</p>";
+    byline += "</p>" + cardActionsHtml(slug) + "</div>";
     return '<header class="story-masthead">' +
       kickerHtml(post, { card: false }) +
       "<h1>" + escapeHtml(post.title || "Untitled") + "</h1>" +

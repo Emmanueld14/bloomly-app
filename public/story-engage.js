@@ -43,7 +43,10 @@
   }
 
   function listingCards() {
-    return Array.prototype.slice.call(document.querySelectorAll(".blog-card[data-post-id]"));
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".blog-card[data-post-id]"));
+    var story = document.getElementById("story-post");
+    if (story && String(story.getAttribute("data-post-id") || "").trim()) cards.push(story);
+    return cards;
   }
 
   function slugOf(card) {
@@ -52,8 +55,8 @@
 
   function likeButtons(slug) {
     var selector = slug
-      ? '.blog-card [data-story-like][data-heart-for="' + slug + '"]'
-      : ".blog-card [data-story-like]";
+      ? '[data-story-like][data-heart-for="' + slug + '"]'
+      : "[data-story-like]";
     return Array.prototype.slice.call(document.querySelectorAll(selector));
   }
 
@@ -163,7 +166,7 @@
   }
 
   function cardTitle(card) {
-    var title = card && card.querySelector("h3");
+    var title = card && (card.querySelector("h3") || card.querySelector("h1"));
     return String((title && title.textContent) || "A Bloomly story").trim();
   }
 
@@ -180,7 +183,7 @@
   }
 
   function cardCover(card) {
-    var image = card && card.querySelector(".story-cover img");
+    var image = card && (card.querySelector(".story-cover img") || card.querySelector(".story-hero-photo img"));
     return image ? image.currentSrc || image.src || "" : "";
   }
 
@@ -324,7 +327,7 @@
   }
 
   function drawableCover(card) {
-    var image = card && card.querySelector(".story-cover img");
+    var image = card && (card.querySelector(".story-cover img") || card.querySelector(".story-hero-photo img"));
     var src = image ? image.currentSrc || image.src || "" : "";
     if (image && image.complete && image.naturalWidth && sameOriginSrc(src)) return image;
     return null;
@@ -385,10 +388,13 @@
     var textX = 72;
     var textW = 1056;
     if (hasCover) {
-      ctx.fillStyle = "#E7F3F1";
+      ctx.fillStyle = "#FAF8F3";
       ctx.fillRect(0, 12, 520, 618);
       try {
-        var scale = Math.max(520 / coverW, 618 / coverH);
+        var pad = 28;
+        var innerW = 520 - pad * 2;
+        var innerH = 618 - pad * 2;
+        var scale = Math.min(innerW / coverW, innerH / coverH);
         var drawW = coverW * scale;
         var drawH = coverH * scale;
         var dx = (520 - drawW) / 2;
@@ -399,6 +405,8 @@
         ctx.clip();
         ctx.drawImage(cover, dx, dy, drawW, drawH);
         ctx.restore();
+        ctx.fillStyle = "#E6E2D8";
+        ctx.fillRect(520, 12, 1, 618);
         textX = 568;
         textW = 568;
       } catch (err) {
@@ -412,10 +420,27 @@
 
     var y = 138;
     var category = cardCategory(card);
-    if (category) {
-      ctx.fillStyle = "#B45309";
+    var dateNode = card && card.querySelector(".story-date");
+    var timeNode = card && card.querySelector(".story-time");
+    var date = String((dateNode && dateNode.textContent) || "").trim();
+    var readTime = String((timeNode && timeNode.textContent) || "").trim();
+    var metaBits = [];
+    if (category) metaBits.push({ text: category.toUpperCase(), color: "#B45309" });
+    if (date) metaBits.push({ text: date, color: "#57534E" });
+    if (readTime) metaBits.push({ text: readTime, color: "#57534E" });
+    if (metaBits.length) {
       ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(category.toUpperCase(), textX, y);
+      var cursor = textX;
+      metaBits.forEach(function (part, index) {
+        if (index) {
+          ctx.fillStyle = "#57534E";
+          ctx.fillText(" · ", cursor, y);
+          cursor += ctx.measureText(" · ").width;
+        }
+        ctx.fillStyle = part.color;
+        ctx.fillText(part.text, cursor, y);
+        cursor += ctx.measureText(part.text).width;
+      });
       y += 46;
     } else {
       y += 12;
@@ -494,7 +519,7 @@
   }
 
   async function toggleLike(button) {
-    var card = button.closest(".blog-card");
+    var card = button.closest(".blog-card, #story-post");
     var slug = (button.getAttribute("data-heart-for") || slugOf(card) || "").trim();
     if (!slug) return;
     var auth = await waitForAuth();
@@ -580,7 +605,7 @@
     var like = event.target.closest("[data-story-like]");
     var share = event.target.closest("[data-story-share]");
     if (!like && !share) return;
-    var card = event.target.closest(".blog-card");
+    var card = event.target.closest(".blog-card, #story-post");
     if (!card) return;
     stopCardNav(event);
     if (like) {
@@ -610,13 +635,17 @@
       listingCards().forEach(upgradeCard);
       void hydrateLikes();
     });
+    document.addEventListener("bloomly:story-ready", function () {
+      listingCards().forEach(upgradeCard);
+      void hydrateLikes();
+    });
     document.addEventListener("bloomly:auth", function () {
       void hydrateLikes();
     });
   }
 
   function init() {
-    if (!listingCards().length) return;
+    if (!listingCards().length && !document.getElementById("story-post")) return;
     bind();
     void hydrateLikes();
   }

@@ -21,7 +21,6 @@ const TEAL = [44, 110, 99, 255];
 const INK = [28, 25, 23, 255];
 const MUTED = [87, 83, 78, 255];
 const CLAY = [180, 83, 9, 255];
-const SAGE = [231, 243, 241, 255];
 
 export function storyCardImageUrl(kind, slug) {
   const clean = cleanSlug(slug);
@@ -151,23 +150,50 @@ function sample(image, x, y) {
   return out;
 }
 
-function drawCover(canvas, image, x, y, w, h) {
+function drawContain(canvas, image, x, y, w, h, pad) {
   if (!image || !image.width || !image.height) return;
-  const scale = Math.max(w / image.width, h / image.height);
-  const sw = w / scale;
-  const sh = h / scale;
-  const sx = (image.width - sw) / 2;
-  const sy = (image.height - sh) / 2;
-  for (let py = 0; py < h; py += 1) {
-    for (let px = 0; px < w; px += 1) {
-      const color = sample(image, sx + (px + 0.5) / scale, sy + (py + 0.5) / scale);
-      const i = ((y + py) * canvas.width + (x + px)) * 4;
+  const inset = Math.max(0, pad || 0);
+  const innerW = Math.max(1, w - inset * 2);
+  const innerH = Math.max(1, h - inset * 2);
+  const scale = Math.min(innerW / image.width, innerH / image.height);
+  const dw = Math.max(1, Math.round(image.width * scale));
+  const dh = Math.max(1, Math.round(image.height * scale));
+  const dx = x + Math.round((w - dw) / 2);
+  const dy = y + Math.round((h - dh) / 2);
+  for (let py = 0; py < dh; py += 1) {
+    for (let px = 0; px < dw; px += 1) {
+      const color = sample(image, (px + 0.5) / scale, (py + 0.5) / scale);
+      const cx = dx + px;
+      const cy = dy + py;
+      if (cx < 0 || cy < 0 || cx >= canvas.width || cy >= canvas.height) continue;
+      const i = (cy * canvas.width + cx) * 4;
       canvas.data[i] = color[0];
       canvas.data[i + 1] = color[1];
       canvas.data[i + 2] = color[2];
       canvas.data[i + 3] = 255;
     }
   }
+}
+
+function formatWhen(iso) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", {
+    timeZone: "Africa/Nairobi",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function readMinutes(post) {
+  const stored = Number(post && post.read_time_minutes);
+  if (stored > 0) return stored;
+  const text = String((post && (post.excerpt || post.summary || post.content)) || "").trim();
+  if (!text) return 0;
+  const words = text.match(/\S+/g);
+  return Math.max(1, Math.round((words ? words.length : 0) / 220));
 }
 
 export async function decodeImage(bytes) {
@@ -196,8 +222,9 @@ export async function renderStoryCardPng(model, atlasBytes) {
   const hasCover = Boolean(cover && cover.width && cover.height);
   const coverW = hasCover ? 520 : 0;
   if (hasCover) {
-    fillRect(canvas, 0, 12, coverW, CARD_HEIGHT - 12, SAGE);
-    drawCover(canvas, cover, 0, 12, coverW, CARD_HEIGHT - 12);
+    fillRect(canvas, 0, 12, coverW, CARD_HEIGHT - 12, CREAM);
+    drawContain(canvas, cover, 0, 12, coverW, CARD_HEIGHT - 12, 28);
+    fillRect(canvas, coverW, 12, 1, CARD_HEIGHT - 12, [230, 226, 216, 255]);
   }
 
   const textX = hasCover ? 568 : 72;
@@ -206,8 +233,21 @@ export async function renderStoryCardPng(model, atlasBytes) {
 
   let y = 138;
   const category = String((model && model.category) || "").trim();
-  if (category) {
-    drawText(canvas, atlas, fontOf("category"), category.toUpperCase(), textX, y, CLAY);
+  const date = String((model && model.date) || "").trim();
+  const minutes = Number(model && model.readTime);
+  const metaParts = [];
+  if (category) metaParts.push({ text: category.toUpperCase(), color: CLAY });
+  if (date) metaParts.push({ text: date, color: MUTED });
+  if (minutes > 0) metaParts.push({ text: minutes + " min read", color: MUTED });
+  if (metaParts.length) {
+    let cursor = textX;
+    const metaFont = fontOf("category");
+    metaParts.forEach((part, index) => {
+      if (index) {
+        cursor += drawText(canvas, atlas, metaFont, " · ", cursor, y, MUTED);
+      }
+      cursor += drawText(canvas, atlas, metaFont, part.text, cursor, y, part.color);
+    });
     y += 46;
   } else {
     y += 12;
@@ -297,7 +337,7 @@ async function fetchPublishedStory(slug) {
   if (!clean) return null;
   const slugs = clean.endsWith("-") ? [clean] : [clean, clean + "-"];
   const query = new URL(SUPABASE_URL + "/rest/v1/posts");
-  query.searchParams.set("select", "title,slug,category,category_slug,author,author_anonymous,tags,cover_image_url,status,published");
+  query.searchParams.set("select", "title,slug,excerpt,summary,category,category_slug,author,author_anonymous,tags,cover_image_url,status,published,published_at,created_at,read_time_minutes");
   query.searchParams.set("slug", "in.(" + slugs.join(",") + ")");
   query.searchParams.set("status", "eq.published");
   try {
@@ -363,6 +403,8 @@ export async function storyCardResponse(request, kind, loadAsset) {
     title: "A Bloomly story",
     author: "",
     category: "",
+    date: "",
+    readTime: 0,
     path: cardPathLabel(folder, slug),
     cover: "",
   };
@@ -373,6 +415,8 @@ export async function storyCardResponse(request, kind, loadAsset) {
       title: String(post.title || "").trim() || "A Bloomly story",
       author: cardAuthor(post),
       category: cardCategory(post),
+      date: formatWhen(post.published_at || post.created_at),
+      readTime: readMinutes(post),
       path: cardPathLabel(folder, slug),
       cover: coverUrl(post.cover_image_url, url.origin),
     };
@@ -403,6 +447,8 @@ export async function storyCardResponse(request, kind, loadAsset) {
         title: model.title,
         author: model.author,
         category: model.category,
+        date: model.date,
+        readTime: model.readTime,
         path: model.path,
         coverImage,
       },
