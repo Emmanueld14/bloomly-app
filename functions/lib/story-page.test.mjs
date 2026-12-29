@@ -54,6 +54,14 @@ test("first HTML contains the article, its cover, and more than one small next l
   assert.match(html, /rel="preload" as="image" href="https:\/\/cdn\.example\/covers\/deep-waters\.jpg"/);
 });
 
+test("story shell keeps one subscribe form", () => {
+  const forms = shell.match(/data-newsletter-form/g) || [];
+  assert.equal(forms.length, 1);
+  assert.match(shell, /<section class="story-signup">[\s\S]*data-newsletter-form/);
+  const footer = shell.slice(shell.indexOf('<footer class="footer">'));
+  assert.equal(footer.includes("data-newsletter-form"), false);
+});
+
 test("following stories skip the open one and stay in order", () => {
   const next = followingStories(pool, "deep-waters", 3).map((item) => item.slug);
   assert.deepEqual(next, ["i-dont-know-anymore", "new-year-new-me", "feel-like-giving-up-you-arent-alone"]);
