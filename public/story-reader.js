@@ -153,9 +153,11 @@
     var seo = String(post.seo_title || "").trim();
     var title = seo || (post.title || "Story") + " · Bloomly";
     var description = shareDescription(post);
-    var image = String(post.cover_image_url || "").trim();
-    if (!/^https?:\/\//i.test(image)) image = "https://bloomly.co.ke/og-image.png";
-    var url = "https://bloomly.co.ke/story/" + encodeURIComponent(post.slug || "");
+    var slug = String(post.slug || "").trim();
+    var image = slug
+      ? "https://bloomly.co.ke/og/story/" + encodeURIComponent(slug) + ".png"
+      : "https://bloomly.co.ke/og-image.png";
+    var url = "https://bloomly.co.ke/story/" + encodeURIComponent(slug);
     document.title = title;
     setCanonical(url);
     setMeta("name", "description", description);
@@ -164,6 +166,8 @@
     setMeta("property", "og:type", "article");
     setMeta("property", "og:url", url);
     setMeta("property", "og:image", image);
+    setMeta("property", "og:image:width", "1200");
+    setMeta("property", "og:image:height", "630");
     setMeta("property", "og:image:alt", post.title || "Bloomly");
     setMeta("name", "twitter:card", "summary_large_image");
     setMeta("name", "twitter:title", title);

@@ -14,7 +14,6 @@ const {
     applyFastBlogHead,
     applyFastBlogScripts,
     buildShareMetaHtml,
-    existingStoryCover,
     shareBlurb,
     buildShareSectionHtml,
     buildRelatedPostsHtml,
@@ -39,7 +38,7 @@ function buildPostPage(post, template, allPosts) {
     const shareMeta = buildShareMetaHtml({
         title: `${title} - Bloomly Blog`,
         description: shareBlurb(post.metadata.summary),
-        image: post.metadata.coverImage || existingStoryCover(slug),
+        image: `https://bloomly.co.ke/og/blog/${slug}.png`,
         url: canonical,
         type: 'article',
         alt: title,

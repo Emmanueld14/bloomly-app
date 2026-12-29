@@ -50,7 +50,7 @@ function isAnonymous(post) {
   return /^anonymous$/i.test(String((post && post.author) || "").trim());
 }
 
-function categoryFor(post) {
+export function categoryFor(post) {
   let slug = String((post && (post.category_slug || post.category)) || "")
     .trim()
     .toLowerCase()
@@ -67,7 +67,7 @@ function categoryFor(post) {
   return CATEGORIES[0];
 }
 
-function authorName(post) {
+export function authorName(post) {
   if (isAnonymous(post)) return "Anonymous";
   const name = String((post && post.author) || "").trim();
   return name || "Manuel Muhunami";

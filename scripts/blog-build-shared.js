@@ -384,6 +384,8 @@ function buildShareMetaHtml({ title, description, image, url, type, alt }) {
     <meta property="og:type" content="${safeType}">
     <meta property="og:url" content="${safeUrl}">
     <meta property="og:image" content="${safeImage}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="${safeAlt}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${safeTitle}">
@@ -397,7 +399,10 @@ function existingStoryCover(slug) {
     if (!fs.existsSync(file)) return '';
     const html = fs.readFileSync(file, 'utf8');
     const match = html.match(/property="og:image" content="([^"]+)"/);
-    if (!match || match[1].endsWith('/og-image.png')) return '';
+    if (!match || match[1].endsWith('/og-image.png') || /\/og\/(blog|story)\//.test(match[1])) {
+        const hero = html.match(/story-hero-photo[\s\S]*?<img[^>]+src="([^"]+)"/);
+        return hero ? hero[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"') : '';
+    }
     return match[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"');
 }
 

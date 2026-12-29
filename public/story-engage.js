@@ -330,6 +330,15 @@
     return null;
   }
 
+  function cardPathLabel(card) {
+    try {
+      var parsed = new URL(canonicalStoryUrl(card));
+      return parsed.host + parsed.pathname;
+    } catch (err) {
+      return "bloomly.co.ke";
+    }
+  }
+
   function wrapText(ctx, text, maxWidth, maxLines) {
     var words = String(text || "").split(/\s+/).filter(Boolean);
     var lines = [];
@@ -357,68 +366,77 @@
 
   async function drawStoryCard(card) {
     var canvas = document.createElement("canvas");
-    canvas.width = 1080;
-    canvas.height = 1350;
+    canvas.width = 1200;
+    canvas.height = 630;
     var ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas unavailable");
     ctx.fillStyle = "#FAF8F3";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "#2C6E63";
-    ctx.fillRect(0, 0, canvas.width, 18);
+    ctx.fillRect(0, 0, canvas.width, 12);
 
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
     } catch (err) {}
     var cover = drawableCover(card) || (await loadImage(cardCover(card)));
-    var photoTop = 72;
-    var photoHeight = 620;
-    ctx.fillStyle = "#E7F3F1";
-    ctx.fillRect(72, photoTop, 936, photoHeight);
     var coverW = cover ? cover.naturalWidth || cover.width : 0;
     var coverH = cover ? cover.naturalHeight || cover.height : 0;
-    if (cover && coverW && coverH) {
+    var hasCover = Boolean(cover && coverW && coverH);
+    var textX = 72;
+    var textW = 1056;
+    if (hasCover) {
+      ctx.fillStyle = "#E7F3F1";
+      ctx.fillRect(0, 12, 520, 618);
       try {
-        var scale = Math.max(936 / coverW, photoHeight / coverH);
+        var scale = Math.max(520 / coverW, 618 / coverH);
         var drawW = coverW * scale;
         var drawH = coverH * scale;
-        var dx = 72 + (936 - drawW) / 2;
-        var dy = photoTop + (photoHeight - drawH) / 2;
+        var dx = (520 - drawW) / 2;
+        var dy = 12 + (618 - drawH) / 2;
         ctx.save();
         ctx.beginPath();
-        ctx.rect(72, photoTop, 936, photoHeight);
+        ctx.rect(0, 12, 520, 618);
         ctx.clip();
         ctx.drawImage(cover, dx, dy, drawW, drawH);
         ctx.restore();
+        textX = 568;
+        textW = 568;
       } catch (err) {
-        /* keep the tinted panel if the cover cannot be drawn */
+        /* keep the full cream card if the cover cannot be drawn */
       }
     }
 
-    var y = photoTop + photoHeight + 72;
+    ctx.fillStyle = "#2C6E63";
+    ctx.font = "600 40px Newsreader, Georgia, serif";
+    ctx.fillText("Bloomly", textX, 78);
+
+    var y = 138;
     var category = cardCategory(card);
     if (category) {
       ctx.fillStyle = "#B45309";
-      ctx.font = "600 28px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(category.toUpperCase(), 72, y);
-      y += 56;
+      ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(category.toUpperCase(), textX, y);
+      y += 46;
+    } else {
+      y += 12;
     }
     ctx.fillStyle = "#1C1917";
-    ctx.font = "500 64px Newsreader, Georgia, serif";
-    var titleLines = wrapText(ctx, cardTitle(card), 936, 4);
+    ctx.font = "500 48px Newsreader, Georgia, serif";
+    var titleLines = wrapText(ctx, cardTitle(card) || "A Bloomly story", textW, 4);
     titleLines.forEach(function (line) {
-      ctx.fillText(line, 72, y);
-      y += 76;
+      ctx.fillText(line, textX, y);
+      y += 58;
     });
-    y += 18;
+    y += 10;
     var author = cardAuthor(card);
     if (author) {
       ctx.fillStyle = "#57534E";
-      ctx.font = "500 32px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("By " + author, 72, y);
+      ctx.font = "500 26px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("By " + author, textX, y);
     }
     ctx.fillStyle = "#2C6E63";
-    ctx.font = "600 28px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("bloomly.co.ke", 72, 1278);
+    ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(cardPathLabel(card), textX, 586);
     return canvas;
   }
 
