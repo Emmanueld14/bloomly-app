@@ -219,7 +219,15 @@
   function syncFigcaption(card, className, text) {
     var existing = card.querySelector("." + className);
     if (!text) {
-      if (existing) existing.remove();
+      if (existing) existing.textContent = "";
+      else if (className === "story-photo-meta" && card.classList.contains("blog-card")) {
+        existing = document.createElement("p");
+        existing.className = className;
+        var emptyContent = card.querySelector(".blog-card-content, .story-card-body");
+        var emptyFoot = emptyContent && emptyContent.querySelector(".story-card-foot");
+        if (emptyContent && emptyFoot) emptyContent.insertBefore(existing, emptyFoot);
+        else if (emptyContent) emptyContent.appendChild(existing);
+      }
       return;
     }
     if (!existing) {
@@ -260,22 +268,15 @@
     if (category && category.slug) card.setAttribute("data-category", category.slug);
     var tag = card.querySelector(".tag-clay");
     if (tag && category) tag.textContent = category.label;
-    var dateNode = card.querySelector(".story-date");
-    var when = fmt.storyDate ? fmt.storyDate(post) : "";
-    if (when) {
-      if (!dateNode) {
-        var kicker = card.querySelector(".story-kicker, .story-card-top");
-        if (kicker) {
-          dateNode = document.createElement("span");
-          dateNode.className = "story-date";
-          var timeNode = kicker.querySelector(".story-time");
-          if (timeNode) kicker.insertBefore(dateNode, timeNode);
-          else kicker.appendChild(dateNode);
-        }
+    if (fmt.kickerHtml) {
+      var nextKicker = fmt.kickerHtml(post, { card: card.classList.contains("blog-card") });
+      var currentKicker = card.querySelector(".story-kicker, .story-card-top");
+      if (nextKicker && currentKicker) {
+        currentKicker.outerHTML = nextKicker;
+      } else if (nextKicker && !currentKicker) {
+        var content = card.querySelector(".blog-card-content, .story-card-body");
+        if (content) content.insertAdjacentHTML("afterbegin", nextKicker);
       }
-      if (dateNode) dateNode.textContent = when;
-    } else if (dateNode) {
-      dateNode.remove();
     }
     if (fmt.searchBlob) card.setAttribute("data-search", fmt.searchBlob(post));
     var title = card.querySelector("h3 a");
@@ -283,9 +284,8 @@
     var blurb = String(post.excerpt || post.summary || "").trim();
     var excerpt = card.querySelector("p.excerpt");
     if (excerpt) {
-      if (blurb) excerpt.textContent = blurb;
-      else excerpt.remove();
-    } else if (blurb) {
+      excerpt.textContent = blurb;
+    } else {
       var body = card.querySelector(".story-card-body, .blog-card-content");
       var foot = card.querySelector(".story-card-foot");
       var paragraph = document.createElement("p");
@@ -293,13 +293,6 @@
       paragraph.textContent = blurb;
       if (body && foot && foot.parentNode === body) body.insertBefore(paragraph, foot);
       else if (body) body.appendChild(paragraph);
-    }
-    var time = card.querySelector(".story-time");
-    if (time) {
-      var minutes = fmt.displayMinutes
-        ? fmt.displayMinutes(post, { card: true })
-        : (Number(post.read_time_minutes) > 1 ? Number(post.read_time_minutes) : fmt.readingMinutes(blurb));
-      time.textContent = minutes + " min read";
     }
     var author = card.querySelector(".story-author");
     if (author) {

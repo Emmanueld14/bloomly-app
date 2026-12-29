@@ -38,9 +38,10 @@ function formatDate(dateString) {
     if (!dateString) return '';
     const date = new Date(dateString);
     if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString('en-GB', {
+        timeZone: 'Africa/Nairobi',
         year: 'numeric',
-        month: 'long',
+        month: 'short',
         day: 'numeric',
     });
 }
@@ -261,6 +262,7 @@ function buildBlogCardHtml(post, options) {
                             </p>
                             <h3><a href="/blog/${slug}/">${title}</a></h3>
                             <p class="excerpt blog-card-excerpt">${summary}</p>
+                            <p class="story-photo-meta"></p>
                             <div class="story-card-foot">
                                 <span class="story-author">By ${author}</span>
                                 <div class="story-card-actions"><button type="button" class="story-heart" data-heart-for="${slug}" data-story-like aria-pressed="false" aria-label="Like this story, 0 likes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></button><button type="button" class="story-share" data-story-share="${slug}" aria-haspopup="dialog" aria-expanded="false" aria-label="Share this story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg></button></div>

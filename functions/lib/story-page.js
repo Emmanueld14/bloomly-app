@@ -75,9 +75,10 @@ export function authorName(post) {
 
 function displayMinutes(post, card) {
   const stored = Number(post && post.read_time_minutes);
-  if (stored > 1) return stored;
+  if (stored > 0) return stored;
   const body = card ? "" : String((post && post.content) || "");
-  const text = body + " " + String((post && (post.excerpt || post.summary)) || "");
+  const text = (body + " " + String((post && (post.excerpt || post.summary)) || "")).trim();
+  if (!text) return 0;
   return readingMinutes(text);
 }
 
@@ -205,7 +206,7 @@ function formatWhen(iso) {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-KE", {
+  return date.toLocaleDateString("en-GB", {
     timeZone: "Africa/Nairobi",
     day: "numeric",
     month: "short",
@@ -221,10 +222,19 @@ function kickerHtml(post) {
   const category = categoryFor(post);
   const minutes = displayMinutes(post, false);
   const when = formatWhen(post && (post.published_at || post.created_at));
-  const parts = ['<span class="tag-clay">' + escapeHtml(category.label) + "</span>"];
+  const parts = [];
+  if (category && category.label) {
+    parts.push('<span class="tag-clay">' + escapeHtml(category.label) + "</span>");
+  }
   if (when) parts.push('<span class="story-date">' + escapeHtml(when) + "</span>");
-  parts.push('<span class="story-time">' + minutes + " min read</span>");
+  if (minutes > 0) parts.push('<span class="story-time">' + minutes + " min read</span>");
+  if (!parts.length) return "";
   return '<p class="story-kicker">' + parts.join('<span class="story-kicker-sep" aria-hidden="true"> · </span>') + "</p>";
+}
+
+function readerActionsHtml(slug) {
+  const safe = escapeHtml(slug || "");
+  return '<div class="story-card-actions"><button type="button" class="story-heart" data-heart-for="' + safe + '" data-story-like aria-pressed="false" aria-label="Like this story, 0 likes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></button><button type="button" class="story-share" data-story-share="' + safe + '" aria-haspopup="dialog" aria-expanded="false" aria-label="Share this story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg></button></div>';
 }
 
 function heroHtml(post) {
@@ -240,12 +250,10 @@ function heroHtml(post) {
 export function articleHtml(post) {
   const name = authorName(post);
   const blurb = String((post && (post.excerpt || post.summary)) || "").trim();
-  const when = formatWhen(post && (post.published_at || post.created_at));
   const place = locationFor(post);
-  let byline = '<p class="story-byline">By <a class="story-author" href="/blog/?author=' + encodeURIComponent(name) + '">' + escapeHtml(name) + "</a>";
+  let byline = '<div class="story-byline-row"><p class="story-byline">By <a class="story-author" href="/blog/?author=' + encodeURIComponent(name) + '">' + escapeHtml(name) + "</a>";
   if (place) byline += '<span class="story-byline-sep" aria-hidden="true"> · </span><span class="story-location">' + escapeHtml(place) + "</span>";
-  if (when) byline += '<span class="story-byline-sep" aria-hidden="true"> · </span><time class="story-date">' + escapeHtml(when) + "</time>";
-  byline += "</p>";
+  byline += "</p>" + readerActionsHtml(post && post.slug) + "</div>";
   return '<header class="story-masthead">' +
     kickerHtml(post) +
     "<h1>" + escapeHtml(post.title || "Untitled") + "</h1>" +
