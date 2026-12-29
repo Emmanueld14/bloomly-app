@@ -247,19 +247,23 @@ function buildBlogCardHtml(post, options) {
         { width: 960, sizes: '(max-width: 800px) 100vw, 33vw', eager }
     );
 
+    const when = formatDate(post.metadata.date);
+    const dateHtml = when ? `<span class="story-date">${escapeHtml(when)}</span><span class="story-kicker-sep" aria-hidden="true"> · </span>` : '';
     return `
                     <article class="blog-card" data-post-id="${slug}" data-category="${group}">
                         <a class="story-cover" href="/blog/${slug}/" tabindex="-1">${photo}</a>
                         <div class="blog-card-content">
-                            <div class="story-card-top">
+                            <p class="story-kicker">
                                 <span class="tag-clay">${escapeHtml(label)}</span>
+                                <span class="story-kicker-sep" aria-hidden="true"> · </span>
+                                ${dateHtml}
                                 <span class="story-time">${minutes} min read</span>
-                            </div>
+                            </p>
                             <h3><a href="/blog/${slug}/">${title}</a></h3>
                             <p class="excerpt blog-card-excerpt">${summary}</p>
                             <div class="story-card-foot">
-                                <span class="story-author">${author}</span>
-                                <span class="story-heart" data-heart-for="${slug}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                                <span class="story-author">By ${author}</span>
+                                <span class="story-heart" data-heart-for="${slug}" aria-label="0 likes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
                             </div>
                         </div>
                     </article>`;

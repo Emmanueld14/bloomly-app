@@ -60,7 +60,7 @@
   }
 
   function selectPosts(flags) {
-    var columns = "id, title, slug, excerpt, summary, category, category_slug, tags, author, read_time_minutes, url, status, published, published_at, created_at, updated_at, cover_image_url";
+    var columns = "id, title, slug, excerpt, summary, content, category, category_slug, tags, author, read_time_minutes, url, status, published, published_at, created_at, updated_at, cover_image_url";
     if (!flags || flags.featured !== false) columns += ", featured";
     if (!flags || flags.caption !== false) columns += ", cover_image_caption";
     if (!flags || flags.credit !== false) columns += ", cover_image_credit";
@@ -217,23 +217,18 @@
   }
 
   function syncFigcaption(card, className, text) {
-    var existing = null;
-    for (var i = 0; i < card.children.length; i += 1) {
-      var child = card.children[i];
-      if (child.tagName === "FIGCAPTION" && child.classList.contains(className)) {
-        existing = child;
-        break;
-      }
-    }
+    var existing = card.querySelector("." + className);
     if (!text) {
       if (existing) existing.remove();
       return;
     }
     if (!existing) {
-      existing = document.createElement("figcaption");
+      existing = document.createElement(card.classList.contains("blog-card") ? "p" : "figcaption");
       existing.className = className;
       var content = card.querySelector(".blog-card-content, .story-card-body");
-      if (content) card.insertBefore(existing, content);
+      var foot = content && content.querySelector(".story-card-foot");
+      if (content && foot) content.insertBefore(existing, foot);
+      else if (content) card.insertBefore(existing, content);
       else card.appendChild(existing);
     }
     existing.textContent = text;
@@ -263,6 +258,24 @@
     if (category && category.slug) card.setAttribute("data-category", category.slug);
     var tag = card.querySelector(".tag-clay");
     if (tag && category) tag.textContent = category.label;
+    var dateNode = card.querySelector(".story-date");
+    var when = fmt.storyDate ? fmt.storyDate(post) : "";
+    if (when) {
+      if (!dateNode) {
+        var kicker = card.querySelector(".story-kicker, .story-card-top");
+        if (kicker) {
+          dateNode = document.createElement("span");
+          dateNode.className = "story-date";
+          var timeNode = kicker.querySelector(".story-time");
+          if (timeNode) kicker.insertBefore(dateNode, timeNode);
+          else kicker.appendChild(dateNode);
+        }
+      }
+      if (dateNode) dateNode.textContent = when;
+    } else if (dateNode) {
+      dateNode.remove();
+    }
+    if (fmt.searchBlob) card.setAttribute("data-search", fmt.searchBlob(post));
     var title = card.querySelector("h3 a");
     if (title) title.textContent = post.title || "Untitled";
     var blurb = String(post.excerpt || post.summary || "").trim();
@@ -295,10 +308,11 @@
         author.replaceWith(link);
         author = link;
       }
-      author.textContent = name;
+      author.textContent = card.classList.contains("blog-card") ? "By " + name : name;
       author.href = "/blog/?author=" + encodeURIComponent(name);
     }
     syncCardCaption(card, post);
+    if (image && fmt.coverAlt) image.alt = fmt.coverAlt(post);
     card.style.display = "";
   }
 
@@ -307,6 +321,30 @@
     if (!images.length) return;
     images[0].loading = "eager";
     images[0].setAttribute("fetchpriority", "high");
+  }
+
+  function paintFeatured(posts) {
+    var mount = document.getElementById("storiesFeatured");
+    if (!mount) return;
+    var fmt = format();
+    var list = (posts || []).filter(livePost);
+    var featured = null;
+    for (var i = 0; i < list.length; i += 1) {
+      if (fmt.isFeatured(list[i])) {
+        featured = list[i];
+        break;
+      }
+    }
+    if (!featured) featured = list[0] || null;
+    if (!featured) {
+      mount.hidden = true;
+      mount.innerHTML = "";
+      mount.removeAttribute("data-featured-slug");
+      return;
+    }
+    mount.hidden = false;
+    mount.setAttribute("data-featured-slug", featured.slug || "");
+    mount.innerHTML = fmt.featuredHtml ? fmt.featuredHtml(featured) : fmt.cardHtml(featured, { featured: true, eager: true });
   }
 
   function fillGrid(client, grid) {
@@ -366,11 +404,10 @@
         }
         markCoverLoading(grid);
         rememberGridPrefix(grid, posts);
+        paintFeatured(posts);
         document.documentElement.classList.remove("bloomly-stories-pending");
-        if (fresh.length || removed || plan.updates.length) {
-          document.dispatchEvent(new CustomEvent("bloomly:stories-updated"));
-        }
-        fillHearts(client, fresh.map(function (post) { return post.slug; }).filter(Boolean));
+        document.dispatchEvent(new CustomEvent("bloomly:stories-updated"));
+        fillHearts(client, posts.map(function (post) { return post.slug; }).filter(Boolean));
       })
       .catch(function () {
         document.documentElement.classList.remove("bloomly-stories-pending");

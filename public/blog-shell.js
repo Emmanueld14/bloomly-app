@@ -119,7 +119,8 @@
         }
 
         function readSearchFromUrl() {
-            return (new URLSearchParams(window.location.search).get('search') || '').trim().toLowerCase();
+            const params = new URLSearchParams(window.location.search);
+            return (params.get('q') || params.get('search') || '').trim().toLowerCase();
         }
 
         function readAuthorFromUrl() {
@@ -141,9 +142,15 @@
         function updateUrl() {
             const url = new URL('/blog/', window.location.origin);
             if (activeCategory !== 'all') url.searchParams.set('category', activeCategory);
-            if (searchQuery) url.searchParams.set('search', searchQuery);
+            if (searchQuery) url.searchParams.set('q', searchQuery);
             if (activeAuthor) url.searchParams.set('author', activeAuthor);
-            window.history.replaceState({ category: activeCategory, search: searchQuery, author: activeAuthor }, '', url.toString());
+            window.history.replaceState({ category: activeCategory, q: searchQuery, author: activeAuthor }, '', url.toString());
+        }
+
+        function cardSearchText(card) {
+            const stored = (card.getAttribute('data-search') || '').trim();
+            if (stored) return stored.toLowerCase();
+            return (card.textContent || '').toLowerCase();
         }
 
         function cardMatches(card) {
@@ -151,15 +158,38 @@
             if (activeCategory !== 'all' && category !== activeCategory) return false;
             if (activeAuthor) {
                 const authorEl = card.querySelector('.story-author');
-                const name = (authorEl ? authorEl.textContent : '').trim().toLowerCase();
+                const name = (authorEl ? authorEl.textContent : '').replace(/^By\s+/i, '').trim().toLowerCase();
                 if (name !== activeAuthor.toLowerCase()) return false;
             }
-            if (searchQuery && !card.textContent.toLowerCase().includes(searchQuery)) return false;
+            if (searchQuery && !cardSearchText(card).includes(searchQuery)) return false;
             return true;
         }
 
+        function featuredSlug() {
+            const mount = document.getElementById('storiesFeatured');
+            return mount ? String(mount.getAttribute('data-featured-slug') || '').trim().toLowerCase() : '';
+        }
+
         function filteredCards() {
-            return allCards().filter(cardMatches);
+            const featured = featuredSlug();
+            return allCards().filter((card) => {
+                const id = String(card.getAttribute('data-post-id') || '').trim().toLowerCase();
+                if (featured && (id === featured || id.replace(/-+$/, '') === featured.replace(/-+$/, ''))) return false;
+                return cardMatches(card);
+            });
+        }
+
+        function syncFeaturedVisibility() {
+            const mount = document.getElementById('storiesFeatured');
+            if (!mount) return;
+            const card = mount.querySelector('.blog-card');
+            if (!card) {
+                mount.hidden = true;
+                return;
+            }
+            const show = cardMatches(card);
+            mount.hidden = !show;
+            card.style.display = show ? '' : 'none';
         }
 
         function setActiveNav() {
@@ -171,17 +201,22 @@
         }
 
         function render() {
+            syncFeaturedVisibility();
             const matched = filteredCards();
             allCards().forEach((card) => { card.style.display = 'none'; });
-            matched.slice(0, visibleCount).forEach((card) => { card.style.display = ''; });
+            matched.forEach((card) => { card.style.display = ''; });
+
+            const featuredMount = document.getElementById('storiesFeatured');
+            const featuredVisible = featuredMount && !featuredMount.hidden && featuredMount.querySelector('.blog-card');
+            const none = !matched.length && !featuredVisible;
 
             let emptyState = grid.querySelector('[data-blog-empty-state]');
-            if (!matched.length) {
+            if (none) {
                 if (!emptyState) {
                     emptyState = document.createElement('div');
                     emptyState.dataset.blogEmptyState = 'true';
-                    emptyState.style.cssText = 'text-align:center;padding:var(--space-2xl);grid-column:1/-1;';
-                    emptyState.innerHTML = '<p style="font-size:var(--text-lg);margin-bottom:var(--space-md);color:var(--color-gray-600);">No posts found.</p><p style="font-size:var(--text-sm);color:var(--color-gray-500);">Try another search or category.</p>';
+                    emptyState.className = 'stories-empty';
+                    emptyState.innerHTML = '<p>No stories found</p><button type="button" class="btn btn-outline" data-blog-clear-filters>Clear filters</button>';
                     grid.appendChild(emptyState);
                 }
                 emptyState.hidden = false;
@@ -189,7 +224,7 @@
                 emptyState.hidden = true;
             }
 
-            if (loadMoreWrap) loadMoreWrap.hidden = matched.length <= visibleCount;
+            if (loadMoreWrap) loadMoreWrap.hidden = true;
         }
 
         function resetAndRender() {
@@ -225,6 +260,16 @@
             });
         }
 
+        grid.addEventListener('click', (event) => {
+            const clear = event.target.closest('[data-blog-clear-filters]');
+            if (!clear) return;
+            activeCategory = 'all';
+            searchQuery = '';
+            activeAuthor = '';
+            if (searchInput) searchInput.value = '';
+            resetAndRender();
+        });
+
         window.addEventListener('popstate', () => {
             activeCategory = readCategoryFromUrl();
             searchQuery = readSearchFromUrl();
@@ -244,20 +289,14 @@
 
         document.addEventListener('bloomly:stories-updated', () => {
             linkAuthorNames();
-            if (activeCategory === 'all' && !searchQuery && !activeAuthor) {
-                visibleCount = Math.max(visibleCount, allCards().length);
-            }
             render();
+            setActiveNav();
+            fillHeartCounts();
         });
 
-        const needsFilter = activeCategory !== 'all' || searchQuery || activeAuthor;
-        if (needsFilter) {
-            visibleCount = perPage;
-            setActiveNav();
-            render();
-        } else {
-            setActiveNav();
-        }
+        visibleCount = Math.max(perPage, allCards().length);
+        setActiveNav();
+        render();
     }
 
     function initPostExtras() {
@@ -437,7 +476,7 @@
         }
         if (document.querySelector('script[data-bloomly-auth-nav]')) return;
         const script = document.createElement('script');
-        script.src = '/public/auth-nav.js?v=20261224ig';
+            script.src = '/public/auth-nav.js?v=20261229essay';
         script.defer = true;
         script.setAttribute('data-bloomly-auth-nav', 'true');
         document.head.appendChild(script);
