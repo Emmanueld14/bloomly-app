@@ -496,7 +496,7 @@
         if (!document.querySelector('.blog-card[data-post-id]')) return;
         if (document.querySelector('script[data-bloomly-story-engage]')) return;
         const script = document.createElement('script');
-        script.src = '/public/story-engage.js?v=20261229card';
+        script.src = '/public/story-engage.js?v=20261229magazine';
         script.defer = true;
         script.setAttribute('data-bloomly-story-engage', 'true');
         document.body.appendChild(script);
