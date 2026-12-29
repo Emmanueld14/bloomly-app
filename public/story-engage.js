@@ -367,6 +367,41 @@
     return lines;
   }
 
+  function nearWhite(r, g, b) {
+    return r >= 236 && g >= 236 && b >= 236 && Math.max(r, g, b) - Math.min(r, g, b) < 18;
+  }
+
+  function coverHasWhiteMatte(cover) {
+    var probe = document.createElement("canvas");
+    probe.width = 32;
+    probe.height = 32;
+    var probeCtx = probe.getContext("2d");
+    if (!probeCtx) return false;
+    probeCtx.drawImage(cover, 0, 0, 32, 32);
+    var data = probeCtx.getImageData(0, 0, 32, 32).data;
+    var points = [0, 31, 31 * 32, 31 * 32 + 31, 16, 31 * 32 + 16, 16 * 32, 16 * 32 + 31];
+    var white = 0;
+    points.forEach(function (index) {
+      var i = index * 4;
+      if (nearWhite(data[i], data[i + 1], data[i + 2])) white += 1;
+    });
+    return white >= 6;
+  }
+
+  function knockWhiteToCream(ctx, x, y, w, h) {
+    var image = ctx.getImageData(x, y, w, h);
+    var data = image.data;
+    for (var i = 0; i < data.length; i += 4) {
+      if (nearWhite(data[i], data[i + 1], data[i + 2])) {
+        data[i] = 250;
+        data[i + 1] = 248;
+        data[i + 2] = 243;
+        data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(image, x, y);
+  }
+
   async function drawStoryCard(card) {
     var canvas = document.createElement("canvas");
     canvas.width = 1200;
@@ -391,7 +426,7 @@
       ctx.fillStyle = "#FAF8F3";
       ctx.fillRect(0, 12, 520, 618);
       try {
-        var pad = 28;
+        var pad = 40;
         var innerW = 520 - pad * 2;
         var innerH = 618 - pad * 2;
         var scale = Math.min(innerW / coverW, innerH / coverH);
@@ -405,8 +440,9 @@
         ctx.clip();
         ctx.drawImage(cover, dx, dy, drawW, drawH);
         ctx.restore();
-        ctx.fillStyle = "#E6E2D8";
-        ctx.fillRect(520, 12, 1, 618);
+        if (coverHasWhiteMatte(cover)) {
+          knockWhiteToCream(ctx, 0, 12, 520, 618);
+        }
         textX = 568;
         textW = 568;
       } catch (err) {

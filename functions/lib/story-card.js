@@ -150,6 +150,30 @@ function sample(image, x, y) {
   return out;
 }
 
+function nearWhite(r, g, b) {
+  return r >= 236 && g >= 236 && b >= 236 && Math.max(r, g, b) - Math.min(r, g, b) < 18;
+}
+
+function coverHasWhiteMatte(image) {
+  if (!image || !image.width || !image.height) return false;
+  const points = [
+    [0, 0],
+    [image.width - 1, 0],
+    [0, image.height - 1],
+    [image.width - 1, image.height - 1],
+    [Math.floor(image.width / 2), 0],
+    [Math.floor(image.width / 2), image.height - 1],
+    [0, Math.floor(image.height / 2)],
+    [image.width - 1, Math.floor(image.height / 2)],
+  ];
+  let white = 0;
+  points.forEach(([px, py]) => {
+    const i = (py * image.width + px) * 4;
+    if (nearWhite(image.data[i], image.data[i + 1], image.data[i + 2])) white += 1;
+  });
+  return white >= 6;
+}
+
 function drawContain(canvas, image, x, y, w, h, pad) {
   if (!image || !image.width || !image.height) return;
   const inset = Math.max(0, pad || 0);
@@ -160,11 +184,14 @@ function drawContain(canvas, image, x, y, w, h, pad) {
   const dh = Math.max(1, Math.round(image.height * scale));
   const dx = x + Math.round((w - dw) / 2);
   const dy = y + Math.round((h - dh) / 2);
+  const knockWhite = coverHasWhiteMatte(image);
   for (let py = 0; py < dh; py += 1) {
     for (let px = 0; px < dw; px += 1) {
       const color = sample(image, (px + 0.5) / scale, (py + 0.5) / scale);
+      if (knockWhite && nearWhite(color[0], color[1], color[2])) continue;
       const cx = dx + px;
       const cy = dy + py;
+      if (cx < x || cy < y || cx >= x + w || cy >= y + h) continue;
       if (cx < 0 || cy < 0 || cx >= canvas.width || cy >= canvas.height) continue;
       const i = (cy * canvas.width + cx) * 4;
       canvas.data[i] = color[0];
@@ -223,8 +250,7 @@ export async function renderStoryCardPng(model, atlasBytes) {
   const coverW = hasCover ? 520 : 0;
   if (hasCover) {
     fillRect(canvas, 0, 12, coverW, CARD_HEIGHT - 12, CREAM);
-    drawContain(canvas, cover, 0, 12, coverW, CARD_HEIGHT - 12, 28);
-    fillRect(canvas, coverW, 12, 1, CARD_HEIGHT - 12, [230, 226, 216, 255]);
+    drawContain(canvas, cover, 0, 12, coverW, CARD_HEIGHT - 12, 40);
   }
 
   const textX = hasCover ? 568 : 72;
