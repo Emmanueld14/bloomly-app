@@ -50,7 +50,7 @@ function isAnonymous(post) {
   return /^anonymous$/i.test(String((post && post.author) || "").trim());
 }
 
-function categoryFor(post) {
+export function categoryFor(post) {
   let slug = String((post && (post.category_slug || post.category)) || "")
     .trim()
     .toLowerCase()
@@ -67,7 +67,7 @@ function categoryFor(post) {
   return CATEGORIES[0];
 }
 
-function authorName(post) {
+export function authorName(post) {
   if (isAnonymous(post)) return "Anonymous";
   const name = String((post && post.author) || "").trim();
   return name || "Manuel Muhunami";
@@ -201,24 +201,58 @@ export function followingStories(posts, slug, count) {
   return out;
 }
 
+function formatWhen(iso) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-KE", {
+    timeZone: "Africa/Nairobi",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function locationFor(post) {
+  return String((post && (post.location || post.author_location)) || "").trim();
+}
+
+function kickerHtml(post) {
+  const category = categoryFor(post);
+  const minutes = displayMinutes(post, false);
+  const when = formatWhen(post && (post.published_at || post.created_at));
+  const parts = ['<span class="tag-clay">' + escapeHtml(category.label) + "</span>"];
+  if (when) parts.push('<span class="story-date">' + escapeHtml(when) + "</span>");
+  parts.push('<span class="story-time">' + minutes + " min read</span>");
+  return '<p class="story-kicker">' + parts.join('<span class="story-kicker-sep" aria-hidden="true"> · </span>') + "</p>";
+}
+
 function heroHtml(post) {
   const cover = storyCoverUrl(post);
   if (!cover) return "";
   const meta = coverMeta(post);
-  return '<figure class="story-hero-photo"><img src="' + escapeHtml(cover) + '" alt="" loading="eager" fetchpriority="high" decoding="async" width="1600" height="900">' +
+  const alt = String((post && post.title) || "").trim() || "Story cover";
+  return '<figure class="story-hero-photo"><img src="' + escapeHtml(cover) + '" alt="' + escapeHtml(alt) + '" loading="eager" fetchpriority="high" decoding="async" width="1600" height="900">' +
     (meta ? '<figcaption class="story-photo-meta">' + escapeHtml(meta) + "</figcaption>" : "") +
     "</figure>";
 }
 
 export function articleHtml(post) {
-  const category = categoryFor(post);
-  const minutes = displayMinutes(post, false);
   const name = authorName(post);
   const blurb = String((post && (post.excerpt || post.summary)) || "").trim();
-  return "<h1>" + escapeHtml(post.title || "Untitled") + "</h1>" +
-    '<p class="story-reader-meta"><span class="tag-clay">' + escapeHtml(category.label) + "</span><span>" + minutes + ' min read</span><a class="story-author" href="/blog/?author=' + encodeURIComponent(name) + '">' + escapeHtml(name) + "</a></p>" +
-    heroHtml(post) +
+  const when = formatWhen(post && (post.published_at || post.created_at));
+  const place = locationFor(post);
+  let byline = '<p class="story-byline">By <a class="story-author" href="/blog/?author=' + encodeURIComponent(name) + '">' + escapeHtml(name) + "</a>";
+  if (place) byline += '<span class="story-byline-sep" aria-hidden="true"> · </span><span class="story-location">' + escapeHtml(place) + "</span>";
+  if (when) byline += '<span class="story-byline-sep" aria-hidden="true"> · </span><time class="story-date">' + escapeHtml(when) + "</time>";
+  byline += "</p>";
+  return '<header class="story-masthead">' +
+    kickerHtml(post) +
+    "<h1>" + escapeHtml(post.title || "Untitled") + "</h1>" +
     (blurb ? '<p class="story-reader-excerpt">' + escapeHtml(blurb) + "</p>" : "") +
+    byline +
+    "</header>" +
+    heroHtml(post) +
     '<div class="article-body">' + renderMarkdown(post.content || "") + "</div>";
 }
 

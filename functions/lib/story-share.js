@@ -5,6 +5,7 @@
  * The same response includes the article, so the body is in the first HTML.
  */
 import { followingStories, paintStoryDocument } from "./story-page.js";
+import { storyCardImageUrl } from "./story-card.js";
 
 const SITE = "https://bloomly.co.ke";
 const FALLBACK_IMAGE = SITE + "/og-image.png";
@@ -75,6 +76,8 @@ function metaBlock(meta) {
     `<meta property="og:type" content="${type}">`,
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:image" content="${image}">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
     `<meta property="og:image:alt" content="${alt}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${title}">`,
@@ -177,8 +180,7 @@ function storyMetaFromPost(post) {
   const storyTitle = String(post.title || "Story").trim() || "Story";
   const seo = String(post.seo_title || "").trim();
   const custom = String(post.meta_description || "").trim();
-  let image = String(post.cover_image_url || "").trim();
-  if (!/^https?:\/\//i.test(image)) image = FALLBACK_IMAGE;
+  const image = storyCardImageUrl("story", post.slug || "");
   return {
     title: seo || storyTitle + " · Bloomly",
     description: custom || blurb(post.excerpt || post.summary),
@@ -195,7 +197,7 @@ export async function injectStoryShareMeta(html, pageUrl) {
   let meta = {
     title: "Story · Bloomly",
     description: "A story on Bloomly for young people in Kenya.",
-    image: FALLBACK_IMAGE,
+    image: slug ? storyCardImageUrl("story", slug) : FALLBACK_IMAGE,
     url: storyUrl(slug),
     type: "article",
     alt: "Bloomly",

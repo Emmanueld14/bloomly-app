@@ -282,17 +282,26 @@
           )
         );
       }
+      const accountHref = needsSetup && h ? h.setupUrl("/account/") : "/account/";
+      const settingsHref = h ? h.setupUrl("/account/") : "/profile-setup/?next=/account/";
       const chipHtml = `
-      <a class="nav-auth-chip" href="${needsSetup && h ? h.setupUrl("/account/") : "/account/"}" title="Account">
-        <span class="bloomly-avatar bloomly-avatar--nav ${avatarUrl ? "" : "bloomly-avatar--initials"}" data-nav-avatar>
-          ${
-            avatarUrl
-              ? `<img class="bloomly-avatar-img" src="${escapeHtml(avatarUrl)}" alt="" />`
-              : escapeHtml(initial)
-          }
-        </span>
-        <span class="nav-auth-chip-name">${escapeHtml(name)}</span>
-      </a>`;
+      <div class="nav-auth-menu-wrap">
+        <button type="button" class="nav-auth-chip nav-auth-menu-toggle" aria-expanded="false" aria-haspopup="true" aria-label="Account menu for ${escapeHtml(name)}">
+          <span class="bloomly-avatar bloomly-avatar--nav ${avatarUrl ? "" : "bloomly-avatar--initials"}" data-nav-avatar>
+            ${
+              avatarUrl
+                ? `<img class="bloomly-avatar-img" src="${escapeHtml(avatarUrl)}" alt="" />`
+                : escapeHtml(initial)
+            }
+          </span>
+          <span class="nav-auth-chip-name">${escapeHtml(name)}</span>
+        </button>
+        <div class="nav-auth-menu" role="menu">
+          <a role="menuitem" href="${accountHref}">Profile</a>
+          <a role="menuitem" href="${settingsHref}">Settings</a>
+          <button type="button" role="menuitem" data-bloomly-logout>Log out</button>
+        </div>
+      </div>`;
       mount.appendChild(makeItem(chipHtml));
     };
 
@@ -417,6 +426,39 @@
     ensureInstagramSignIn();
     document.addEventListener("click", onInstagramLoginClick, true);
     renderNav();
+    document.addEventListener("click", (event) => {
+      const toggle = event.target.closest(".nav-auth-menu-toggle");
+      const wrap = event.target.closest(".nav-auth-menu-wrap");
+      document.querySelectorAll(".nav-auth-menu-wrap.is-open").forEach((node) => {
+        if (node !== wrap) {
+          node.classList.remove("is-open");
+          const btn = node.querySelector(".nav-auth-menu-toggle");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        }
+      });
+      if (toggle && wrap) {
+        const open = !wrap.classList.contains("is-open");
+        wrap.classList.toggle("is-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        return;
+      }
+      const logout = event.target.closest("[data-bloomly-logout]");
+      if (logout) {
+        event.preventDefault();
+        ensureClient().then((client) => client.auth.signOut()).finally(() => {
+          try { localStorage.removeItem(NAV_HINT_KEY); } catch (err) {}
+          window.location.href = "/";
+        });
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      document.querySelectorAll(".nav-auth-menu-wrap.is-open").forEach((node) => {
+        node.classList.remove("is-open");
+        const btn = node.querySelector(".nav-auth-menu-toggle");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      });
+    });
     ensureHelpers()
       .then(() => refreshSession())
       .catch((err) => {

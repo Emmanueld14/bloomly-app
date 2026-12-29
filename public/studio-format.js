@@ -336,6 +336,14 @@
     };
   }
 
+  function coverAlt(post) {
+    var title = String((post && post.title) || "").trim();
+    if (title) return title;
+    var caption = coverLine(post);
+    if (caption) return caption;
+    return "Story cover";
+  }
+
   function coverImgHtml(post, options) {
     var opts = options || {};
     var mode = opts.hero ? { hero: true } : (opts.card ? { card: true } : (opts.width || 960));
@@ -343,7 +351,8 @@
     var sizes = opts.sizes || "(max-width: 800px) 100vw, 33vw";
     var loading = opts.eager ? "eager" : "lazy";
     var srcset = choice.srcset ? ' srcset="' + escapeHtml(choice.srcset) + '" sizes="' + sizes + '"' : "";
-    return '<img src="' + escapeHtml(choice.url) + '"' + srcset + ' alt="" loading="' + loading + '" decoding="async" width="' + (opts.w || 1600) + '" height="' + (opts.h || 1000) + '">';
+    var priority = opts.eager ? ' fetchpriority="high"' : "";
+    return '<img src="' + escapeHtml(choice.url) + '"' + srcset + ' alt="' + escapeHtml(coverAlt(post)) + '" loading="' + loading + '"' + priority + ' decoding="async" width="' + (opts.w || 1600) + '" height="' + (opts.h || 1000) + '">';
   }
 
   function categoryFor(post) {
@@ -425,6 +434,36 @@
       month: "short",
       year: "numeric",
     });
+  }
+
+  function storyDate(post) {
+    return formatWhen((post && (post.published_at || post.created_at || post.date)) || "");
+  }
+
+  function locationFor(post) {
+    return String((post && (post.location || post.author_location)) || "").trim();
+  }
+
+  function kickerHtml(post, options) {
+    var opts = options || {};
+    var category = categoryFor(post);
+    var minutes = displayMinutes(post, { card: opts.card !== false });
+    var when = storyDate(post);
+    var parts = ['<span class="tag-clay">' + escapeHtml(category.label) + "</span>"];
+    if (when) parts.push('<span class="story-date">' + escapeHtml(when) + "</span>");
+    parts.push('<span class="story-time">' + minutes + " min read</span>");
+    return '<p class="story-kicker">' + parts.join('<span class="story-kicker-sep" aria-hidden="true"> · </span>') + "</p>";
+  }
+
+  function searchBlob(post) {
+    return [
+      post && post.title,
+      post && (post.excerpt || post.summary),
+      authorFor(post || {}),
+      categoryFor(post || {}).label,
+      post && post.category,
+      post && post.content,
+    ].map(function (value) { return String(value || ""); }).join(" ").replace(/\s+/g, " ").trim();
   }
 
   function plainExcerpt(body) {
@@ -594,37 +633,80 @@
       .join("");
   }
 
+  function heartHtml(slug) {
+    return '<button type="button" class="story-heart" data-heart-for="' + slug + '" data-story-like aria-pressed="false" aria-label="Like this story, 0 likes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></button>';
+  }
+
+  function shareHtml(slug) {
+    return '<button type="button" class="story-share" data-story-share="' + slug + '" aria-haspopup="dialog" aria-expanded="false" aria-label="Share this story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg></button>';
+  }
+
+  function cardActionsHtml(slug) {
+    return '<div class="story-card-actions">' + heartHtml(slug) + shareHtml(slug) + "</div>";
+  }
+
   function cardHtml(post, options) {
     var opts = options || {};
     var category = categoryFor(post);
-    var minutes = displayMinutes(post, { card: true });
     var href = storyHref(post);
     var slug = escapeHtml(post.slug || "");
     var meta = coverMeta(post);
-    var metaHtml = meta ? '<figcaption class="story-photo-meta">' + escapeHtml(meta) + "</figcaption>" : "";
+    var metaHtml = meta ? '<p class="story-photo-meta">' + escapeHtml(meta) + "</p>" : "";
     var blurb = String((post && (post.excerpt || post.summary)) || "").trim();
     var excerptHtml = blurb ? '<p class="excerpt blog-card-excerpt">' + escapeHtml(blurb) + "</p>" : "";
     var dbId = post && post.id != null && String(post.id) !== "" ? ' data-db-id="' + escapeHtml(String(post.id)) + '"' : "";
-    var imageOpts = { card: true, sizes: "(max-width: 800px) 100vw, 33vw" };
+    var search = escapeHtml(searchBlob(post));
+    var imageOpts = { card: true, sizes: opts.featured ? "(max-width: 800px) 100vw, 52vw" : "(max-width: 700px) 100vw, (max-width: 1024px) 50vw, 33vw" };
     if (opts.eager) imageOpts.eager = true;
+    var featuredClass = opts.featured ? " blog-card--featured" : "";
     return (
-      '<article class="blog-card" data-post-id="' + slug + '"' + dbId + ' data-category="' + escapeHtml(category.slug) + '">' +
+      '<article class="blog-card' + featuredClass + '" data-post-id="' + slug + '"' + dbId + ' data-category="' + escapeHtml(category.slug) + '" data-search="' + search + '">' +
         '<a class="story-cover" href="' + escapeHtml(href) + '" tabindex="-1">' + coverImgHtml(post, imageOpts) + "</a>" +
-        metaHtml +
         '<div class="blog-card-content">' +
-          '<div class="story-card-top">' +
-            '<span class="tag-clay">' + escapeHtml(category.label) + "</span>" +
-            '<span class="story-time">' + minutes + " min read</span>" +
-          "</div>" +
-          '<h3><a href="' + escapeHtml(href) + '">' + escapeHtml(post.title || "Untitled") + "</a></h3>" +
+          kickerHtml(post, { card: true }) +
+          "<h3><a href=\"" + escapeHtml(href) + "\">" + escapeHtml(post.title || "Untitled") + "</a></h3>" +
           excerptHtml +
+          metaHtml +
           '<div class="story-card-foot">' +
-            '<a class="story-author" href="' + escapeHtml(authorHref(authorFor(post))) + '">' + escapeHtml(authorFor(post)) + "</a>" +
-            '<span class="story-heart" data-heart-for="' + slug + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>' +
+            '<a class="story-author" href="' + escapeHtml(authorHref(authorFor(post))) + '">By ' + escapeHtml(authorFor(post)) + "</a>" +
+            cardActionsHtml(slug) +
           "</div>" +
         "</div>" +
       "</article>"
     );
+  }
+
+  function featuredHtml(post) {
+    if (!post) return "";
+    return cardHtml(post, { featured: true, eager: true });
+  }
+
+  function articleHtml(post) {
+    var name = authorFor(post);
+    var blurb = String((post && (post.excerpt || post.summary)) || "").trim();
+    var when = storyDate(post);
+    var place = locationFor(post);
+    var cover = "";
+    var custom = String((post && post.cover_image_url) || "").trim();
+    if (/^https:\/\//i.test(custom) || (custom.charAt(0) === "/" && custom.charAt(1) !== "/")) cover = custom;
+    var meta = coverMeta(post);
+    var photo = cover
+      ? '<figure class="story-hero-photo"><img src="' + escapeHtml(cover) + '" alt="' + escapeHtml(coverAlt(post)) + '" loading="eager" fetchpriority="high" decoding="async" width="1600" height="900">' +
+        (meta ? '<figcaption class="story-photo-meta">' + escapeHtml(meta) + "</figcaption>" : "") +
+        "</figure>"
+      : "";
+    var byline = '<p class="story-byline">By <a class="story-author" href="' + escapeHtml(authorHref(name)) + '">' + escapeHtml(name) + "</a>";
+    if (place) byline += '<span class="story-byline-sep" aria-hidden="true"> · </span><span class="story-location">' + escapeHtml(place) + "</span>";
+    if (when) byline += '<span class="story-byline-sep" aria-hidden="true"> · </span><time class="story-date" datetime="' + escapeHtml(String(post.published_at || post.created_at || "")) + '">' + escapeHtml(when) + "</time>";
+    byline += "</p>";
+    return '<header class="story-masthead">' +
+      kickerHtml(post, { card: false }) +
+      "<h1>" + escapeHtml(post.title || "Untitled") + "</h1>" +
+      (blurb ? '<p class="story-reader-excerpt">' + escapeHtml(blurb) + "</p>" : "") +
+      byline +
+      "</header>" +
+      photo +
+      '<div class="article-body">' + renderMarkdown(post.content || "") + "</div>";
   }
 
   var api = {
@@ -649,7 +731,15 @@
     coverMeta: coverMeta,
     paintCover: paintCover,
     coverChoice: coverChoice,
+    coverAlt: coverAlt,
     coverImgHtml: coverImgHtml,
+    storyDate: storyDate,
+    locationFor: locationFor,
+    kickerHtml: kickerHtml,
+    searchBlob: searchBlob,
+    featuredHtml: featuredHtml,
+    articleHtml: articleHtml,
+    cardActionsHtml: cardActionsHtml,
     storyMatchKeys: storyMatchKeys,
     planStoryGrid: planStoryGrid,
     versionedCoverUrl: versionedCoverUrl,

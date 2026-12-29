@@ -67,7 +67,7 @@
     }
     window.BloomlyAuth.getClient().then(function (client) {
       function load(flags) {
-        var columns = "title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, status, published, cover_image_url, published_at, seo_title, meta_description";
+        var columns = "title, slug, excerpt, summary, content, category, category_slug, author, tags, read_time_minutes, status, published, cover_image_url, published_at, created_at, seo_title, meta_description";
         if (flags.caption !== false) columns += ", cover_image_caption";
         if (flags.credit !== false) columns += ", cover_image_credit";
         return client.from("posts").select(columns).eq("slug", slug).maybeSingle().then(function (result) {
@@ -153,9 +153,11 @@
     var seo = String(post.seo_title || "").trim();
     var title = seo || (post.title || "Story") + " · Bloomly";
     var description = shareDescription(post);
-    var image = String(post.cover_image_url || "").trim();
-    if (!/^https?:\/\//i.test(image)) image = "https://bloomly.co.ke/og-image.png";
-    var url = "https://bloomly.co.ke/story/" + encodeURIComponent(post.slug || "");
+    var slug = String(post.slug || "").trim();
+    var image = slug
+      ? "https://bloomly.co.ke/og/story/" + encodeURIComponent(slug) + ".png"
+      : "https://bloomly.co.ke/og-image.png";
+    var url = "https://bloomly.co.ke/story/" + encodeURIComponent(slug);
     document.title = title;
     setCanonical(url);
     setMeta("name", "description", description);
@@ -164,6 +166,8 @@
     setMeta("property", "og:type", "article");
     setMeta("property", "og:url", url);
     setMeta("property", "og:image", image);
+    setMeta("property", "og:image:width", "1200");
+    setMeta("property", "og:image:height", "630");
     setMeta("property", "og:image:alt", post.title || "Bloomly");
     setMeta("name", "twitter:card", "summary_large_image");
     setMeta("name", "twitter:title", title);
@@ -324,27 +328,14 @@
   }
 
   function render(fmt, mount, post) {
-    var minutes = fmt.displayMinutes ? fmt.displayMinutes(post) : fmt.readingMinutes((post.content || "") + " " + (post.excerpt || ""));
-    var category = fmt.categoryFor(post);
     applyShareMeta(post);
     var article = document.getElementById("story-post");
     if (article) article.setAttribute("data-post-id", post.slug || "");
-    var meta = fmt.coverMeta ? fmt.coverMeta(post) : "";
-    var blurb = String(post.excerpt || post.summary || "").trim();
-    var authorName = fmt.authorFor(post);
-    var cover = storyCoverUrl(post);
-    var photo = cover
-      ? '<figure class="story-hero-photo"><img src="' + fmt.escapeHtml(cover) + '" alt="" loading="eager" fetchpriority="high" decoding="async" width="1600" height="900">' +
-        (meta ? '<figcaption class="story-photo-meta">' + fmt.escapeHtml(meta) + "</figcaption>" : "") +
-        "</figure>"
-      : "";
     mount.setAttribute("data-rendered-slug", post.slug || "");
-    mount.innerHTML =
+    mount.innerHTML = fmt.articleHtml ? fmt.articleHtml(post) : (
       "<h1>" + fmt.escapeHtml(post.title || "Untitled") + "</h1>" +
-      '<p class="story-reader-meta"><span class="tag-clay">' + fmt.escapeHtml(category.label) + "</span><span>" + minutes + " min read</span><a class=\"story-author\" href=\"/blog/?author=" + encodeURIComponent(authorName) + "\">" + fmt.escapeHtml(authorName) + "</a></p>" +
-      photo +
-      (blurb ? "<p class=\"story-reader-excerpt\">" + fmt.escapeHtml(blurb) + "</p>" : "") +
-      '<div class="article-body">' + fmt.renderMarkdown(post.content || "") + "</div>";
+      '<div class="article-body">' + fmt.renderMarkdown(post.content || "") + "</div>"
+    );
     document.dispatchEvent(new CustomEvent("bloomly:story-ready"));
     bindReadingProgress();
     if (!(fmt.isOpportunity && fmt.isOpportunity(post))) showNext(fmt, post);

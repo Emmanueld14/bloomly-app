@@ -247,19 +247,23 @@ function buildBlogCardHtml(post, options) {
         { width: 960, sizes: '(max-width: 800px) 100vw, 33vw', eager }
     );
 
+    const when = formatDate(post.metadata.date);
+    const dateHtml = when ? `<span class="story-date">${escapeHtml(when)}</span><span class="story-kicker-sep" aria-hidden="true"> · </span>` : '';
     return `
                     <article class="blog-card" data-post-id="${slug}" data-category="${group}">
                         <a class="story-cover" href="/blog/${slug}/" tabindex="-1">${photo}</a>
                         <div class="blog-card-content">
-                            <div class="story-card-top">
+                            <p class="story-kicker">
                                 <span class="tag-clay">${escapeHtml(label)}</span>
+                                <span class="story-kicker-sep" aria-hidden="true"> · </span>
+                                ${dateHtml}
                                 <span class="story-time">${minutes} min read</span>
-                            </div>
+                            </p>
                             <h3><a href="/blog/${slug}/">${title}</a></h3>
                             <p class="excerpt blog-card-excerpt">${summary}</p>
                             <div class="story-card-foot">
-                                <span class="story-author">${author}</span>
-                                <span class="story-heart" data-heart-for="${slug}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>
+                                <span class="story-author">By ${author}</span>
+                                <div class="story-card-actions"><button type="button" class="story-heart" data-heart-for="${slug}" data-story-like aria-pressed="false" aria-label="Like this story, 0 likes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></button><button type="button" class="story-share" data-story-share="${slug}" aria-haspopup="dialog" aria-expanded="false" aria-label="Share this story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg></button></div>
                             </div>
                         </div>
                     </article>`;
@@ -380,6 +384,8 @@ function buildShareMetaHtml({ title, description, image, url, type, alt }) {
     <meta property="og:type" content="${safeType}">
     <meta property="og:url" content="${safeUrl}">
     <meta property="og:image" content="${safeImage}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="${safeAlt}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${safeTitle}">
@@ -393,7 +399,10 @@ function existingStoryCover(slug) {
     if (!fs.existsSync(file)) return '';
     const html = fs.readFileSync(file, 'utf8');
     const match = html.match(/property="og:image" content="([^"]+)"/);
-    if (!match || match[1].endsWith('/og-image.png')) return '';
+    if (!match || match[1].endsWith('/og-image.png') || /\/og\/(blog|story)\//.test(match[1])) {
+        const hero = html.match(/story-hero-photo[\s\S]*?<img[^>]+src="([^"]+)"/);
+        return hero ? hero[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"') : '';
+    }
     return match[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"');
 }
 
