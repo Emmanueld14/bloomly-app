@@ -1,7 +1,7 @@
 /**
  * Card likes and share for Bloomly Stories.
  * Reuses the existing likes / user_post_likes tables and BloomlyAuth.requireUser.
- * Share uses the canonical story URL. Downloadable cards are drawn in the browser.
+ * Share uses the canonical story URL. Downloads fetch the magazine PNG from /og.
  */
 (function () {
   "use strict";
@@ -206,6 +206,7 @@
       '<button type="button" class="story-share-item" data-share-copy>Copy link</button>' +
       '<button type="button" class="story-share-item" data-share-native>Share</button>' +
       '<button type="button" class="story-share-item" data-share-download>Download card</button>' +
+      '<button type="button" class="story-share-item" data-share-portrait>Download quote card</button>' +
       '<p class="story-share-status" data-share-status hidden></p>';
     document.body.appendChild(popover);
     popover.addEventListener("click", function (event) {
@@ -214,6 +215,7 @@
     popover.querySelector("[data-share-copy]").addEventListener("click", copyCanonical);
     popover.querySelector("[data-share-native]").addEventListener("click", nativeShare);
     popover.querySelector("[data-share-download]").addEventListener("click", downloadCard);
+    popover.querySelector("[data-share-portrait]").addEventListener("click", downloadPortraitCard);
     return popover;
   }
 
@@ -318,21 +320,6 @@
     });
   }
 
-  function sameOriginSrc(src) {
-    try {
-      return new URL(src, window.location.href).origin === window.location.origin;
-    } catch (err) {
-      return false;
-    }
-  }
-
-  function drawableCover(card) {
-    var image = card && (card.querySelector(".story-cover img") || card.querySelector(".story-hero-photo img"));
-    var src = image ? image.currentSrc || image.src || "" : "";
-    if (image && image.complete && image.naturalWidth && sameOriginSrc(src)) return image;
-    return null;
-  }
-
   function cardPathLabel(card) {
     try {
       var parsed = new URL(canonicalStoryUrl(card));
@@ -340,6 +327,17 @@
     } catch (err) {
       return "bloomly.co.ke";
     }
+  }
+
+  function ogCardPath(card, portrait) {
+    var slug = slugOf(card) || "story";
+    var folder = "story";
+    try {
+      var path = new URL(canonicalStoryUrl(card)).pathname || "";
+      if (/^\/blog\//.test(path)) folder = "blog";
+    } catch (err) {}
+    var href = "/og/" + folder + "/" + encodeURIComponent(slug) + ".png";
+    return portrait ? href + "?format=portrait" : href;
   }
 
   function wrapText(ctx, text, maxWidth, maxLines) {
@@ -367,39 +365,55 @@
     return lines;
   }
 
-  function nearWhite(r, g, b) {
-    return r >= 236 && g >= 236 && b >= 236 && Math.max(r, g, b) - Math.min(r, g, b) < 18;
-  }
-
-  function coverHasWhiteMatte(cover) {
-    var probe = document.createElement("canvas");
-    probe.width = 32;
-    probe.height = 32;
-    var probeCtx = probe.getContext("2d");
-    if (!probeCtx) return false;
-    probeCtx.drawImage(cover, 0, 0, 32, 32);
-    var data = probeCtx.getImageData(0, 0, 32, 32).data;
-    var points = [0, 31, 31 * 32, 31 * 32 + 31, 16, 31 * 32 + 16, 16 * 32, 16 * 32 + 31];
-    var white = 0;
-    points.forEach(function (index) {
-      var i = index * 4;
-      if (nearWhite(data[i], data[i + 1], data[i + 2])) white += 1;
-    });
-    return white >= 6;
-  }
-
-  function knockWhiteToCream(ctx, x, y, w, h) {
-    var image = ctx.getImageData(x, y, w, h);
-    var data = image.data;
-    for (var i = 0; i < data.length; i += 4) {
-      if (nearWhite(data[i], data[i + 1], data[i + 2])) {
-        data[i] = 250;
-        data[i + 1] = 248;
-        data[i + 2] = 243;
-        data[i + 3] = 255;
-      }
+  function coverLooksLikeLettering(image) {
+    var canvas = document.createElement("canvas");
+    var width = Math.min(48, image.naturalWidth || image.width || 0);
+    var height = Math.min(48, image.naturalHeight || image.height || 0);
+    if (!width || !height) return false;
+    canvas.width = width;
+    canvas.height = height;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return false;
+    try {
+      ctx.drawImage(image, 0, 0, width, height);
+      var pixels = ctx.getImageData(0, 0, width, height).data;
+    } catch (err) {
+      return true;
     }
-    ctx.putImageData(image, x, y);
+    var light = 0;
+    var total = 0;
+    for (var i = 0; i < pixels.length; i += 4) {
+      total += 1;
+      if (pixels[i] >= 242 && pixels[i + 1] >= 242 && pixels[i + 2] >= 242) light += 1;
+    }
+    return total > 0 && light / total >= 0.42;
+  }
+
+  function drawContained(ctx, image, x, y, w, h, pad) {
+    var coverW = image.naturalWidth || image.width;
+    var coverH = image.naturalHeight || image.height;
+    var innerW = Math.max(1, w - pad * 2);
+    var innerH = Math.max(1, h - pad * 2);
+    var scale = Math.min(innerW / coverW, innerH / coverH);
+    var drawW = coverW * scale;
+    var drawH = coverH * scale;
+    ctx.drawImage(image, x + (w - drawW) / 2, y + (h - drawH) / 2, drawW, drawH);
+  }
+
+  function drawCoverCrop(ctx, image, x, y, w, h) {
+    var coverW = image.naturalWidth || image.width;
+    var coverH = image.naturalHeight || image.height;
+    var scale = Math.max(w / coverW, h / coverH);
+    var drawW = coverW * scale;
+    var drawH = coverH * scale;
+    var dx = x + (w - drawW) / 2;
+    var dy = y + Math.max(h - drawH, Math.min(0, (h - drawH) * 0.24));
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.drawImage(image, dx, dy, drawW, drawH);
+    ctx.restore();
   }
 
   async function drawStoryCard(card) {
@@ -410,95 +424,105 @@
     if (!ctx) throw new Error("Canvas unavailable");
     ctx.fillStyle = "#FAF8F3";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#2C6E63";
-    ctx.fillRect(0, 0, canvas.width, 12);
+    ctx.strokeStyle = "rgba(31,29,26,0.22)";
+    ctx.strokeRect(28.5, 28.5, 1143, 573);
 
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
     } catch (err) {}
-    var cover = drawableCover(card) || (await loadImage(cardCover(card)));
+
+    ctx.fillStyle = "#2C6E63";
+    ctx.font = "500 22px Newsreader, Georgia, serif";
+    ctx.fillText("BLOOMLY", 56, 78);
+    ctx.fillStyle = "#5C574F";
+    ctx.textAlign = "right";
+    ctx.fillText("STORIES", 1144, 78);
+    ctx.textAlign = "left";
+    ctx.strokeStyle = "rgba(31,29,26,0.22)";
+    ctx.beginPath();
+    ctx.moveTo(56, 94);
+    ctx.lineTo(1144, 94);
+    ctx.stroke();
+
+    var cover = await loadImage(cardCover(card));
     var coverW = cover ? cover.naturalWidth || cover.width : 0;
     var coverH = cover ? cover.naturalHeight || cover.height : 0;
     var hasCover = Boolean(cover && coverW && coverH);
-    var textX = 72;
-    var textW = 1056;
+    var textX = 56;
+    var textW = 1088;
     if (hasCover) {
-      ctx.fillStyle = "#FAF8F3";
-      ctx.fillRect(0, 12, 520, 618);
+      ctx.fillStyle = "#F3EBDD";
+      ctx.fillRect(56, 116, 500, 424);
       try {
-        var pad = 40;
-        var innerW = 520 - pad * 2;
-        var innerH = 618 - pad * 2;
-        var scale = Math.min(innerW / coverW, innerH / coverH);
-        var drawW = coverW * scale;
-        var drawH = coverH * scale;
-        var dx = (520 - drawW) / 2;
-        var dy = 12 + (618 - drawH) / 2;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 12, 520, 618);
-        ctx.clip();
-        ctx.drawImage(cover, dx, dy, drawW, drawH);
-        ctx.restore();
-        if (coverHasWhiteMatte(cover)) {
-          knockWhiteToCream(ctx, 0, 12, 520, 618);
-        }
-        textX = 568;
-        textW = 568;
+        if (coverLooksLikeLettering(cover)) drawContained(ctx, cover, 56, 116, 500, 424, 22);
+        else drawCoverCrop(ctx, cover, 76, 136, 460, 384);
+        textX = 596;
+        textW = 548;
       } catch (err) {
-        /* keep the full cream card if the cover cannot be drawn */
+        hasCover = false;
       }
     }
 
-    ctx.fillStyle = "#2C6E63";
-    ctx.font = "600 40px Newsreader, Georgia, serif";
-    ctx.fillText("Bloomly", textX, 78);
-
-    var y = 138;
+    var y = hasCover ? 168 : 188;
     var category = cardCategory(card);
-    var dateNode = card && card.querySelector(".story-date");
-    var timeNode = card && card.querySelector(".story-time");
-    var date = String((dateNode && dateNode.textContent) || "").trim();
-    var readTime = String((timeNode && timeNode.textContent) || "").trim();
-    var metaBits = [];
-    if (category) metaBits.push({ text: category.toUpperCase(), color: "#B45309" });
-    if (date) metaBits.push({ text: date, color: "#57534E" });
-    if (readTime) metaBits.push({ text: readTime, color: "#57534E" });
-    if (metaBits.length) {
-      ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
-      var cursor = textX;
-      metaBits.forEach(function (part, index) {
-        if (index) {
-          ctx.fillStyle = "#57534E";
-          ctx.fillText(" · ", cursor, y);
-          cursor += ctx.measureText(" · ").width;
-        }
-        ctx.fillStyle = part.color;
-        ctx.fillText(part.text, cursor, y);
-        cursor += ctx.measureText(part.text).width;
-      });
-      y += 46;
-    } else {
-      y += 12;
+    if (category) {
+      ctx.fillStyle = "#D99A4E";
+      ctx.font = "600 14px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(category.toUpperCase(), textX, y);
+      y += hasCover ? 46 : 58;
     }
-    ctx.fillStyle = "#1C1917";
-    ctx.font = "500 48px Newsreader, Georgia, serif";
-    var titleLines = wrapText(ctx, cardTitle(card) || "A Bloomly story", textW, 4);
-    titleLines.forEach(function (line) {
+    ctx.fillStyle = "#1F1D1A";
+    ctx.font = hasCover ? "500 52px Newsreader, Georgia, serif" : "500 64px Newsreader, Georgia, serif";
+    wrapText(ctx, cardTitle(card) || "A Bloomly story", textW, 3).forEach(function (line) {
       ctx.fillText(line, textX, y);
-      y += 58;
+      y += hasCover ? 56 : 68;
     });
-    y += 10;
     var author = cardAuthor(card);
     if (author) {
-      ctx.fillStyle = "#57534E";
-      ctx.font = "500 26px 'Plus Jakarta Sans', sans-serif";
+      y += 12;
+      ctx.fillStyle = "#1F1D1A";
+      ctx.font = "500 16px 'Plus Jakarta Sans', sans-serif";
       ctx.fillText("By " + author, textX, y);
     }
     ctx.fillStyle = "#2C6E63";
-    ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText(cardPathLabel(card), textX, 586);
+    ctx.font = "500 14px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(cardPathLabel(card), 56, 574);
     return canvas;
+  }
+
+  function triggerDownload(blob, filename) {
+    var href = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = href;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () {
+      URL.revokeObjectURL(href);
+    }, 1500);
+  }
+
+  async function fetchCardBlob(card, portrait) {
+    var response = await fetch(ogCardPath(card, portrait), { credentials: "same-origin" });
+    if (!response.ok) throw new Error("Card unavailable");
+    var type = String(response.headers.get("content-type") || "");
+    if (type.indexOf("image/png") === -1) throw new Error("Card unavailable");
+    return response.blob();
+  }
+
+  async function canvasBlob(card) {
+    var canvas = await drawStoryCard(card);
+    return new Promise(function (resolve, reject) {
+      try {
+        canvas.toBlob(function (result) {
+          if (result) resolve(result);
+          else reject(new Error("Card export failed"));
+        }, "image/png");
+      } catch (err) {
+        reject(err);
+      }
+    });
   }
 
   async function downloadCard() {
@@ -507,30 +531,30 @@
     if (!card) return;
     setShareStatus("Preparing card…");
     try {
-      var canvas = await drawStoryCard(card);
-      var blob = await new Promise(function (resolve, reject) {
-        try {
-          canvas.toBlob(function (result) {
-            if (result) resolve(result);
-            else reject(new Error("Card export failed"));
-          }, "image/png");
-        } catch (err) {
-          reject(err);
-        }
-      });
-      var href = URL.createObjectURL(blob);
-      var link = document.createElement("a");
-      link.href = href;
-      link.download = slug + "-bloomly.png";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(function () {
-        URL.revokeObjectURL(href);
-      }, 1500);
+      var blob;
+      try {
+        blob = await fetchCardBlob(card, false);
+      } catch (err) {
+        blob = await canvasBlob(card);
+      }
+      triggerDownload(blob, slug + "-bloomly.png");
       setShareStatus("Card downloaded");
     } catch (err) {
       setShareStatus("Could not make a card. The story link still works.");
+    }
+  }
+
+  async function downloadPortraitCard() {
+    var card = popover && popover._card;
+    var slug = (popover && popover.dataset.storySlug) || "story";
+    if (!card) return;
+    setShareStatus("Preparing quote card…");
+    try {
+      var blob = await fetchCardBlob(card, true);
+      triggerDownload(blob, slug + "-bloomly-quote.png");
+      setShareStatus("Quote card downloaded");
+    } catch (err) {
+      setShareStatus("Could not make a quote card. The story link still works.");
     }
   }
 
