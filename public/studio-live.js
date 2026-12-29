@@ -254,6 +254,8 @@
     if (image) applyCoverImage(image, post, width || 960);
     var heart = card.querySelector("[data-heart-for]");
     if (heart && post.slug) heart.setAttribute("data-heart-for", post.slug);
+    var share = card.querySelector("[data-story-share]");
+    if (share && post.slug) share.setAttribute("data-story-share", post.slug);
     var category = fmt.categoryFor(post);
     if (category && category.slug) card.setAttribute("data-category", category.slug);
     var tag = card.querySelector(".tag-clay");
@@ -450,8 +452,14 @@
       .in("post_id", ids)
       .then(function (result) {
         (result.data || []).forEach(function (row) {
-          document.querySelectorAll('[data-heart-for="' + row.post_id + '"] [data-heart-count]').forEach(function (el) {
-            el.textContent = String(row.count || 0);
+          document.querySelectorAll('[data-heart-for="' + row.post_id + '"]').forEach(function (node) {
+            var el = node.querySelector("[data-heart-count]");
+            var count = row.count || 0;
+            if (el) el.textContent = String(count);
+            if (node.hasAttribute("data-story-like")) {
+              var liked = node.getAttribute("aria-pressed") === "true";
+              node.setAttribute("aria-label", (liked ? "Unlike this story, " : "Like this story, ") + count + (count === 1 ? " like" : " likes"));
+            }
           });
         });
       })

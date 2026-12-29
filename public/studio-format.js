@@ -634,7 +634,15 @@
   }
 
   function heartHtml(slug) {
-    return '<span class="story-heart" data-heart-for="' + slug + '" aria-label="0 likes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></span>';
+    return '<button type="button" class="story-heart" data-heart-for="' + slug + '" data-story-like aria-pressed="false" aria-label="Like this story, 0 likes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg><span data-heart-count>0</span></button>';
+  }
+
+  function shareHtml(slug) {
+    return '<button type="button" class="story-share" data-story-share="' + slug + '" aria-haspopup="dialog" aria-expanded="false" aria-label="Share this story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg></button>';
+  }
+
+  function cardActionsHtml(slug) {
+    return '<div class="story-card-actions">' + heartHtml(slug) + shareHtml(slug) + "</div>";
   }
 
   function cardHtml(post, options) {
@@ -661,7 +669,7 @@
           metaHtml +
           '<div class="story-card-foot">' +
             '<a class="story-author" href="' + escapeHtml(authorHref(authorFor(post))) + '">By ' + escapeHtml(authorFor(post)) + "</a>" +
-            heartHtml(slug) +
+            cardActionsHtml(slug) +
           "</div>" +
         "</div>" +
       "</article>"
@@ -731,6 +739,7 @@
     searchBlob: searchBlob,
     featuredHtml: featuredHtml,
     articleHtml: articleHtml,
+    cardActionsHtml: cardActionsHtml,
     storyMatchKeys: storyMatchKeys,
     planStoryGrid: planStoryGrid,
     versionedCoverUrl: versionedCoverUrl,

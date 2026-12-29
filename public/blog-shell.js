@@ -492,19 +492,31 @@
         document.body.appendChild(script);
     }
 
+    function ensureStoryEngage() {
+        if (!document.querySelector('.blog-card[data-post-id]')) return;
+        if (document.querySelector('script[data-bloomly-story-engage]')) return;
+        const script = document.createElement('script');
+        script.src = '/public/story-engage.js?v=20261229share';
+        script.defer = true;
+        script.setAttribute('data-bloomly-story-engage', 'true');
+        document.body.appendChild(script);
+    }
+
     function init() {
         initNav();
         ensureAuthNav();
         initBlogFilter();
         initPostExtras();
         ensureInteractions();
+        ensureStoryEngage();
         fillHeartCounts();
     }
 
     function fillHeartCounts() {
-        const nodes = document.querySelectorAll('[data-heart-for]');
-        if (!nodes.length) return;
+        if (!document.querySelector('[data-heart-for]')) return;
         const run = () => {
+            const nodes = document.querySelectorAll('[data-heart-for]');
+            if (!nodes.length) return;
             const auth = window.BloomlyAuth;
             if (!auth || typeof auth.getClient !== 'function') return;
             auth.getClient().then((client) => {
@@ -516,11 +528,16 @@
                 result.data.forEach((row) => {
                     counts[row.post_id] = typeof row.count === 'number' ? row.count : 0;
                 });
-                nodes.forEach((node) => {
+                document.querySelectorAll('[data-heart-for]').forEach((node) => {
                     const count = counts[node.getAttribute('data-heart-for')] || 0;
                     const label = node.querySelector('[data-heart-count]');
                     if (label) label.textContent = String(count);
-                    node.setAttribute('aria-label', count + (count === 1 ? ' like' : ' likes'));
+                    if (node.hasAttribute('data-story-like')) {
+                        const liked = node.getAttribute('aria-pressed') === 'true';
+                        node.setAttribute('aria-label', (liked ? 'Unlike this story, ' : 'Like this story, ') + count + (count === 1 ? ' like' : ' likes'));
+                    } else {
+                        node.setAttribute('aria-label', count + (count === 1 ? ' like' : ' likes'));
+                    }
                 });
             }).catch(() => {});
         };

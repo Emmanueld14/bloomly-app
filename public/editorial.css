@@ -779,19 +779,114 @@ html.bloomly-hero-pending .home-feature-grid {
     font-size: 0.82rem;
 }
 
-.story-heart {
+.story-card-actions {
     display: inline-flex;
     align-items: center;
-    gap: 0.28rem;
-    color: #57534E;
+    gap: 0.15rem;
+    flex: 0 0 auto;
 }
 
-.story-heart svg {
+.story-heart,
+.story-share {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28rem;
+    margin: 0;
+    padding: 0.2rem 0.28rem;
+    border: 0;
+    background: transparent;
+    color: #57534E;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.story-heart {
+    min-width: 2.6rem;
+}
+
+.story-heart [data-heart-count] {
+    display: inline-block;
+    min-width: 1.15em;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+}
+
+.story-heart svg,
+.story-share svg {
     width: 14px;
     height: 14px;
     fill: none;
     stroke: #B45309;
     stroke-width: 1.7;
+}
+
+.story-share svg {
+    stroke: #2C6E63;
+}
+
+.story-heart.is-liked svg,
+.story-heart[aria-pressed="true"] svg {
+    fill: #B45309;
+}
+
+.story-heart:focus-visible,
+.story-share:focus-visible {
+    outline: 2px solid #2C6E63;
+    outline-offset: 2px;
+}
+
+.story-share-popover {
+    position: absolute;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    min-width: 12.5rem;
+    padding: 0.7rem 0.55rem 0.55rem;
+    border: 1px solid #E6E2D8;
+    background: #FAF8F3;
+    box-shadow: 0 10px 28px rgba(28, 25, 23, 0.08);
+}
+
+.story-share-popover[hidden] {
+    display: none;
+}
+
+.story-share-kicker {
+    margin: 0 0.45rem 0.4rem;
+    color: #1C1917;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.story-share-item {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0.48rem 0.55rem;
+    border: 0;
+    background: transparent;
+    color: #1C1917;
+    font: inherit;
+    font-size: 0.9rem;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.story-share-item:hover,
+.story-share-item:focus-visible {
+    background: #F3F1EC;
+    color: #2C6E63;
+}
+
+.story-share-status {
+    margin: 0.35rem 0.55rem 0.15rem;
+    color: #57534E;
+    font-size: 0.78rem;
 }
 
 .home-more {
